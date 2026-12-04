@@ -1,0 +1,24 @@
+# 提交前檢查（guard：secret-scan、pre-commit-check、autoload-files、git-forbidden-files；check：dl-commit-msg）
+# 全部用本機已裝的執行檔（repo: local），不上網下載環境。安裝：在根目錄跑 pre-commit install --hook-type pre-commit --hook-type commit-msg
+# 登記表：10_rulebook/enforcement.json；檢查項：20_shared/30_tools/cli/check/README.md
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks（暫存區機密掃描）
+        entry: gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: check-structure
+        name: check（目錄、自動載入檔、命名、編碼、檔頭、規章、卡、型號、git 追蹤範圍與大檔）
+        entry: python -X utf8 20_shared/30_tools/cli/check/check.py --precommit --strict
+        language: system
+        pass_filenames: true
+        stages: [pre-commit]
+      - id: commit-msg
+        name: check（提交訊息首行 <類型>:<範圍>-<改了什麼>）
+        entry: python -X utf8 20_shared/30_tools/cli/check/check.py --commit-msg
+        language: system
+        stages: [commit-msg]

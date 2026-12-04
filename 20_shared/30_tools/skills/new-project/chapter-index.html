@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〔專案名〕菜單索引</title>
+<!--
+  分章菜單的索引頁範本（skill new-project）。
+  用法：複製成 <專案>\docs\menu\index.html，把〔…〕換掉。各章頁從 menu-template.html 複製，檔名 c<章號>-<英文名>.html。
+  規定：domains/menu-page（mp-09 到 mp-12）、engineering/frontend。單一檔案、樣式全內嵌、不連外部資源；深色跟系統。
+  狀態只有 3 種：未出、回覆中、已定。已定的章不重送，只在本頁列它定下的編號。
+-->
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--bg-sub:#f6f7f9;--fg:#16181d;--fg-muted:#5c6270;--fg-subtle:#858b98;
+--line:#e3e6eb;--accent:#2456c7;--accent-bg:#ecf2fd;--success:#1b7a3a;--warning:#8f5b00;--focus-ring:#2456c7;
+--font:system-ui,"Segoe UI","Microsoft JhengHei UI","PingFang TC","Noto Sans TC",sans-serif;
+--mono:ui-monospace,Consolas,"Cascadia Mono","Microsoft JhengHei UI",monospace;
+--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-lg:16px;--fs-xl:20px;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r:6px;--doc-max:860px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#121418;--bg-sub:#181b20;--fg:#e6e8ec;--fg-muted:#a3a9b5;--fg-subtle:#7c8390;
+--line:#2a2e36;--accent:#7ea6f8;--accent-bg:#1c2a45;--success:#5cc97e;--warning:#e0b453;--focus-ring:#7ea6f8}}
+:root[data-theme="dark"]{color-scheme:dark;
+--bg:#121418;--bg-sub:#181b20;--fg:#e6e8ec;--fg-muted:#a3a9b5;--fg-subtle:#7c8390;
+--line:#2a2e36;--accent:#7ea6f8;--accent-bg:#1c2a45;--success:#5cc97e;--warning:#e0b453;--focus-ring:#7ea6f8}
+:root[data-theme="light"]{color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 var(--fs-lg)/1.7 var(--font);color:var(--fg);background:var(--bg)}
+h1,h2{font-weight:600;line-height:1.35;margin:0}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+main{max-width:var(--doc-max);margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+header{margin:0 0 var(--s5)}
+header h1{font-size:var(--fs-xl)}
+.meta,.muted{color:var(--fg-muted);font-size:var(--fs-sm)}
+.look{background:var(--accent-bg);border-radius:var(--r);padding:var(--s3) var(--s4);margin:var(--s3) 0 0}
+table{border-collapse:collapse;width:100%;font-size:var(--fs)}
+th,td{padding:var(--s2) var(--s3);text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--fg-muted);font-weight:600;white-space:nowrap}
+th:first-child,td:first-child{padding-left:0}
+td.no{font:600 var(--fs) var(--mono);color:var(--accent);white-space:nowrap}
+a{color:var(--accent)}
+.st{font-weight:600;font-size:var(--fs-sm);white-space:nowrap}
+.st.done{color:var(--success)}
+.st.open{color:var(--warning)}
+.st.none{color:var(--fg-subtle);font-weight:400}
+code{font:0.92em var(--mono);overflow-wrap:anywhere}
+section{margin:var(--s6) 0 0}
+section h2{font-size:var(--fs-lg);margin:0 0 var(--s2)}
+footer{max-width:var(--doc-max);margin:0 auto;padding:0 var(--s4) var(--s6);color:var(--fg-subtle);font-size:var(--fs-xs)}
+@media (max-width:600px){body{font-size:var(--fs)}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>〔專案名〕菜單索引</h1>
+  <p class="meta">大案，分章定案｜更新〔YYYY-MM-DD HH:mm〕｜這輪送出：第〔2〕章</p>
+  <div class="look"><b>這輪請先看：</b><a href="c2-architecture.html">第 2 章</a>的〔2Q1、2Q3〕。最沒把握的是〔2Q3〕。</div>
+</header>
+
+<table>
+  <thead><tr><th>章</th><th>內容</th><th>狀態</th><th class="hide-sm">定下的編號</th></tr></thead>
+  <tbody>
+    <tr><td class="no">1</td><td><a href="c1-definition.html">定義骨架</a><br><span class="muted">目的、給誰、不做、完成邊界、願意花多少</span></td><td><span class="st done">已定</span></td><td class="hide-sm"><code>1D1–1D6</code></td></tr>
+    <tr><td class="no">2</td><td><a href="c2-architecture.html">架構與子專案</a><br><span class="muted">子專案清單、邊界、共用、先後</span></td><td><span class="st open">回覆中</span></td><td class="hide-sm">—</td></tr>
+    <tr><td class="no">3</td><td>規則</td><td><span class="st none">未出</span></td><td class="hide-sm">—</td></tr>
+    <tr><td class="no">4</td><td>資料</td><td><span class="st none">未出</span></td><td class="hide-sm">—</td></tr>
+    <tr><td class="no">5</td><td>畫面</td><td><span class="st none">未出</span></td><td class="hide-sm">—</td></tr>
+    <tr><td class="no">6</td><td>工作量與風險<br><span class="muted">輪數、額度、最可能失敗的原因、決定單</span></td><td><span class="st none">未出</span></td><td class="hide-sm">—</td></tr>
+  </tbody>
+</table>
+
+<section>
+  <h2>怎麼回</h2>
+  <p>在對話裡說帶章號的編號，例：<code>2Q1 選 b</code>　<code>2R3 拿掉</code>　<code>第 2 章定案</code>。前章定了才出後章；後章要推翻前章時，會寫明並回到前章改。</p>
+  <p class="muted">長文（白皮書、外部規格）不放菜單，放 <code>reference\</code>。</p>
+</section>
+</main>
+<footer>〔專案路徑〕\docs\menu\index.html</footer>
+</body>
+</html>

@@ -1,0 +1,429 @@
+{
+  "table": "common.session",
+  "title": "對話長度、交棒、State 與卡",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.session.handoff_point",
+      "name": "Handoff threshold",
+      "kind": "map",
+      "value": {
+        "lead": 170000,
+        "sub_lead": 170000,
+        "other": 200000
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/common.py",
+          "verify": "handoff_tokens 先讀本筆；stop_gate.py、turn_line.py、activity_log.py 經它讀"
+        },
+        {
+          "at": "20_shared/30_tools/cli/handoff/handoff.py",
+          "verify": "HANDOFF_KEY 讀本筆，takeover 比對門檻"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 10 節；維護者 2026-11-23（lead 交棒 25–34 萬，內部卡）；維護者 2026-11-27（再降交棒門檻，內部卡）",
+      "note": "單位 token。lead、sub-lead、worker、reviewer 都已落實：hooks/common.py 的 handoff_tokens 依角色名讀本筆（sub-lead 取 sub_lead，worker、reviewer 取 other），launch.py 可開 sub-lead；claude-code.limits.handoff_tokens 是讀不到本筆時的後備。lead、sub-lead 170000（維護者 2026-11-27，內部卡；前值 lead 200000、sub-lead 250000）起交棒，最晚 common.session.handoff_deadline 前交出。自動 compact 的窗照 common.session.compact_window；狀態檔的 context_size 仍回 1000000（usage\\sessions\\lead5.status.json，2026-11-23 實讀），畫面的分母未查證；compact_fuse 是最後防線",
+      "roles": [
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "common.session.handoff_deadline",
+      "name": "Handoff deadline (second reminder)",
+      "kind": "map",
+      "value": {
+        "lead": 340000,
+        "sub_lead": 340000
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/activity_log.py",
+          "verify": "context_tokens 到此值給第 2 段提醒 1 次"
+        }
+      ],
+      "source": "維護者 2026-11-23（lead 交棒 25–34 萬，內部卡）；維護者 2026-11-23 同意登記 340000（內部卡 Decisions）",
+      "note": "單位 token。只對 lead、sub-lead；worker、reviewer 沒有第 2 段。介於 handoff_point 與 compact_fuse 之間。不進角色摘要（tools.settings.summary_max_lines）：hook 到點自己提醒，開場不必帶這個數字"
+    },
+    {
+      "id": "common.session.compact_fuse",
+      "name": "Auto compact fuse",
+      "kind": "map",
+      "value": {
+        "lead": 350000,
+        "sub_lead": 350000,
+        "other": 250000
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "worker、reviewer、baseline：autoCompactWindow；lead、sub-lead：autoCompactWindow × env CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
+        }
+      ],
+      "source": "設計 final2 第 10 節；維護者 2026-11-23（lead 自動整理 35 萬，內部卡）；維護者 2026-11-23（35 萬是自動整理的底線）",
+      "note": "單位 token。平常不 compact；動了就記 1 條教訓。lead、sub-lead 的窗另見 common.session.compact_window；400000 × 87% ＝ 348000 觸發（官方 env-vars 頁 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE；實際觸發點未查證）",
+      "roles": [
+        "lead",
+        "sub-lead",
+        "worker"
+      ]
+    },
+    {
+      "id": "common.session.compact_window",
+      "name": "Auto compact window",
+      "kind": "map",
+      "value": {
+        "lead": 400000,
+        "sub_lead": 400000,
+        "other": 172000
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/launch.py",
+          "verify": "resolve_settings 寫入 autoCompactWindow；沒有這筆的角色用 common.session.compact_fuse"
+        },
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/lead.settings.json",
+          "verify": "autoCompactWindow 400000、env CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 87（sub-lead 同）"
+        }
+      ],
+      "source": "維護者 2026-11-23（對話窗 40 萬）；照舊夾設定 autoCompactWindow 400000（內部卡）；other：維護者 2026-11-24 同意 worker 改 150k＋自動整理（內部卡）",
+      "note": "單位 token。對話用量的分母（/context 顯示的上限）。觸發點由 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 拉回 common.session.compact_fuse；模型窗 1000000 不變。other（worker、reviewer）：172000 × 角色設定檔 env CLAUDE_AUTOCOMPACT_PCT_OVERRIDE 87 ＝ 149640 觸發，自動整理後不交棒；整理後 SessionStart hook compact_reread.py 提醒重讀卡"
+    },
+    {
+      "id": "common.session.daily_close",
+      "name": "Daily wrap-up: close finished workers and reviewers, archive the left column",
+      "kind": "map",
+      "value": {
+        "at": "20:00",
+        "done_grace_minutes": 20,
+        "roles": [
+          "worker",
+          "reviewer"
+        ]
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/watch/watch.py",
+          "verify": "daily_conf 讀本筆；沒有本筆時排程不跑收尾（DAILY_DEFAULT 同值，只給 --close-done 用）"
+        }
+      ],
+      "source": "維護者 2026-11-24（每天晚上 8 點關晚上 8 點以前的；左欄封存；終端機關掉；內部卡）；20 分是內部卡 Done when 的值",
+      "note": "at 是當地時刻；每天 at 之後第 1 次 watch.py --apply 跑 1 次。只收卡 status done、卡檔 done_grace_minutes 分內沒改過、不是別張未結案卡或 lead 卡 owner、previous 的 session"
+    },
+    {
+      "id": "common.session.compact_policy",
+      "name": "How to compact",
+      "kind": "value",
+      "value": "平常不 compact；閒置 compact 關；自動 compact 只設在保險絲；動了記 1 條教訓",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": ".claude/settings.json",
+          "verify": "idleCompaction = false"
+        },
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "autoCompactWindow"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.session.compact_keep",
+      "name": "Kept on compact",
+      "kind": "list",
+      "value": [
+        "卡的完整路徑",
+        "停在哪一步",
+        "待辦",
+        "未提交的改動",
+        "使用者最新的指示"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "啟動器的開場包或 SessionStart compact 注入"
+        }
+      ],
+      "source": "舊夾 CLAUDE.md Compact instructions（legacy.session.compact_instructions）",
+      "note": ""
+    },
+    {
+      "id": "common.session.standby_minutes",
+      "name": "Predecessor standby after handoff",
+      "kind": "map",
+      "value": {
+        "min": 20,
+        "max": 55
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/skills/handoff/SKILL.md",
+          "verify": "寫明 20–55 分"
+        }
+      ],
+      "source": "維護者 2026-11-21；舊規則 2026-11-15；設計 final2 第 10 節",
+      "note": "單位分。55＝訂閱的對話快取 1 小時過期之前。使用者交代「留著」就留到他說關",
+      "roles": [
+        "lead",
+        "sub-lead"
+      ]
+    },
+    {
+      "id": "common.session.predecessor_close",
+      "name": "When the successor closes the predecessor",
+      "kind": "trigger",
+      "value": "上任滿 common.session.standby_minutes 的 min、已在卡上寫第 1 筆有證據的進度、卡上沒有「收回負責」或「使用者要求介入」",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/skills/handoff/SKILL.md",
+          "verify": "第 6 步"
+        }
+      ],
+      "source": "維護者 2026-11-21；舊夾 30_operations:39",
+      "note": ""
+    },
+    {
+      "id": "common.session.final_reply_format",
+      "name": "Handoff final reply format",
+      "kind": "list",
+      "value": [
+        "HH:mm 交棒｜<事情>：<現況>",
+        "完成：<項目>（證據：<提交｜測試結果｜產物路徑>）",
+        "在跑：<誰在做什麼，約幾點交>",
+        "未提交：<路徑>",
+        "待你定：<題目，建議 X>",
+        "接手：<新 session 名>；先讀 <卡的完整路徑>",
+        "新的第 1 步：<動作>",
+        "舊的：待命，不改檔；<HH:mm> 前由新的關。新的出錯可以叫我關掉它、重開"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/skills/handoff/SKILL.md",
+          "verify": "樣板一致"
+        }
+      ],
+      "source": "設計 final2 第 10 節；維護者 2026-11-21",
+      "note": "ct-08。與規章 ct-08 的 Reference 逐行相同；沒有內容的行不寫"
+    },
+    {
+      "id": "common.session.successor_first_line",
+      "name": "Successor first prompt",
+      "kind": "value",
+      "value": "只寫卡的完整路徑",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch",
+          "verify": "首句只含卡路徑"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": ""
+    },
+    {
+      "id": "common.session.successor_log_lines",
+      "name": "Successor opening lines",
+      "kind": "value",
+      "value": 3,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/cards",
+          "verify": "卡 Log 有接手 3 行"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": ""
+    },
+    {
+      "id": "common.session.runtime_dir",
+      "name": "Runtime files",
+      "kind": "value",
+      "value": "20_shared/20_work/usage",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": ".gitignore",
+          "verify": "含 20_shared/20_work/usage/*"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": "quota.json、sessions/<名>.json、pause.flag、blocked.log；不進 git"
+    },
+    {
+      "id": "common.session.state_reminder_calls",
+      "name": "Tool batches without a card write before reminding",
+      "kind": "value",
+      "value": 10,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/activity_log.py",
+          "verify": "PostToolBatch 計批 hook（並行的 1 批算 1）；common.setting_first 先讀 common.autonomy.state_reminder_calls，再讀本筆"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": "",
+      "roles": [
+        "worker"
+      ]
+    },
+    {
+      "id": "common.session.long_step_minutes",
+      "name": "Long step threshold",
+      "kind": "value",
+      "value": 10,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": "開始超過這個分鐘數的步驟之前寫 State"
+    },
+    {
+      "id": "common.session.subagent_max_minutes",
+      "name": "Subagent short duration",
+      "kind": "value",
+      "value": 30,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "rs-13",
+      "note": "單位分"
+    },
+    {
+      "id": "common.session.clean_review",
+      "name": "Clean reviewer: new lead sends predecessor usage to API for review",
+      "kind": "map",
+      "value": {
+        "enabled": false,
+        "until_lead": 20,
+        "every_before": 1,
+        "every_after": 1,
+        "tier": "strong",
+        "effort": "medium",
+        "input_max_chars": 50000,
+        "max_tokens": 8000,
+        "known_design": [
+          "開場整包載入，不裁；起點約 6 萬 token",
+          "lead 到交棒門檻（設定 common.session.handoff_point）才交棒；任內跨多張卡，結案不換對話",
+          "收工、隔夜、閒置後沿用同一段對話：沒交棒＝使用者還要原本的上下文",
+          "1 張卡 1 個 session"
+        ],
+        "prev_digest_max_chars": 600,
+        "bundle_segments_max_chars": 1500,
+        "mode": "digest",
+        "term_max_usd": 1.5,
+        "full": {
+          "seg_chars": 150000,
+          "user_chars": 6000,
+          "reply_chars": 6000,
+          "arg_chars": 500,
+          "result_head": 400,
+          "result_tail": 200,
+          "seg_max_tokens": 3000,
+          "merge_max_tokens": 12000,
+          "max_segments": 8,
+          "carry_lines": 12,
+          "fallback_digest": true
+        },
+        "workers": {
+          "enabled": false,
+          "roles": ["worker", "reviewer"],
+          "input_max_chars": 15000,
+          "max_tokens": 8000
+        }
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/handoff/clean_review.py",
+          "verify": "load_cfg 讀本筆；沒有本筆時 enabled=false，只乾跑"
+        },
+        {
+          "at": "20_shared/30_tools/cli/handoff/handoff.py",
+          "verify": "takeover 寫完用量行後呼叫 clean_review.run"
+        }
+      ],
+      "source": "維護者 2026-11-24（內部卡 Decisions）；設計 內部草稿 D3；內部卡；known_design：維護者 2026-11-24、2026-11-25（內部卡 Decisions，內部卡）",
+      "note": "前任 leadN：N ≤ until_lead 每 every_before 任 1 次；之後 (N − until_lead) % every_after == 0 才做。型號與價格經 claude-code.models.<tier> 取，程式不寫死。每次上限 1 美元是程式常數 HARD_MAX_USD，不在本筆。enabled 改 false 就停送，只乾跑。workers：抽查前任任內結案的 worker，走批次 API（半價），每次上限 5 美元是 worker_sample.py 的常數 WORKER_MAX_USD（0.5 改 5：維護者 2026-11-28，內部卡）；workers.enabled 預設 false（內部卡）。workers.max_tokens 2000 改 4000：lead<N> 批次 18 份全撞 2000（內部卡）。full.merge_max_tokens 6000 改 12000：只有 1 段時唯一的請求也用它，lead<N> 撞 6000 沒有結果；估價式下單次最壞 $0.80，重送 2 倍放不進 HARD_MAX_USD，所以靠第 1 次放得下（內部卡）。known_design：既定設計清單，接在審查指示後面，前任審查與抽查 worker 都帶，審查者不報；拿掉某條就恢復報。prev_digest_max_chars：上一份前任審查的題目帶進輸入的字數上限，0＝不帶（內部卡）。bundle_segments_max_chars：前任開場包（usage/bundles/<前任>.md）的分段量表帶進輸入的字數上限，審查報開場時要指段名，0＝不帶（內部卡）。mode：digest 送用量摘要｜full 送完整對話（使用者訊息、可見回覆、工具呼叫與結果；thinking 類區塊不送），沒寫＝digest。term_max_usd：每任總上限（lead 加抽查 worker；6＝lead 1＋抽查 5，內部卡），只能把程式常數 HARD_MAX_USD、WORKER_MAX_USD 壓低，不能調高。full：分段字數、各類截斷字數、每段與合併的輸出上限、最多幾段、帶進下一任開場的行數、放不進時是否退回摘要（內部卡）。每任送 1 份完整對話，超過 full.seg_chars 才分段；試行 3 任，無效就把 mode 改回 digest（維護者 2026-11-27，內部卡 Decisions；判定照 內部草稿 第 12 節）"
+    },
+    {
+      "id": "common.session.idle_handoff",
+      "name": "Lead idle-return handoff threshold",
+      "kind": "map",
+      "value": {
+        "idle_minutes": 60,
+        "min_growth_tokens": 20000
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/60_roles/lead.md",
+          "verify": "交棒段引用本筆；沒有程式讀，靠 lead 照做"
+        }
+      ],
+      "source": "內部卡 D3 提案，待使用者同意",
+      "note": "idle_minutes：使用者上一則訊息到這一則的間隔，單位分；60 是對話快取存活時間（1 小時）。min_growth_tokens：目前對話減開場上下文，單位 token。2 個都達到才交棒"
+    },
+    {
+      "id": "common.session.cold_resume",
+      "name": "Threshold to return to the same worker or open a new one",
+      "kind": "map",
+      "value": {
+        "idle_minutes": 60,
+        "min_context_tokens": 60000
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/10_collaboration/workflow.md",
+          "verify": "wf-02 Reference review → doing 引用本筆；沒有程式讀，靠 lead 照做"
+        }
+      ],
+      "source": "內部卡 D2；官方 https://code.claude.com/docs/en/prompt-caching#cache-lifetime",
+      "note": "idle_minutes：原 worker 最後一回合到現在，單位分；60＝claude-code.handoff.cache_ttl_minutes。min_context_tokens：原 worker 對話量，單位 token。2 個都達到就開新 worker 讀卡。60000 是推算：新 worker 開場包加重讀卡與產出約 2–3 萬，冷啟重算原對話量；官方沒有 resume 與新開的成本比較，待實測"
+    }
+  ]
+}

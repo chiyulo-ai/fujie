@@ -1,0 +1,10 @@
+# gitleaks 設定：預設規則全收；允許清單只放測試 fixture 的假金鑰路徑
+# 登記：10_rulebook/enforcement.json 的 secret-scan
+[extend]
+useDefault = true
+
+[allowlist]
+description = "測試 fixture 的假金鑰"
+paths = [
+  '''(^|/)tests/fixtures/''',
+]

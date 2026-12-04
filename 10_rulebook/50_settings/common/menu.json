@@ -1,0 +1,39 @@
+{
+  "table": "common.menu",
+  "title": "菜單頁",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.menu.page_questions",
+      "name": "Max questions per page",
+      "kind": "value",
+      "value": 10,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/skills/new-project",
+          "verify": "menu-size 檢查"
+        }
+      ],
+      "source": "設計 final2 第 14 節；mp-09",
+      "note": "超過就分章：1 頁索引＋每章 1 頁"
+    },
+    {
+      "id": "common.menu.round_max",
+      "name": "Max menu rounds",
+      "kind": "value",
+      "value": 3,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/skills/new-project/SKILL.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "mp-11（舊值 3）",
+      "note": ""
+    }
+  ]
+}

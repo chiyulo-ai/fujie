@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>fujie：Claude Code Projects（beta）與本工作包的差別</title>
+<style>
+body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6;max-width:72rem;margin:0 auto;padding:1.5rem;color:CanvasText;background:Canvas}
+h1{font-size:1.6rem}h2{font-size:1.25rem;margin-top:2rem;border-bottom:1px solid GrayText}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid GrayText;padding:.4rem .5rem;vertical-align:top;text-align:left}
+th{background:color-mix(in srgb,CanvasText 8%,Canvas)}
+code{font-size:.88em;word-break:break-all}
+.lead{font-size:1.05rem}.note{color:GrayText;font-size:.9rem}
+.tag{display:inline-block;font-size:.8rem;border:1px solid GrayText;border-radius:.3rem;padding:0 .3rem}
+</style>
+</head>
+<body>
+<h1>Claude Code Projects（beta）與本工作包的差別</h1>
+<p class="note">官方名稱、狀態與方案依 <a href="https://code.claude.com/docs/en/claude-projects">官方文件</a>，2026-12-04 讀；其餘各列為摘要，未逐字對照，請以原頁為準。回 <a href="../README.md">README</a>、<a href="index.zh-TW.html">說明頁</a>。</p>
+
+<h2>摘要</h2>
+<p class="lead">Claude Code Projects（beta）目前是 public beta，Pro、Max、Ultra、Team、Enterprise 方案可用：一段對話裡，coordinator 把相關工作拆成平行 session（thread）去跑，共用 repo、指示與記憶；thread 預設在雲端，也可經 Remote Control 在你電腦上跑。本工作包走另一條路：一件事一張卡，狀態寫在卡上、進 git；lead 拆工、worker 執行、另一個 session 獨立審查；權限表擋住付費、外送、刪除；開放格式，可換 AI 廠商。要快速平行產出，選 Projects；要可追溯、守門與審查分開、不綁廠商，選本工作包；兩者可並用。</p>
+
+<h2>差別表</h2>
+<p class="note">路徑相對 repo 根。標 <span class="tag">第 3 包</span> 的檔在選配包 fujie-claude-code，只裝共用包時不存在。</p>
+<table>
+<thead><tr><th>面向</th><th>Claude Code Projects（beta）</th><th>本工作包</th><th>誰較適合何種情境</th></tr></thead>
+<tbody>
+<tr><td>狀態存放</td><td>雲端共用 memory 與檔案庫；存放位置與格式官方未寫</td><td>每件事 1 張卡，State 寫在卡上、隨 commit 進 git：<code>20_shared/20_work/cards/</code>、<code>10_rulebook/10_collaboration/continuity.md</code></td><td>要可查、可 diff、可交接選本工作包；只要接續對話選 Projects</td></tr>
+<tr><td>分工與審查</td><td>coordinator 自動拆 thread 平行做；官方未寫獨立審查</td><td>lead 拆卡派工、worker 1 卡 1 事、reviewer 為不同 session：<code>10_rulebook/10_collaboration/roles.md</code>、<code>10_rulebook/10_collaboration/workflow.md</code>（wf-10、wf-11）</td><td>要防自審盲點選本工作包；要快速平行產出選 Projects</td></tr>
+<tr><td>權限與守門</td><td>Owner 在 Organization settings 開關功能；thread 內權限由雲端環境與 connectors 設定</td><td>角色 × 動作權限表與紅線、deny list 產生各廠商權限設定、hook 與 check：<code>10_rulebook/00_general/authority.md</code>、<code>10_rulebook/denylist.json</code>、<code>10_rulebook/enforcement.json</code></td><td>要逐動作擋（付費、外送、push、刪除）選本工作包；組織層開關夠用選 Projects</td></tr>
+<tr><td>額度</td><td>比單一對話更快耗額度；有 per-project 用量檢視</td><td>模型分級與額度規則、開工記額度讀數：<code>10_rulebook/10_collaboration/resources.md</code>、<code>20_shared/20_work/usage/</code>（執行期才建）</td><td>額度吃緊要控粒度選本工作包；額度寬裕要省人力選 Projects</td></tr>
+<tr><td>可攜性與鎖定</td><td>綁 Claude 雲端； export 官方未寫</td><td>Markdown、JSON 等開放格式，規章與卡在 git；各廠商有 agent 夾：<code>10_rulebook/30_data/formats.md</code>、<code>20_shared/10_agents/_template/</code></td><td>要換廠商或離線保存選本工作包</td></tr>
+<tr><td>多人協作</td><td>官方文件未寫多人共編</td><td>設計給 1 人 + 多個 AI；多人未設計：<code>10_rulebook/README.md</code></td><td>兩者目前都不以多人共編為主</td></tr>
+<tr><td>知識庫</td><td>project 檔案庫 + repositories + memory</td><td>參考庫存外部原件與來源卡，先登記來源與授權：<code>10_rulebook/80_library/</code>、<code>10_rulebook/30_data/sources.md</code></td><td>要追溯來源與授權選本工作包；要丟檔即用選 Projects</td></tr>
+<tr><td>自動化</td><td>thread 內可用 subagents 等 Claude Code 功能</td><td>啟動器依角色組開場包並開 session；機器排程另有規章：<code>20_shared/10_agents/claude-code/launch/launch.py</code> <span class="tag">第 3 包</span>、<code>10_rulebook/bundles.json</code>、<code>10_rulebook/40_domains/machines.md</code></td><td>要雲端無人值守選 Projects；要本機、可審的排程選本工作包</td></tr>
+<tr><td>規則載入</td><td>project instructions 全部 thread 共用</td><td>依角色只載入 Charter、各份 Brief 與卡點名的規則：<code>10_rulebook/bundles.json</code>、<code>20_shared/30_tools/cli/bundle/bundle.py</code></td><td>規則多、要省 context 選本工作包；規則少選 Projects</td></tr>
+</tbody>
+</table>
+
+<h2>Claude Code Projects（beta）逐項</h2>
+<table>
+<thead><tr><th>項目</th><th>內容</th><th>來源</th></tr></thead>
+<tbody>
+<tr><td>狀態與方案</td><td>public beta；Pro、Max、Ultra、Team、Enterprise 訂閱者可用</td><td><a href="https://code.claude.com/docs/en/claude-projects">claude-projects</a></td></tr>
+<tr><td>coordinator 與 thread</td><td>一段對話裡，coordinator 把相關工作拆成平行 session（thread）去跑；共用 repo、指示與記憶</td><td><a href="https://code.claude.com/docs/en/claude-projects">claude-projects</a></td></tr>
+<tr><td>執行位置</td><td>thread 預設是雲端 session，也可經 Remote Control 在你電腦上跑</td><td><a href="https://code.claude.com/docs/en/claude-projects">claude-projects</a>、<a href="https://code.claude.com/docs/en/remote-control">remote-control</a></td></tr>
+<tr><td>額度</td><td>多條 thread 同時跑，額度用得比單一對話快（摘要，未逐字對照）</td><td><a href="https://code.claude.com/docs/en/claude-projects">claude-projects</a></td></tr>
+</tbody>
+</table>
+
+<h2>未驗與未查到</h2>
+<ul>
+<li>的檔案大小、檔案數、thread 數上限：官方 2 頁說明都未寫。</li>
+<li>的 export 與資料可攜：未寫。</li>
+<li>共用 memory 存在哪、保存多久、能否手動編輯：未寫。</li>
+<li>審查或核可流程（thread 結果是否需人確認）：未寫。</li>
+<li>發布日期、各方案預設開關：未查證，不列。</li>
+<li>名稱、狀態、方案以外的內容是摘要，未逐字對照原頁。</li>
+</ul>
+</body>
+</html>

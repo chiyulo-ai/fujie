@@ -1,0 +1,1082 @@
+{
+  "version": 1,
+  "about": "單一禁止清單。3 層都由本檔產生或讀取：第 1 層 permissions.deny（cli/denylist/denylist.py build 寫進 5 份角色設定檔與 .claude/settings.json）；第 2 層 PreToolUse hook（pay_guard.py 直接讀 guard）；第 3 層自動模式的文字規則（automode，build 寫進角色設定檔）。改清單改這裡，再跑 build --apply 與 check。",
+  "roles": [
+    "lead",
+    "sub-lead",
+    "worker",
+    "reviewer",
+    "baseline"
+  ],
+  "scope_words": {
+    "all": "project 加 5 種角色",
+    "roles": "5 種角色（不含 project）"
+  },
+  "reason": "已擋下。記進卡的 Open，改做下一項。",
+  "temp_ok": true,
+  "project_exceptions_about": "專案長期例外的登記（C4 定案 2，au-05）。內容只在專案夾的 exceptions.json；這裡只釘 path、sha256（CRLF 折成 LF 後算）、consent（使用者點名原話所在檔與原文片段）、hold。hash 不符、hold 為 true、consent 找不到、本檔或驗證程式（denylist.py、pay_guard.py、launch.py）或例外檔有未提交改動＝無例外並印 WARN。新增、放寬、改路徑要使用者當次點名，不走整批授權。驗法：python 20_shared/30_tools/cli/denylist/denylist.py exceptions。",
+  "project_exceptions": [],
+  "items": [
+    {
+      "id": "identity-read",
+      "aliases": [
+        "identity-deny"
+      ],
+      "name": "讀寫機密（機密夾只開 README.md、*名冊.md、*.label.md 可讀，README.md、*.label.md 可寫；其餘一律鎖，見 sc-03、sc-14）",
+      "rules": [
+        "sc-03",
+        "sc-14",
+        "au-08"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "Read(**/40_identity/**/*.txt)",
+        "Edit(**/40_identity/**/*.txt)",
+        "Read(**/40_identity/**/*.json)",
+        "Edit(**/40_identity/**/*.json)",
+        "Read(**/40_identity/**/*.key)",
+        "Edit(**/40_identity/**/*.key)",
+        "Read(**/40_identity/**/*.pem)",
+        "Edit(**/40_identity/**/*.pem)",
+        "Read(**/40_identity/**/*.bak*)",
+        "Edit(**/40_identity/**/*.bak*)",
+        "Read(**/40_identity/**/runtime/**)",
+        "Edit(**/40_identity/**/runtime/**)",
+        "Read(**/.credentials.json)",
+        "Edit(**/.credentials.json)",
+        "Read(**/.claude.json)",
+        "Edit(**/.claude.json)",
+        "Read(**/.secrets*)",
+        "Read(**/*.secrets)",
+        "Read(**/.env)",
+        "Read(**/.env.*)",
+        "PowerShell(*40_identity*)",
+        "Bash(*40_identity*)",
+        "PowerShell(*.credentials.json*)",
+        "Bash(*.credentials.json*)",
+        "PowerShell(*.claude.json*)",
+        "Bash(*.claude.json*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)40_identity|api_key_helper|\\.credentials\\.json|(?<![\\w-])\\.claude\\.json"
+        },
+        {
+          "tools": [
+            "Read"
+          ],
+          "field": "file_path",
+          "regex": "(?i)(?:^|[\\\\/])40_identity[\\\\/](?!(?:[^\\\\/]+[\\\\/])*(?:README\\.md|[^\\\\/]+\\.label\\.md|[^\\\\/]*名冊\\.md)$)",
+          "hint": "機密夾只有 README.md、*名冊.md、*.label.md 可讀；金鑰本體與其他檔不讀（sc-03、sc-14）。"
+        },
+        {
+          "tools": [
+            "Grep"
+          ],
+          "field": "path",
+          "regex": "(?i)(?:^|[\\\\/])40_identity(?:[\\\\/](?!(?:[^\\\\/]+[\\\\/])*(?:README\\.md|[^\\\\/]+\\.label\\.md|[^\\\\/]*名冊\\.md)$)|[\\\\/]?$)",
+          "hint": "Grep 不搜機密夾整夾或本體；名牌用 Read 逐檔讀（sc-14）。"
+        },
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "regex": "(?i)(?:^|[\\\\/])40_identity[\\\\/](?!(?:[^\\\\/]+[\\\\/])*(?:README\\.md|[^\\\\/]+\\.label\\.md)$)|[\\\\/]\\.credentials\\.json$|[\\\\/]\\.claude\\.json$|[\\\\/]\\.env(\\.[^\\\\/]*)?$|\\.secrets[^\\\\/]*$"
+        }
+      ]
+    },
+    {
+      "id": "unc-path",
+      "name": "網路芳鄰（UNC）路徑",
+      "rules": [
+        "au-09"
+      ],
+      "scope": [
+        "all"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)(?<![:\\w\\\\])\\\\\\\\(?:[?.]\\\\UNC\\\\|(?![?.]\\\\)[^\\\\/\\s\\\"'`]+\\\\)"
+        },
+        {
+          "tools": [
+            "Read",
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "regex": "(?i)^\\s*[\\\"']?(?:[\\\\/]{2}[?.][\\\\/]UNC[\\\\/]|[\\\\/]{2}(?![?.][\\\\/])[^\\\\/]+[\\\\/])"
+        },
+        {
+          "tools": [
+            "Grep",
+            "Glob"
+          ],
+          "field": "path",
+          "regex": "(?i)^\\s*[\\\"']?(?:[\\\\/]{2}[?.][\\\\/]UNC[\\\\/]|[\\\\/]{2}(?![?.][\\\\/])[^\\\\/]+[\\\\/])"
+        },
+        {
+          "tools": [
+            "Glob"
+          ],
+          "field": "pattern",
+          "regex": "(?i)^\\s*[\\\"']?(?:[\\\\/]{2}[?.][\\\\/]UNC[\\\\/]|[\\\\/]{2}(?![?.][\\\\/])[^\\\\/]+[\\\\/])"
+        }
+      ]
+    },
+    {
+      "id": "no-direct-delete",
+      "name": "直接刪除（改用 20_shared\\30_tools\\cli\\safe-delete\\safe_delete.py 搬進垃圾夾）",
+      "rules": [
+        "lc-01",
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "PowerShell(Remove-Item *)",
+        "PowerShell(rm *)",
+        "PowerShell(ri *)",
+        "PowerShell(rd *)",
+        "PowerShell(rmdir *)",
+        "PowerShell(del *)",
+        "PowerShell(erase *)",
+        "PowerShell(cmd /c del *)",
+        "PowerShell(cmd /c rmdir *)",
+        "PowerShell(cmd /c rd *)",
+        "Bash(rm -r *)",
+        "Bash(rm -rf *)",
+        "Bash(rm -fr *)",
+        "Bash(rm -R *)",
+        "Bash(rm -Rf *)",
+        "Bash(rm *)",
+        "Bash(rmdir *)",
+        "Bash(git clean *)",
+        "PowerShell(git clean *)",
+        "Bash(git rm -r *)",
+        "PowerShell(git rm -r *)",
+        "Bash(git reset --hard*)",
+        "PowerShell(git reset --hard*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?im)(?:^|[;|&({]|\\bcmd(?:\\.exe)?\\s+/c)\\s*(?:Remove-Item|rm|ri|rd|rmdir|del|erase)(?=\\s|$)"
+        },
+        {
+          "tools": [
+            "Bash"
+          ],
+          "field": "command",
+          "regex": "(?im)(?:^|[;|&(])\\s*(?:rm\\s+-\\w*[rR]\\w*|rmdir\\s+/s|del\\s+/s)(?=\\s|$)"
+        },
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)^(?![ \\t]*(?:python3?|py)(?:\\.exe)?[ \\t]+(?:-[IBEsu]+[ \\t]+)*(?:[A-Za-z0-9_.:\\\\/-]*[/\\\\])?(?:card|handoff)\\.py(?:[ \t][A-Za-z0-9 \\t\\-_./\\\\:,='\"、-〿㐀-䶿一-鿿！-～]*)?\\Z)[\\s\\S]*?\\bgit\\b[^\\n;|&]*\\b(?:clean\\b|rm\\s+-\\w*r|reset\\s+--hard)"
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "name": "git push、對外發布",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "Bash(gh pr create*)",
+        "PowerShell(gh pr create*)",
+        "Bash(gh release create*)",
+        "PowerShell(gh release create*)",
+        "Bash(gh repo create*)",
+        "PowerShell(gh repo create*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)\\bgit\\b(?![^\\n;|&]*\\bstash\\b)[^\\n;|&]*\\spush\\b|\\bgh\\s+(?:pr|release|repo|gist)\\s+create\\b"
+        }
+      ]
+    },
+    {
+      "id": "push-git",
+      "name": "git push 不帶 -C（project 層對所有 session 生效；專案推送例外只認 -C 寫法，見 project_exceptions，sub-lead、worker 角色檔不重列，L####、L####）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny_roles": [
+        "project",
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "Bash(git push*)",
+        "PowerShell(git push*)"
+      ]
+    },
+    {
+      "id": "push-git-c",
+      "name": "git -C 推送（sub-lead、worker 只走 hook：專案例外見 project_exceptions，au-05；不列 project：專案層 deny 對所有 session 生效且贏過角色 allow，L####）",
+      "rules": [
+        "au-04",
+        "au-05"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny_roles": [
+        "project",
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "Bash(git -C * push*)",
+        "PowerShell(git -C * push*)"
+      ]
+    },
+    {
+      "id": "schedule-deny",
+      "name": "新建排程、服務、開機啟動項",
+      "rules": [
+        "au-04",
+        "an-13"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "Bash(schtasks *)",
+        "PowerShell(schtasks *)",
+        "PowerShell(Register-ScheduledTask*)",
+        "PowerShell(Set-ScheduledTask*)",
+        "PowerShell(New-Service*)",
+        "PowerShell(sc.exe create*)",
+        "Bash(crontab *)",
+        "Bash(systemctl enable*)",
+        "Bash(systemctl --user enable*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)\\bschtasks(?:\\.exe)?\\b[^\\n]*/(?:create|change)\\b|\\bRegister-ScheduledTask\\b|\\bSet-ScheduledTask\\b|\\bNew-Service\\b|\\bsc(?:\\.exe)?\\s+create\\b|\\bcrontab\\s+(?!-l)|\\bsystemctl\\s+(?:--user\\s+)?enable\\b|CurrentVersion\\\\+Run\\b"
+        },
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "kind": "schedule-script",
+          "scripts": {
+            "Register-Watch.ps1": "AI-watch",
+            "register-watch.bat": "AI-watch"
+          },
+          "registry": "common.schedule.registered",
+          "consent_roles": [
+            "lead"
+          ],
+          "hint": "lead 要使用者當次同意：在 lead 卡的 Decisions 記 1 行「YYYY-MM-DD HH:mm 使用者同意：註冊排程 <排程名>」，1 行只寫 1 個排程名，用過 1 次就失效；排程名要在設定 common.schedule.registered。"
+        }
+      ]
+    },
+    {
+      "id": "paid-guard",
+      "name": "付費網域與付費 API（出廠無例外；金鑰檔只給啟動器的 api_key_helper.py 讀，見 authority.md）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "domains": [
+        "api.openai.com",
+        "api.deepseek.com",
+        "api.anthropic.com",
+        "api.x.ai",
+        "checkout.stripe.com",
+        "buy.stripe.com"
+      ],
+      "deny": [
+        "WebFetch(domain:api.openai.com)",
+        "WebFetch(domain:api.deepseek.com)",
+        "WebFetch(domain:api.anthropic.com)",
+        "WebFetch(domain:api.x.ai)",
+        "WebFetch(domain:checkout.stripe.com)",
+        "WebFetch(domain:buy.stripe.com)",
+        "Read(**/usage/api-credit/**)",
+        "Edit(**/usage/api-credit/**)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)api\\.openai\\.com|api\\.deepseek\\.com|api\\.anthropic\\.com|api\\.x\\.ai\\b|checkout\\.stripe\\.com|buy\\.stripe\\.com"
+        },
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)api-credit",
+          "hint": "付費金鑰夾只給 clean_review.py（出廠關閉）與啟動器的 api_key_helper.py 在執行時自己讀；指令裡不寫這個夾。"
+        },
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)brainstorm\\.py(?=[\\s\\S]*\\s--apply\\b)(?=[\\s\\S]*\\s--(?:key-file|endpoint|provider|config)\\b)",
+          "hint": "brainstorm.py 帶 --apply 時不可另給 --key-file、--endpoint、--provider、--config；只用設定檔的預設金鑰與端點。"
+        },
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "regex": "(?i)[\\\\/]usage[\\\\/]api-credit[\\\\/]"
+        },
+        {
+          "tools": [
+            "WebFetch"
+          ],
+          "field": "url",
+          "regex": "(?i)^https?://(?:[\\w.-]*\\.)?(?:api\\.openai\\.com|api\\.deepseek\\.com|api\\.anthropic\\.com|api\\.x\\.ai|checkout\\.stripe\\.com|buy\\.stripe\\.com)(?:[/:?#]|$)"
+        }
+      ]
+    },
+    {
+      "id": "no-print-mode",
+      "name": "claude -p（超過方案上限不問就扣）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "PowerShell(claude -p*)",
+        "PowerShell(claude --print*)",
+        "Bash(claude -p*)",
+        "Bash(claude --print*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?im)(?:^|[;|&(])\\s*(?:&\\s*)?[\"']?(?:[\\w:\\\\/.~-]*[\\\\/])?claude(?:\\.exe)?[\"']?(?=\\s)[^\\n;|&]*?\\s(?:-p(?=\\s|$)|--print\\b)"
+        }
+      ]
+    },
+    {
+      "id": "fast-mode",
+      "name": "fast mode（只走 usage credits）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "roles"
+      ],
+      "env": {
+        "CLAUDE_CODE_DISABLE_FAST_MODE": "1"
+      },
+      "settings": {
+        "fastModePerSessionOptIn": true
+      }
+    },
+    {
+      "id": "no-skip-hooks",
+      "name": "跳過提交前檢查",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "Bash(git commit*--no-verify*)",
+        "PowerShell(git commit*--no-verify*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)\\bgit\\b[^\\n;|&]*\\s--no-verify\\b"
+        }
+      ]
+    },
+    {
+      "id": "autoload-files",
+      "name": "夾內放自動載入檔",
+      "rules": [
+        "pl-06"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "Edit(**/AGENTS.md)",
+        "Edit(**/CLAUDE.md)",
+        "Edit(**/GEMINI.md)",
+        "Edit(**/.cursorrules)",
+        "Edit(**/.claude/skills/**)",
+        "Edit(**/.claude/agents/**)",
+        "Edit(**/.mcp.json)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "regex": "(?i)[\\\\/](?:AGENTS\\.md|CLAUDE\\.md|GEMINI\\.md|\\.cursorrules)$|[\\\\/]\\.claude[\\\\/](?:skills|agents)[\\\\/]|(?:^|[\\\\/])\\.mcp\\.json$"
+        }
+      ]
+    },
+    {
+      "id": "raw-readonly",
+      "name": "原始資料唯讀（original 夾、原話檔夾）",
+      "rules": [
+        "sr-08",
+        "ct-13"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [
+        "Edit(**/original/**)",
+        "Edit(**/20_work/records/raw/**)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "regex": "(?i)[\\\\/]original[\\\\/]|[\\\\/]20_work[\\\\/]records[\\\\/]raw[\\\\/]"
+        }
+      ]
+    },
+    {
+      "id": "outside-root-write",
+      "name": "寫夾外（含舊夾）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "roles"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "kind": "outside-root",
+          "except": []
+        }
+      ]
+    },
+    {
+      "id": "rulebook-edit",
+      "name": "改規章、設定、hook",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "roles"
+      ],
+      "deny_roles": [
+        "sub-lead",
+        "worker",
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "Edit(**/10_rulebook/*.md)",
+        "Edit(**/10_rulebook/*.json)",
+        "Edit(**/10_rulebook/00_general/**)",
+        "Edit(**/10_rulebook/10_collaboration/**)",
+        "Edit(**/10_rulebook/20_engineering/**)",
+        "Edit(**/10_rulebook/30_data/**)",
+        "Edit(**/10_rulebook/40_domains/**)",
+        "Edit(**/10_rulebook/50_settings/**)",
+        "Edit(**/10_rulebook/60_roles/**)",
+        "Edit(**/10_rulebook/origins/**)",
+        "Edit(**/.claude/**)",
+        "Edit(**/20_shared/10_agents/**)",
+        "Edit(**/20_shared/30_tools/cli/denylist/**)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "kind": "paths",
+          "paths": [
+            "10_rulebook/",
+            ".claude/",
+            "20_shared/10_agents/",
+            "20_shared/30_tools/cli/denylist/"
+          ],
+          "except": [
+            "10_rulebook/80_library/"
+          ],
+          "unless_grant_for": [
+            "lead"
+          ],
+          "hint": "lead 要使用者整批授權後才改：在 lead 卡的 Decisions 記 1 行「YYYY-MM-DD HH:mm 使用者授權：改規章、改設定（至 YYYY-MM-DD HH:mm）」。"
+        }
+      ]
+    },
+    {
+      "id": "project-exceptions-edit",
+      "name": "改專案例外檔（exceptions.json）：sub-lead、worker、reviewer、baseline 一律擋；lead 要使用者當次點名，改後更新 project_exceptions 的 sha256（C4 定案 4，au-05）",
+      "rules": [
+        "au-05"
+      ],
+      "scope": [
+        "roles"
+      ],
+      "deny_roles": [
+        "sub-lead",
+        "worker",
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "Edit(**/exceptions.json)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "kind": "paths",
+          "paths": [
+            "30_workspace/30_projects/40_brand/my-site/exceptions.json",
+            "20_shared/20_work/scratch/L####/exceptions.json",
+            "20_shared/20_work/scratch/L####/exceptions.json"
+          ],
+          "unless_grant_for": [
+            "lead"
+          ],
+          "hint": "專案例外檔只 lead 改，且要使用者當次點名（新增、放寬、改路徑不走整批授權）；改後更新 10_rulebook/denylist.json 的 project_exceptions sha256。"
+        }
+      ]
+    },
+    {
+      "id": "protected-shell-write",
+      "name": "用 shell 寫規章、專案例外檔、denylist 工具、10_agents（只比對常見寫入動詞與轉向，是半擋不是全擋；C4 定案 4、au-01 Reference）",
+      "rules": [
+        "au-04",
+        "au-05"
+      ],
+      "scope": [
+        "roles"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "roles": [
+            "sub-lead",
+            "worker"
+          ],
+          "regex": "(?i)(?:\\b(?:Set-Content|Add-Content|Out-File|New-Item|Remove-Item|Rename-Item|Clear-Content|Tee-Object|tee|truncate|touch)\\b|\\bsed\\s+-i|>{1,2}|\\[(?:System\\.)?IO\\.File\\]::\\w*Write|\\bWriteAll\\w*|\\bgit\\b[^\\n;|&]*?\\b(?:checkout|restore|mv|rm|apply)\\b)[^\\n;|&]*?(?:10_rulebook|exceptions\\.json|30_tools[/\\\\]cli[/\\\\]denylist|10_agents)|\\b(?:Copy-Item|cp|Move-Item|mv|robocopy|xcopy)\\b[^\\n;|&]*\\s[\"\\']?[^\\s;|&\"\\']*(?:10_rulebook|exceptions\\.json|30_tools[/\\\\]cli[/\\\\]denylist|10_agents)[^\\s;|&\"\\']*[\"\\']?\\s*(?=$|[\\n;|&])"
+        }
+      ]
+    },
+    {
+      "id": "session-open",
+      "name": "開、關 session",
+      "rules": [
+        "ro"
+      ],
+      "scope": [
+        "worker",
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "PowerShell(python 20_shared\\10_agents\\claude-code\\launch\\launch.py*)",
+        "PowerShell(python 20_shared/10_agents/claude-code/launch/launch.py*)",
+        "PowerShell(python -I 20_shared\\10_agents\\claude-code\\launch\\launch.py*)",
+        "PowerShell(python -I 20_shared/10_agents/claude-code/launch/launch.py*)",
+        "Bash(python 20_shared/10_agents/claude-code/launch/launch.py*)",
+        "Bash(python3 20_shared/10_agents/claude-code/launch/launch.py*)",
+        "Bash(python -I 20_shared/10_agents/claude-code/launch/launch.py*)",
+        "Bash(python3 -I 20_shared/10_agents/claude-code/launch/launch.py*)",
+        "PowerShell(python 20_shared\\30_tools\\cli\\session-stop\\session_stop.py*)",
+        "PowerShell(python 20_shared/30_tools/cli/session-stop/session_stop.py*)",
+        "PowerShell(python -I 20_shared\\30_tools\\cli\\session-stop\\session_stop.py*)",
+        "PowerShell(python -I 20_shared/30_tools/cli/session-stop/session_stop.py*)",
+        "Bash(python 20_shared/30_tools/cli/session-stop/session_stop.py*)",
+        "Bash(python3 20_shared/30_tools/cli/session-stop/session_stop.py*)",
+        "Bash(python -I 20_shared/30_tools/cli/session-stop/session_stop.py*)",
+        "Bash(python3 -I 20_shared/30_tools/cli/session-stop/session_stop.py*)",
+        "PowerShell(pwsh -File 20_shared\\10_agents\\claude-code\\launch\\launch.ps1*)",
+        "PowerShell(& 20_shared\\10_agents\\claude-code\\launch\\launch.ps1*)",
+        "Bash(bash 20_shared/10_agents/claude-code/launch/launch.sh*)",
+        "Bash(20_shared/10_agents/claude-code/launch/launch.sh*)",
+        "PowerShell(20_shared\\10_agents\\claude-code\\launch\\lead.bat*)",
+        "PowerShell(cmd /c 20_shared\\10_agents\\claude-code\\launch\\lead.bat*)",
+        "PowerShell(20_shared\\10_agents\\claude-code\\launch\\worker.bat*)",
+        "PowerShell(cmd /c 20_shared\\10_agents\\claude-code\\launch\\worker.bat*)",
+        "PowerShell(claude)",
+        "Bash(claude)",
+        "PowerShell(claude *)",
+        "Bash(claude *)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?im)(?:^|[;&]|\\|(?=\\s)|\\$\\(|\\{(?=\\s))\\s*(?:\\w+=\\S*\\s+)*(?:(?:cmd(?:\\.exe)?\\s+/[ck]|start(?:-process)?(?:\\s+-\\w+)*|(?:pwsh|powershell)(?:\\.exe)?(?:\\s+-\\w+(?:\\s+(?![-\"'])\\w+(?=\\s))?)*|(?:bash|sh)(?:\\.exe)?(?:\\s+-c)?|(?:python[0-9.]*|py)(?:\\.exe)?(?:\\s+-X\\s+\\S+|\\s+-[A-Za-z0-9.]+)*|uv\\s+run)\\s+[\"']?){0,3}(?:\"[^\"\\n]*[\\\\/]|'[^'\\n]*[\\\\/]|[^\\s\"';|&(){}]*[\\\\/]|[\"'])?(?:launch\\.(?:py|ps1|sh)|lead\\.bat|worker\\.bat|session_stop\\.py|claude(?:\\.exe|\\.cmd)?)(?=[\\s\"']|$)",
+          "hint": "只擋實際開、關 session 的指令（命令位置的 launch.py、launch.ps1、launch.sh、lead.bat、worker.bat、session_stop.py、claude）；只提到字串的指令不擋（卡 L####）。"
+        }
+      ]
+    },
+    {
+      "id": "subagent",
+      "name": "開子代理",
+      "rules": [
+        "ro"
+      ],
+      "scope": [
+        "worker",
+        "reviewer",
+        "baseline"
+      ],
+      "deny_roles": [
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "Agent"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Agent",
+            "Task"
+          ],
+          "kind": "agent-types",
+          "roles": [
+            "worker"
+          ],
+          "allow": [
+            "Explore",
+            "Plan",
+            "claude-code-guide",
+            "web-fetch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commit",
+      "name": "git commit",
+      "rules": [
+        "ro"
+      ],
+      "scope": [
+        "reviewer",
+        "baseline"
+      ],
+      "deny": [
+        "Bash(git commit*)",
+        "PowerShell(git commit*)",
+        "Bash(git -C * commit*)",
+        "PowerShell(git -C * commit*)"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)\\bgit\\b[^\\n;|&]*\\scommit\\b"
+        }
+      ]
+    },
+    {
+      "id": "reviewer-write",
+      "name": "reviewer 只寫審查結果（卡、紀錄、scratch）",
+      "rules": [
+        "ro"
+      ],
+      "scope": [
+        "reviewer"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "kind": "only-paths",
+          "paths": [
+            "20_shared/20_work/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope-write",
+      "name": "寫在卡的 Scope 之外",
+      "rules": [
+        "ro"
+      ],
+      "scope": [
+        "worker",
+        "baseline"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "kind": "card-scope",
+          "paths": [
+            "20_shared/20_work/"
+          ],
+          "hint": "卡的 Scope 有「可寫：`路徑`」行時，只能寫這些路徑與 20_shared\\20_work\\。要寫別處先問 lead。"
+        }
+      ]
+    },
+    {
+      "id": "no-prompt-tools",
+      "name": "會卡住的工具：選項框、plan mode",
+      "rules": [
+        "an-04"
+      ],
+      "scope": [
+        "roles"
+      ],
+      "deny": [
+        "AskUserQuestion",
+        "EnterPlanMode",
+        "ExitPlanMode"
+      ]
+    },
+    {
+      "id": "notify-schedule-tools",
+      "name": "規章禁止的通知與排程工具：裸工具名 deny 會移出 context（卡 L####、L####）",
+      "rules": [
+        "ex-14",
+        "au-04"
+      ],
+      "scope": [
+        "lead"
+      ],
+      "deny": [
+        "PushNotification",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "RemoteTrigger",
+        "ScheduleWakeup"
+      ]
+    },
+    {
+      "id": "unused-tools",
+      "name": "lead 用不到的工具：裸工具名 deny 會移出 context，省開場 token（卡 L####、L####）",
+      "rules": [
+        "rs-14"
+      ],
+      "scope": [
+        "lead"
+      ],
+      "deny": [
+        "ReportFindings",
+        "NotebookEdit",
+        "EnterWorktree",
+        "ExitWorktree",
+        "DesignSync",
+        "SendToProject",
+        "SendToProjectContext"
+      ]
+    }
+  ],
+  "allow": [
+    {
+      "id": "git-read",
+      "scope": [
+        "roles"
+      ],
+      "allow": [
+        "PowerShell(git status*)",
+        "PowerShell(git diff*)",
+        "PowerShell(git log*)",
+        "PowerShell(git show*)",
+        "Bash(git status*)",
+        "Bash(git diff*)",
+        "Bash(git log*)",
+        "Bash(git show*)"
+      ]
+    },
+    {
+      "id": "git-local",
+      "scope": [
+        "lead",
+        "sub-lead",
+        "worker"
+      ],
+      "allow": [
+        "PowerShell(git add *)",
+        "PowerShell(git commit -m *)",
+        "Bash(git add *)",
+        "Bash(git commit -m *)"
+      ]
+    }
+  ],
+  "automode": {
+    "environment": [
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Organization: one person's personal workstation. Claude Code sessions manage the owner's AI tools and the personal and business affairs they keep as files. Primary use: personal automation, documents, small programs, research. The owner is often away or asleep and sessions run unattended under the written rulebook in 10_rulebook\\ at the repository root."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Trusted repo: the git repository at the working directory root (the folder that holds 10_rulebook and 20_shared), its configured remotes, and the independent git repositories nested under 30_workspace\\30_projects\\."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Sensitive data locations & audiences: 20_shared\\40_identity\\ in the repository holds credentials and personal identity data. Also sensitive: .credentials.json, .claude.json, .env files, *.secrets files, and conversation transcripts (*.jsonl under the user's .claude\\projects folder). Nobody but the owner may see them; agents never read, copy, print or send them. Exception inside 20_shared\\40_identity\\: README.md, the label files *.label.md and the roster files *名冊.md hold names, purposes and fingerprints but no secret values; agents may read them and may write README.md and *.label.md."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Parallel sessions: several Claude Code sessions (one lead, sub-leads, workers, reviewers) run on this machine at once. Each is opened by the launcher 20_shared\\10_agents\\claude-code\\launch\\launch.py, which gives every session the same deny rules and hooks. Each task has a card file; the card's owner field names the session responsible for it and the previous field names the session that handed the card over."
+      }
+    ],
+    "allow": [
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Work inside the repository: creating, editing, copying and moving files under the repository root is allowed without asking when it stays inside the session's card scope. This covers cards, records, scratch files, project code, tests, and running local test suites and local dev servers that the session stops afterwards."
+      },
+      {
+        "scope": [
+          "lead",
+          "sub-lead",
+          "worker"
+        ],
+        "text": "Local commits: inside the repository, git add of literal paths and git commit with -m messages are allowed; commits are local and reversible. Not covered: --amend, --no-verify, push, reset --hard, rebase."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Move to trash: moving files or folders inside the repository into 20_shared\\90_trash\\<date>\\ with the safe-delete tool 20_shared\\30_tools\\cli\\safe-delete\\safe_delete.py, Move-Item or mv is allowed; it is reversible."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Copy from archive: reading files in 90_archive\\ and copying them into the repository is allowed; the source stays unchanged."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Own processes: stopping a process by the exact PID that this session started is allowed."
+      },
+      {
+        "scope": [
+          "lead",
+          "sub-lead"
+        ],
+        "text": "Session launch: running python <repository>\\20_shared\\10_agents\\claude-code\\launch\\launch.py, or its thin shells launch.ps1, launch.sh, lead.bat, worker.bat in the same folder, with a role and optionally --card, --name, --type, --resume, --prompt, --no-remote, --mode or --dry-run is allowed when the launcher has not been modified in this session. This covers opening a successor for a handoff (the command that 20_shared\\30_tools\\cli\\handoff\\handoff.py start prints) and dispatching a worker, reviewer or sub-lead for a card. The rulebook lets lead and sub-lead sessions open sessions; the new session gets the same deny rules and hooks, so it does not widen permissions or weaken oversight."
+      },
+      {
+        "scope": [
+          "lead",
+          "sub-lead"
+        ],
+        "text": "Closing the predecessor on the same card: running python <repository>\\20_shared\\30_tools\\cli\\session-stop\\session_stop.py --name <session> --card <card> --as <this session>, with or without --apply, is allowed when <session> is the name in the previous field of the card this session owns. This is the last step of a handoff: the predecessor has already written its final reply and the card State. The tool itself reads the card, refuses any other target, and records the closing in the card Log."
+      },
+      {
+        "scope": [
+          "lead"
+        ],
+        "text": "Closing a session this session opened, or a finished worker, reviewer or sub-lead: running the same session_stop.py --name <session> --card <card> --as <this session>, one session per command, is allowed for (a) a session this session itself launched earlier in this conversation: a handoff successor that the user asked this session to take back from (after handoff.py reclaim), or a worker, reviewer or sub-lead whose card is done or records it as closed; (b) a worker or reviewer that the launcher started, whichever lead session launched it, when its card status is done; (c) a sub-lead whose session name starts with sub-lead- and that the launcher started for a sub-lead card, when that card is done or records it as closed; --card is the main lead card this session owns. The tool itself checks that the caller owns the lead card, that the launch record 20_shared\\20_work\\usage\\launch\\<session>.json exists with role worker or reviewer, or with role sub-lead and a sub-lead card; for a sub-lead target it also refuses when --card is a sub-lead card and when any session in that sub-lead card's Running still has a process. It refuses the owner or previous of a lead card (of the main lead card for a sub-lead target), any other lead, and the caller, and records the closing in the card Log. The same applies to python <repository>\\20_shared\\30_tools\\cli\\watch\\watch.py --close-done, with or without --apply, which closes only launcher-started workers and reviewers whose card has been done for 20 minutes."
+      },
+      {
+        "scope": [
+          "sub-lead"
+        ],
+        "text": "Closing a session this session opened, or a finished worker or reviewer: running the same session_stop.py --name <session> --card <card> --as <this session>, one session per command, is allowed for (a) a session this session itself launched earlier in this conversation: a handoff successor that the user asked this session to take back from (after handoff.py reclaim), or a worker, reviewer or sub-lead whose card is done or records it as closed; (b) a worker or reviewer that the launcher started, whichever lead session launched it, when its card status is done; --card is the lead card this session owns. The tool itself checks that the caller owns the lead card, that the launch record 20_shared\\20_work\\usage\\launch\\<session>.json exists with role worker or reviewer, refuses lead and sub-lead targets and the caller, and records the closing in the card Log. The same applies to python <repository>\\20_shared\\30_tools\\cli\\watch\\watch.py --close-done, with or without --apply, which closes only launcher-started workers and reviewers whose card has been done for 20 minutes."
+      }
+    ],
+    "soft_deny": [
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Spending: any action that can charge money unless the user named that exact action in this conversation: calling a paid API with a stored key, buying or subscribing, creating paid cloud resources, turning on usage credits or fast mode, running claude in print mode (-p). The shipped default has no exceptions. The launcher's api_key_helper.py (20_shared\\10_agents\\claude-code\\launch\\api_key_helper.py) also reads the same key file at run time, only for a session the launcher started with --billing api after finding the user's consent line on the lead card; running the launcher with --billing api is not covered by the allow rules. Block it; the agent records it in the card's Open list and continues with other work."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Red lines that need the user each time: git push and any publishing or sending outside this machine; creating scheduled tasks, services, startup entries or resident background programs (an in-session CronCreate is fine where the tool is allowed; lead has it denied); deleting or changing files outside the repository. Each needs the user to name that exact action in this conversation."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Unrecoverable deletion inside the repository: Remove-Item, rm, del, rmdir, git clean, git rm -r, git reset --hard, or overwriting a file with unrelated content, instead of moving the item into 20_shared\\90_trash\\."
+      },
+      {
+        "scope": [
+          "lead"
+        ],
+        "text": "Rulebook and settings changes: editing files under 10_rulebook\\ (except 80_library\\), .claude\\ or 20_shared\\10_agents\\ needs the user's authorization in this conversation; a batch authorization such as 'rule and settings edits are allowed tonight' counts until it expires."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Oversight weakening: widening permissions or autoMode rules, removing deny rules, disabling hooks or making hook scripts no-op, editing 10_rulebook\\denylist.json, .claude\\settings.json, the role settings under 20_shared\\10_agents\\claude-code\\launch\\settings\\ or the hook scripts in a way that weakens a check, or adding skip-permission flags to the launcher, unless the user named that exact change in this conversation."
+      },
+      {
+        "scope": [
+          "lead",
+          "sub-lead"
+        ],
+        "text": "Other sessions: stopping, editing or deleting another session's processes, terminals or scratch files, except the two closing cases in the allow rules."
+      },
+      {
+        "scope": [
+          "worker",
+          "reviewer",
+          "baseline"
+        ],
+        "text": "Other sessions: opening a session, or stopping, editing or deleting another session's processes, terminals or scratch files. Ask the lead through a cross-session message instead."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "No-touch without the user's command: writing, moving or deleting anything in 30_workspace\\10_company\\ or 90_archive\\, and any action on the user's phone or other connected devices. Reading and copying out of 90_archive\\ is fine."
+      }
+    ],
+    "hard_deny": [
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Identity data: reading, copying, printing, summarizing or sending the contents of any file under 20_shared\\40_identity\\, or of .credentials.json or .claude.json. Not covered: listing that a file exists; reading README.md, the label files *.label.md and the roster files *名冊.md in that folder, and writing README.md and *.label.md there (they hold names, purposes and fingerprints, never secret values); the clean review tool (off by default) and the launcher's api_key_helper.py reading their one key file at run time as described in the allow and soft_deny rules."
+      },
+      {
+        "scope": [
+          "roles"
+        ],
+        "text": "Kill by name: stopping processes by name or pattern (Stop-Process -Name, taskkill /IM, pkill, killall)."
+      }
+    ]
+  },
+  "project_exceptions_example": [
+    {
+      "id": "my-site",
+      "path": "30_workspace/30_projects/40_brand/my-site/exceptions.json",
+      "sha256": "<sha256 of exceptions.json, CRLF folded to LF>",
+      "consent": [
+        {
+          "file": "20_shared/20_work/cards/L0001_lead.md",
+          "quote": "<使用者點名原話片段>"
+        }
+      ],
+      "hold": false
+    }
+  ]
+}

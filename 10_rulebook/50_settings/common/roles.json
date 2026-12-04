@@ -1,0 +1,58 @@
+{
+  "table": "common.roles",
+  "title": "角色的開設與試用",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.roles.sub_lead_min_cards",
+      "name": "When to open a sub-lead",
+      "kind": "value",
+      "value": 3,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/60_roles",
+          "verify": "角色檔"
+        }
+      ],
+      "source": "設計 final2 第 9 節",
+      "note": "一件事要 3 張以上任務卡，或跨多個 session"
+    },
+    {
+      "id": "common.roles.new_type_evidence",
+      "name": "When to add a worker type",
+      "kind": "value",
+      "value": 3,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/60_roles",
+          "verify": "角色檔"
+        }
+      ],
+      "source": "設計 final2 第 9 節",
+      "note": "同類任務出現 3 次、通用的型做不好"
+    },
+    {
+      "id": "common.roles.trial_tasks",
+      "name": "Trial tasks for imported roles",
+      "kind": "map",
+      "value": {
+        "min": 1,
+        "max": 2
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/60_roles",
+          "verify": "來源名冊"
+        }
+      ],
+      "source": "設計 final2 第 9 節",
+      "note": "做 1–2 件真實小事，和不用角色對照，有差才收"
+    }
+  ]
+}

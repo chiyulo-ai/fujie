@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〔專案名〕菜單 第〔N〕輪</title>
+<!--
+  菜單頁樣板（skill new-project）。
+  用法：複製成 <專案>\docs\menu\menu.html，把〔…〕換掉，刪掉用不到的範例列與本註解以外的說明註解。
+  分章時：檔名 c<章號>-<英文名>.html，所有編號加章號（2R3、2S1.2），頁首 meta 寫「第 2 章 規則」，footer 連回 index.html。
+  規定：domains/menu-page、engineering/frontend。單一檔案、樣式全內嵌、不連外部資源（字型、CDN、圖片網址都不用）。
+  順序固定：上半規則、下半畫面，之後是問題、取捨、已定、怎麼回。
+  樣式取自共用 UI（20_shared\30_tools\components\ui\ 的 tokens.css、base.css、components.css）裡用得到的樣式。
+  強制淺色或深色：在 <html> 加 data-theme="light" 或 "dark"；不加就跟系統。
+-->
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--bg-sub:#f6f7f9;--bg-hover:#eef0f3;--fg:#16181d;--fg-muted:#5c6270;--fg-subtle:#858b98;
+--line:#e3e6eb;--line-strong:#c9ced6;--line-input:#858b98;--accent:#2456c7;--accent-fg:#fff;--accent-bg:#ecf2fd;
+--success:#1b7a3a;--warning:#8f5b00;--warning-bg:#fcf3e1;--danger:#b42318;--focus-ring:#2456c7;
+--font:system-ui,"Segoe UI","Microsoft JhengHei UI","PingFang TC","Noto Sans TC",sans-serif;
+--mono:ui-monospace,Consolas,"Cascadia Mono","Microsoft JhengHei UI",monospace;
+--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-lg:16px;--fs-xl:20px;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r-sm:4px;--r:6px;--r-lg:10px;--doc-max:860px;--ctl-h:32px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#121418;--bg-sub:#181b20;--bg-hover:#232730;--fg:#e6e8ec;--fg-muted:#a3a9b5;--fg-subtle:#7c8390;
+--line:#2a2e36;--line-strong:#3a3f4a;--line-input:#6f7684;--accent:#7ea6f8;--accent-fg:#0d1526;--accent-bg:#1c2a45;
+--success:#5cc97e;--warning:#e0b453;--warning-bg:#2b2414;--danger:#f2837a;--focus-ring:#7ea6f8}}
+:root[data-theme="dark"]{color-scheme:dark;
+--bg:#121418;--bg-sub:#181b20;--bg-hover:#232730;--fg:#e6e8ec;--fg-muted:#a3a9b5;--fg-subtle:#7c8390;
+--line:#2a2e36;--line-strong:#3a3f4a;--line-input:#6f7684;--accent:#7ea6f8;--accent-fg:#0d1526;--accent-bg:#1c2a45;
+--success:#5cc97e;--warning:#e0b453;--warning-bg:#2b2414;--danger:#f2837a;--focus-ring:#7ea6f8}
+:root[data-theme="light"]{color-scheme:light}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 var(--fs-lg)/1.7 var(--font);color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;line-height:1.35;margin:0}
+p{margin:0 0 var(--s3)}
+ul,ol{margin:0 0 var(--s3);padding-left:1.4em}
+code{font:0.92em var(--mono);overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:var(--fs);font-variant-numeric:tabular-nums}
+th,td{padding:var(--s2) var(--s3);text-align:left;vertical-align:top}
+th{color:var(--fg-muted);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{padding-left:0}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:var(--r-sm)}
+
+/* 頁首：固定在上方 */
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:var(--doc-max);margin:0 auto;padding:var(--s3) var(--s4);display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);align-items:baseline}
+.top h1{font-size:var(--fs-lg)}
+.top .meta{color:var(--fg-muted);font-size:var(--fs-sm)}
+.top nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);font-size:var(--fs-sm)}
+.top nav a{color:var(--fg-muted);text-decoration:none}
+.top nav a:hover{color:var(--fg);text-decoration:underline}
+
+main{max-width:var(--doc-max);margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+section{margin:0 0 var(--s6)}
+section>h2{font-size:var(--fs-xl);margin:0 0 var(--s3)}
+section>h3{font-size:var(--fs-lg);margin:var(--s5) 0 var(--s2)}
+.lead{font-size:var(--fs-xl);line-height:1.5;margin:0 0 var(--s3)}
+.muted{color:var(--fg-muted)}
+.look{background:var(--accent-bg);border-radius:var(--r);padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
+.understood{background:var(--bg-sub);border-radius:var(--r);padding:var(--s3) var(--s4);font-size:var(--fs)}
+
+/* 編號項目：每一個可以回的東西 */
+.items{list-style:none;padding:0;margin:0}
+.items>li{display:grid;grid-template-columns:3.6em 1fr;gap:0 var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.items>li:last-child{border-bottom:0}
+.items>li>div{min-width:0;overflow-wrap:anywhere}
+.no{font:600 var(--fs) var(--mono);color:var(--accent);padding-top:3px}
+.items .t{font-weight:600}
+.items .d{color:var(--fg-muted);font-size:var(--fs)}
+.items>li.gone{color:var(--fg-subtle)}
+.items>li.gone .no{color:var(--fg-subtle)}
+.items>li.gone .t{text-decoration:line-through;font-weight:400}
+.items>li.new .t::after{content:"新";margin-left:var(--s2);font:600 var(--fs-xs) var(--font);color:var(--success)}
+.items>li.changed .t::after{content:"改";margin-left:var(--s2);font:600 var(--fs-xs) var(--font);color:var(--warning)}
+.opts{list-style:none;padding:0;margin:var(--s1) 0 0;font-size:var(--fs)}
+.opts li{padding:2px 0}
+.opts b{font-family:var(--mono);margin-right:var(--s2)}
+.rec{color:var(--success);font-weight:600;font-size:var(--fs-sm);margin-left:var(--s2)}
+.cost{color:var(--warning);font-size:var(--fs)}
+.mark{color:var(--warning)}   /* ◇ 未查證 */
+
+/* 畫面：用假資料畫的 mockup */
+.frame{background:var(--bg-sub);border-radius:var(--r-lg);padding:var(--s4);margin:var(--s2) 0 var(--s3)}
+.screen{background:var(--bg);border-radius:var(--r);padding:var(--s4);font-size:var(--fs);line-height:1.55;max-width:100%;overflow:auto}
+.screen.phone{width:390px;max-width:100%;margin:0 auto}
+.screen h3{font-size:var(--fs-lg);margin:0 0 var(--s3)}
+.screen .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:0 0 var(--s3)}
+.screen button,.screen .btn{font:inherit;min-height:var(--ctl-h);padding:0 var(--s3);border:1px solid var(--line-input);border-radius:var(--r);background:var(--bg);color:var(--fg);display:inline-flex;align-items:center}
+.screen .btn.primary,.screen button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.screen input,.screen select{font:inherit;min-height:var(--ctl-h);padding:0 var(--s2);border:1px solid var(--line-input);border-radius:var(--r);background:var(--bg);color:var(--fg)}
+.screen .list{list-style:none;padding:0;margin:0}
+.screen .list li{padding:var(--s2) 0;border-bottom:1px solid var(--line);display:flex;gap:var(--s2);justify-content:space-between}
+.screen .tag{font-size:var(--fs-xs);color:var(--fg-muted)}
+.pin{display:inline-block;font:600 var(--fs-xs) var(--mono);color:var(--accent-fg);background:var(--accent);border-radius:var(--r-sm);padding:0 4px;margin:0 2px;vertical-align:1px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.io pre{margin:0;background:var(--bg-sub);border-radius:var(--r);padding:var(--s3);font:var(--fs-sm)/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.io .h{font-size:var(--fs-xs);color:var(--fg-muted);margin:0 0 var(--s1)}
+
+.how{background:var(--bg-sub);border-radius:var(--r);padding:var(--s4)}
+.how code{background:var(--bg);padding:1px 6px;border-radius:var(--r-sm)}
+footer{max-width:var(--doc-max);margin:0 auto;padding:0 var(--s4) var(--s6);color:var(--fg-subtle);font-size:var(--fs-xs)}
+
+@media (max-width:600px){
+  body{font-size:var(--fs)}
+  .items>li{grid-template-columns:3em 1fr}
+  .io{grid-template-columns:1fr}
+  .top nav{margin-left:0}
+}
+@media print{.top{position:static}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <h1>〔專案名〕菜單</h1>
+  <span class="meta">第〔N〕輪｜〔YYYY-MM-DD HH:mm〕｜〔小事｜一般｜大案〕</span>
+  <nav aria-label="段落">
+    <a href="#rules">規則</a><a href="#screens">畫面</a><a href="#questions">問題</a><a href="#tradeoffs">取捨</a><a href="#decided">已定</a><a href="#how">怎麼回</a>
+  </nav>
+</div></header>
+
+<main>
+
+<!-- 1 頁首說明：方向（1 行，直接寫內容，不加「一句話」這類標籤）、先看哪裡、上一輪的理解 -->
+<section id="head">
+  <p class="lead">〔這個專案做完後，誰在什麼時候用它做什麼〕</p>
+  <div class="look"><b>這輪請先看：</b>〔Q1、S1、T3〕。最沒把握的是〔Q2〕。</div>
+  <!-- 第 2 輪起才有：AI 怎麼理解上一輪的回覆 -->
+  <div class="understood"><b>上一輪的回覆這樣理解：</b>〔「把那個拿掉」＝刪 S1.3〕。理解錯請直接說編號。</div>
+</section>
+
+<!-- 2 規則草案：條件、動作、例外；可逐條檢查。定案後原樣寫進 definition.md 的 Rules -->
+<section id="rules">
+  <h2>規則草案</h2>
+  <ol class="items">
+    <li><span class="no">R1</span><div><div class="t">〔規則，1 行〕</div><div class="d">條件：〔…〕；動作：〔…〕；例外：〔…〕</div></div></li>
+    <li class="new"><span class="no">R2</span><div><div class="t">〔這輪新加的規則〕</div><div class="d">〔…〕</div></div></li>
+    <li class="changed"><span class="no">R3</span><div><div class="t">〔這輪改過的規則〕</div><div class="d">〔改了什麼，依哪一條回覆〕</div></div></li>
+    <li class="gone"><span class="no">R4</span><div><div class="t">〔刪掉的規則：原位保留〕</div><div class="d">第〔N〕輪刪</div></div></li>
+  </ol>
+  <!-- 細節：從 checklist.md 挑出的條目，已填建議值；不算問題。沒有適用條目就刪本節 -->
+  <h3>細節</h3>
+  <ol class="items">
+    <li><span class="no">R5</span><div><div class="t">〔細節，1 行；例：閱讀時點一下顯示時間、日期與通知列〕</div><div class="d">條件：〔…〕；動作：〔…〕；例外：〔…〕　<span class="muted">checklist K〔n〕</span></div></div></li>
+  </ol>
+</section>
+
+<!-- 3 畫面：假資料畫出來；要討論的點標 .pin 小編號（S1.1）。沒有畫面的專案改用下面的「輸入輸出範例」 -->
+<section id="screens">
+  <h2>畫面</h2>
+
+  <h3><span class="no">S1</span> 〔畫面名〕</h3>
+  <div class="frame">
+    <div class="screen phone"><!-- 電腦畫面拿掉 phone -->
+      <h3>〔畫面標題〕 <span class="pin">S1.1</span></h3>
+      <div class="row"><input type="text" placeholder="〔輸入框〕"> <button class="primary">〔主要動作〕</button> <span class="pin">S1.2</span></div>
+      <ul class="list">
+        <li><span>〔假資料一〕</span><span class="tag">〔標籤〕◇</span></li>
+        <li><span>〔假資料二〕</span><span class="tag">〔標籤〕</span></li>
+      </ul>
+    </div>
+  </div>
+  <ul class="items">
+    <li><span class="no">S1.1</span><div><div class="t">〔這一點要討論什麼〕</div></div></li>
+    <li><span class="no">S1.2</span><div><div class="t">〔…〕</div></div></li>
+  </ul>
+
+  <!-- 沒有畫面時：輸入輸出範例 -->
+  <h3><span class="no">E1</span> 〔範例名〕</h3>
+  <div class="io">
+    <div><p class="h">給它</p><pre>〔輸入〕</pre></div>
+    <div><p class="h">得到</p><pre>〔輸出〕</pre></div>
+  </div>
+  <p class="muted">出錯時：〔怎樣〕</p>
+</section>
+
+<!-- 4 問題：每題附選項與建議 -->
+<section id="questions">
+  <h2>問題</h2>
+  <ol class="items">
+    <li><span class="no">Q1</span><div>
+      <div class="t">〔問題〕</div>
+      <ul class="opts">
+        <li><b>a</b>〔選項〕<span class="rec">建議</span> <span class="muted">〔理由一句〕</span></li>
+        <li><b>b</b>〔選項〕</li>
+        <li><b>c</b>〔選項〕</li>
+      </ul>
+    </div></li>
+  </ol>
+</section>
+
+<!-- 5 取捨：不做／可討論，各附代價；最後一條寫最可能失敗的原因 -->
+<section id="tradeoffs">
+  <h2>取捨</h2>
+  <h3>不做</h3>
+  <ol class="items">
+    <li><span class="no">T1</span><div><div class="t">〔這版不做的事〕</div><div class="cost">代價：〔不做會少什麼〕</div></div></li>
+  </ol>
+  <h3>可討論</h3>
+  <ol class="items">
+    <li><span class="no">T2</span><div><div class="t">〔可以加或換的事〕</div><div class="cost">代價：〔多花的時間、額度、維護〕</div></div></li>
+    <li><span class="no">T3</span><div><div class="t">最可能失敗的原因</div><div class="d">假設做好 1 個月後沒在用：〔原因 1〕；〔原因 2〕</div></div></li>
+  </ol>
+</section>
+
+<!-- 6 已定：前幾輪已答的題。第 1 輪刪掉本段與 nav 的連結 -->
+<section id="decided">
+  <h2>已定</h2>
+  <ol class="items">
+    <li><span class="no">D1</span><div><div class="t">〔決定〕</div><div class="d">第〔N〕輪，原 Q〔n〕</div></div></li>
+  </ol>
+</section>
+
+<!-- 7 怎麼回：固定文字，不改 -->
+<section id="how">
+  <h2>怎麼回</h2>
+  <div class="how">
+    <p>在對話裡說編號就可以，語音也行。例：</p>
+    <ul>
+      <li><code>Q1 選 b</code>　<code>Q2 照建議</code>　<code>問題全部照建議</code>　<code>細節全部照建議</code></li>
+      <li><code>R3 改成週末也要</code>　<code>S1.2 拿掉</code>　<code>T2 要做</code></li>
+      <li><code>定案</code>：寫成專案定義 definition.md，之後才開始做</li>
+    </ul>
+    <p class="muted">◇＝未查證的假資料。沒說到的項目下一輪不動。</p>
+  </div>
+</section>
+
+</main>
+<footer>〔專案路徑〕\docs\menu\menu.html｜上一輪：docs\menu\r〔N-1〕.html</footer>
+</body>
+</html>

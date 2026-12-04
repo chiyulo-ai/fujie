@@ -1,0 +1,94 @@
+{
+  "table": "common.layout",
+  "title": "資料夾與命名的清單",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.layout.root_allowlist",
+      "name": "Repo root allowlist",
+      "kind": "list",
+      "value": [
+        "README.md",
+        "10_rulebook",
+        "20_shared",
+        "30_workspace",
+        "90_archive",
+        ".git",
+        ".gitignore",
+        ".gitattributes",
+        "LICENSE",
+        "NOTICE.md",
+        "PORTING.md",
+        "docs",
+        "repo-meta.md",
+        ".claude",
+        ".gitleaks.toml",
+        ".pre-commit-config.yaml"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/root_guard.py",
+          "verify": "ALLOW 現況是舊名"
+        },
+        {
+          "at": "20_shared/30_tools/cli/check（W10）",
+          "verify": "列根目錄比對"
+        }
+      ],
+      "source": "pl-02；contract 第 2 節",
+      "note": "claude-code.hooks.root_guard_allow 照這筆"
+    },
+    {
+      "id": "common.layout.autoload_files",
+      "name": "Auto-loaded files not kept in the folder",
+      "kind": "list",
+      "value": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        ".cursorrules",
+        ".claude/skills",
+        ".claude/agents"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+          "verify": "暫存區有就擋"
+        }
+      ],
+      "source": "pl-06；contract 第 2 節",
+      "note": "現況根目錄還有 AGENTS.md"
+    },
+    {
+      "id": "common.layout.naming_exempt_paths",
+      "name": "Naming check exceptions",
+      "kind": "list",
+      "value": [
+        "30_workspace/10_company/",
+        "90_archive/",
+        "20_shared/90_trash/",
+        "20_shared/20_work/records/legacy/",
+        "20_shared/20_work/records/user/",
+        "20_shared/60_review/history/",
+        "20_shared/60_review/history/draft-v1-rules/",
+        "20_shared/40_identity/",
+        "<外來原件夾>/original/",
+        "<專案>/spec.json 的 naming_exceptions"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/check.py#filename-chars",
+          "verify": "走訪時跳過；10_rulebook、20_shared 其餘不合規算 FAIL，30_workspace 只列 WARN"
+        }
+      ],
+      "source": "nm-02；lead 裁決 2026-11-22（W10 第 1 次全夾檢查）",
+      "note": "30_workspace 不在例外表：只列 WARN 與筆數，專案內容與使用者的檔不改名"
+    }
+  ]
+}

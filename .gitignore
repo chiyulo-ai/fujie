@@ -1,0 +1,50 @@
+# secrets (rule data/secrets sc-02)
+20_shared/40_identity/*
+!20_shared/40_identity/README.md
+.credentials.json
+.claude.json
+*.pem
+*.key
+.env
+.env.*
+*.secrets
+.secrets*
+
+# regenerable / temporary
+scratch/
+20_shared/20_work/scratch/
+20_shared/20_work/usage/
+20_shared/20_work/records/raw/
+20_shared/20_work/trial/*
+!20_shared/20_work/trial/README.md
+20_shared/90_trash/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+build/
+*.log
+
+# your own zones: keep company, personal and project content out of a public repo
+30_workspace/10_company/*
+!30_workspace/10_company/README.md
+30_workspace/20_personal/*
+!30_workspace/20_personal/README.md
+30_workspace/30_projects/10_learning/*
+!30_workspace/30_projects/10_learning/README.md
+30_workspace/30_projects/20_reading/*
+!30_workspace/30_projects/20_reading/README.md
+30_workspace/30_projects/30_travel/*
+!30_workspace/30_projects/30_travel/README.md
+30_workspace/30_projects/40_brand/*
+!30_workspace/30_projects/40_brand/README.md
+30_workspace/30_projects/50_info/*
+!30_workspace/30_projects/50_info/README.md
+30_workspace/30_projects/90_lab/*
+!30_workspace/30_projects/90_lab/README.md
+90_archive/*
+!90_archive/README.md
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

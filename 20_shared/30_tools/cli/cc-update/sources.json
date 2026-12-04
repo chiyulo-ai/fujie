@@ -1,0 +1,19 @@
+{
+  "_note": "Sources and workflow keywords for cc_update.py. kind: changelog = version blocks; index = llms.txt page lines; page = line diff of one page. name is the snapshot file name.",
+  "sources": [
+    {"name": "changelog.md", "url": "https://code.claude.com/docs/en/changelog.md", "kind": "changelog"},
+    {"name": "code-llms.txt", "url": "https://code.claude.com/docs/llms.txt", "kind": "index"},
+    {"name": "platform-llms.txt", "url": "https://platform.claude.com/llms.txt", "kind": "index"},
+    {"name": "platform-release-notes.md", "url": "https://platform.claude.com/docs/en/release-notes/overview.md", "kind": "page"},
+    {"name": "models-overview.md", "url": "https://platform.claude.com/docs/en/models/overview.md", "kind": "page"},
+    {"name": "model-deprecations.md", "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md", "kind": "page"},
+    {"name": "pricing.md", "url": "https://platform.claude.com/docs/en/about-claude/pricing.md", "kind": "page"},
+    {"name": "claudedev-llms.txt", "url": "https://claude.dev/llms.txt", "kind": "index"}
+  ],
+  "workflow_keywords": [
+    "hook", "settings.json", "permission", "auto mode", "skill", "subagent", "sub-agent", "mcp",
+    "worktree", "statusline", "status line", "windows", "powershell", "/loop", "compact",
+    "cross-session", "sendmessage", "remote control", "cron", "schedule", "rate limit", "usage limit",
+    "deprecat", "retire", "breaking", "removed", "opus", "sonnet", "haiku", "fable", "pricing", "price"
+  ]
+}

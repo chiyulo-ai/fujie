@@ -1,0 +1,23 @@
+{
+  "table": "<家>.limits",
+  "title": "<家>：額度、對話長度",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "<家>.limits.<名>",
+      "name": "",
+      "kind": "value",
+      "value": null,
+      "status": "planned",
+      "implements": "common.<區>.<名>",
+      "where": [
+        {
+          "at": "",
+          "verify": ""
+        }
+      ],
+      "source": "",
+      "note": ""
+    }
+  ]
+}

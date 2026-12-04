@@ -1,0 +1,53 @@
+/* Personal brand palette for the owner's websites (palette A: paper white, ink, teal).
+   Single source: rule fe-06 「個人品牌網站色票」 in 10_rulebook/20_engineering/frontend.md. Sites import this file
+   right after tokens.css and never copy these values. Contrast (fe-09) re-checked on every change:
+   light fg 15.67, muted 6.23, accent 5.83, white on accent 6.41, line-strong 3.16; dark fg 14.93, muted 7.26,
+   accent 8.48, line-strong 3.45 (on bg) / 3.18 (on raised). --line is a divider only, not a component border. */
+:root {
+  --bg: #f6f4ef;
+  --bg-sub: #f6f4ef;
+  --bg-raised: #ffffff;
+  --bg-hover: #efece5;
+  --bg-active: #e9e5dc;
+  --fg: #1c1b18;
+  --fg-muted: #5f5a50;
+  --fg-subtle: #5f5a50;
+  --line: #e4dfd5;
+  --line-strong: #8f897d; /* component borders, 3.16:1 on bg (fe-09 ≥3:1) */
+  --line-input: #5f5a50;
+  --accent: #0e6b5c;
+  --accent-hover: #0e6b5c;
+  --accent-fg: #ffffff;
+  --accent-bg: #ffffff;
+  --accent-line: #0e6b5c;
+  --focus-ring: #0e6b5c;
+  --success: #1c1b18;
+  --warning: #5f5a50;
+  --noise-opacity: 0.03;
+}
+
+/* ==== colour: palette A, dark (system setting) ==== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161512;
+    --bg-sub: #161512;
+    --bg-raised: #1e1d19;
+    --bg-hover: #23221d;
+    --bg-active: #2a2823;
+    --fg: #ece8df;
+    --fg-muted: #a8a397;
+    --fg-subtle: #a8a397;
+    --line: #2e2c27;
+    --line-strong: #706b61; /* component borders, 3.45:1 on bg, 3.18:1 on raised (fe-09) */
+    --line-input: #a8a397;
+    --accent: #5ec2a8;
+    --accent-hover: #5ec2a8;
+    --accent-fg: #161512;
+    --accent-bg: #1e1d19;
+    --accent-line: #5ec2a8;
+    --focus-ring: #5ec2a8;
+    --success: #ece8df;
+    --warning: #a8a397;
+    --noise-opacity: 0.04;
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "table": "machines.laptop",
+  "title": "筆電：shell、電源、電量、路徑、排程",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "machines.laptop.shell",
+      "name": "shell",
+      "kind": "value",
+      "value": "PowerShell 7",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "claude-code.launch.disallow_shell",
+          "verify": "不給 Bash 工具"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "舊夾 defaultShell powershell"
+    },
+    {
+      "id": "machines.laptop.battery_floor",
+      "name": "Battery level to stop at",
+      "kind": "value",
+      "value": 20,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "規則文字"
+        },
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/battery_watch.py",
+          "verify": "load_cfg 讀成危險門檻 crit"
+        }
+      ],
+      "source": "原作者設定",
+      "note": "原 mc-12（現 20_shared/50_machines/laptop/rules.md）。不再開新工作，電留給使用者"
+    },
+    {
+      "id": "machines.laptop.battery_mode",
+      "name": "What to do on battery",
+      "kind": "value",
+      "value": "只做重要的事：使用者點名的、今天一定要完成的、擋住別的工作的",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "原作者設定",
+      "note": ""
+    },
+    {
+      "id": "machines.laptop.away_plugged_in",
+      "name": "Before long runs while away",
+      "kind": "value",
+      "value": "必須插電",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "20_shared/50_machines/laptop/rules.md",
+      "note": ""
+    },
+    {
+      "id": "machines.laptop.battery_notifier",
+      "name": "Resident battery notifier",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "工作管理員",
+          "verify": "沒有常駐程式"
+        }
+      ],
+      "source": "原作者設定",
+      "note": ""
+    },
+    {
+      "id": "machines.laptop.chrome_profile_1",
+      "name": "Chrome profile 1",
+      "kind": "value",
+      "value": "使用者自用，AI 不碰",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "20_shared/50_machines/laptop/rules.md",
+      "note": ""
+    },
+    {
+      "id": "machines.laptop.watch_task",
+      "name": "Watch schedule",
+      "kind": "value",
+      "value": "repo-watch",
+      "status": "planned",
+      "implements": "common.schedule.registered",
+      "where": [
+        {
+          "at": "Windows 工作排程器",
+          "verify": "schtasks /query 有 1 個看門工作"
+        }
+      ],
+      "source": "維護者 2026-11-22",
+      "note": "排程名。登入時與每 10 分執行看門腳本。施工期間的臨時排程叫 AI-night-watch，正式看門上線後換掉"
+    },
+    {
+      "id": "machines.laptop.card_prefix",
+      "name": "Card ID prefix",
+      "kind": "value",
+      "value": "L",
+      "status": "applied",
+      "implements": "common.card.id_prefix",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "字首"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": ""
+    },
+    {
+      "id": "machines.laptop.backup_target",
+      "name": "Default backup target",
+      "kind": "value",
+      "value": "<備份夾>\\<YYYYMMDD_HHmm>\\",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/skills/backup/SKILL.md",
+          "verify": "預設目的"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "使用者開口才備份；每次可改"
+    },
+    {
+      "id": "machines.laptop.backup_schedule",
+      "name": "Backup schedule",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "Windows 工作排程器",
+          "verify": "沒有備份排程"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "不排程、不提醒、不主動建議"
+    },
+    {
+      "id": "machines.laptop.power",
+      "name": "Power, sleep, CPU cap",
+      "kind": "map",
+      "value": {
+        "cpu_max_ac": 80,
+        "cpu_max_dc": 30,
+        "cpu_max_quiet": 30,
+        "sleep_ac_minutes": 0,
+        "sleep_dc_minutes": 45,
+        "windows_update": "不暫停"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "powercfg /query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX AC 0x50、DC 0x1e"
+        },
+        {
+          "at": "powercfg",
+          "verify": "睡眠逾時 AC 0、DC 2700 秒"
+        }
+      ],
+      "source": "原作者設定",
+      "note": "單位 %、分。sleep_ac_minutes 0＝不睡；cpu_max_quiet＝靜音場所插電也 30，使用者解除後改回"
+    },
+    {
+      "id": "machines.laptop.battery_alert",
+      "name": "Battery danger definition and threshold",
+      "kind": "map",
+      "value": {
+        "info_below_pct": 40,
+        "warn_below_pct": 20,
+        "slow_charge_mw": 5000,
+        "alert_gap_seconds": 600,
+        "drain_min_seconds": 300,
+        "cache_seconds": 60,
+        "window_seconds": 900
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/battery_watch.py",
+          "verify": "LOW_PCT、CRIT_PCT、SLOW_MW、ALERT_GAP_SEC、NEG_MIN_SEC、CACHE_SEC、WINDOW_SEC"
+        }
+      ],
+      "source": "原作者設定",
+      "note": "原 mc-13（現 20_shared/50_machines/laptop/rules.md）。hook 改讀本筆"
+    },
+    {
+      "id": "machines.laptop.browser_profiles",
+      "name": "Browser profile number",
+      "kind": "map",
+      "value": {
+        "user_only": [
+          1
+        ]
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [],
+      "source": "原 mc-15 舊值（現 20_shared/50_machines/laptop/rules.md）",
+      "note": "1 是使用者自用，AI 不碰"
+    },
+    {
+      "id": "machines.laptop.paths",
+      "name": "Tool paths",
+      "kind": "map",
+      "value": {
+        "jbr": "C:\\Program Files\\Android\\Android Studio\\jbr",
+        "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "Test-Path",
+          "verify": "路徑在"
+        }
+      ],
+      "source": "ad-02；page-shot 預設",
+      "note": "jbr 是 Android Studio 預設位置，未查實機"
+    },
+    {
+      "id": "machines.laptop.timezone",
+      "name": "Time zone",
+      "kind": "value",
+      "value": "Asia/Taipei",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "Get-TimeZone",
+          "verify": "Taipei Standard Time（UTC+8）"
+        }
+      ],
+      "source": "fm-06",
+      "note": "時刻欄位一律本機時間，時區只記在這裡"
+    },
+    {
+      "id": "machines.laptop.hostname",
+      "name": "Hostname",
+      "kind": "value",
+      "value": "",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "依主機名稱判定是哪一台"
+        }
+      ],
+      "source": "W11 交件",
+      "note": "值未填：在該台跑 hostname 後補"
+    },
+    {
+      "id": "machines.laptop.windows_update_pause",
+      "name": "Pause Windows Update",
+      "kind": "value",
+      "value": false,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "寫明不暫停更新"
+        }
+      ],
+      "source": "維護者 2026-11-22 不暫停",
+      "note": "mc-10"
+    },
+    {
+      "id": "machines.laptop.purpose",
+      "name": "Purpose",
+      "kind": "list",
+      "value": [
+        "範例：日常 AI 工作的主機；照自己的機器改"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "用途"
+        }
+      ],
+      "source": "原作者設定",
+      "note": "定時工作不放這台（mc-05）"
+    },
+    {
+      "id": "machines.laptop.root_path",
+      "name": "Root path",
+      "kind": "value",
+      "value": "<根目錄>",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "Test-Path",
+          "verify": "路徑在"
+        }
+      ],
+      "source": "contract 第 2 節",
+      "note": "檔內路徑一律相對根目錄"
+    },
+    {
+      "id": "machines.laptop.browser_dirs",
+      "name": "Browser profile location",
+      "kind": "map",
+      "value": {
+        "user_chrome": "%LOCALAPPDATA%\\Google\\Chrome\\User Data",
+        "ai_profiles": "見 20_shared/40_identity/ 的 README（本機自填）"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "Test-Path",
+          "verify": "2026-11-22 查 user_chrome 在"
+        }
+      ],
+      "source": "原 mc-15 舊值",
+      "note": "user_chrome 的設定檔 1 是使用者自用，AI 不碰；ai_profiles 在帳密夾內，不隨夾複製"
+    },
+    {
+      "id": "machines.laptop.battery_info_line",
+      "name": "Battery 40% info line",
+      "kind": "value",
+      "value": false,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/battery_watch.py",
+          "verify": "load_cfg 讀成 info；false 時不印 info 行"
+        }
+      ],
+      "source": "原作者設定",
+      "note": "W16 2 選 1：取「平時不報」，info_below_pct 只留作門檻記錄；battery_watch.py 已配合（W20a）"
+    },
+    {
+      "id": "machines.laptop.updates",
+      "name": "Updates",
+      "kind": "map",
+      "value": {
+        "windows": "不暫停；重開機後由看門從卡重開 session",
+        "claude_code": "官方自動更新"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/laptop/rules.md",
+          "verify": "更新"
+        }
+      ],
+      "source": "維護者 2026-11-22",
+      "note": "mc-10"
+    }
+  ]
+}

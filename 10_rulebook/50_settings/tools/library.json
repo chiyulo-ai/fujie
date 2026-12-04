@@ -1,0 +1,23 @@
+{
+  "table": "tools.library",
+  "title": "參考資料庫",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.library.stale_after_default",
+      "name": "Default source card recheck interval",
+      "kind": "value",
+      "value": 180,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/library-index（W08）",
+          "verify": "產卡時填 stale_after"
+        }
+      ],
+      "source": "lead 定（sr-07 沒給值）",
+      "note": "單位天，從 retrieved 起算"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "table": "tools.safe-delete",
+  "title": "工具 safe-delete：刪＝搬進垃圾夾",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.safe-delete.trash_dir",
+      "name": "Trash folder",
+      "kind": "value",
+      "value": "20_shared/90_trash/<yyyyMMdd>/<相對原路徑>",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/safe-delete/safe_delete.py",
+          "verify": "TRASH_REL 與 dest_for"
+        }
+      ],
+      "source": "contract 第 1 節",
+      "note": ""
+    },
+    {
+      "id": "tools.safe-delete.protected",
+      "name": "Fully refused paths",
+      "kind": "list",
+      "value": [
+        ".git",
+        "90_archive",
+        "20_shared/40_identity",
+        "20_shared/90_trash",
+        "README.md",
+        ".gitignore",
+        ".gitattributes"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/safe-delete/safe_delete.py",
+          "verify": "DENY"
+        }
+      ],
+      "source": "新夾現況改路徑",
+      "note": ""
+    },
+    {
+      "id": "tools.safe-delete.guarded",
+      "name": "Folders that must be committed before moving",
+      "kind": "value",
+      "value": "10_rulebook",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/safe-delete/safe_delete.py",
+          "verify": "GUARDED"
+        }
+      ],
+      "source": "新夾現況改路徑",
+      "note": ""
+    },
+    {
+      "id": "tools.safe-delete.trash_retention",
+      "name": "Trash retention",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/90_trash/README.md",
+          "verify": "使用者自己清"
+        }
+      ],
+      "source": "新夾 90_trash/README.md",
+      "note": "AI 不清。取代舊夾 14 天"
+    }
+  ]
+}

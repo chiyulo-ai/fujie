@@ -1,0 +1,23 @@
+{
+  "table": "common.documents",
+  "title": "正式文件（domains/documents）的數值",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.documents.major_change_ratio",
+      "name": "Diff ratio for a major edit to company official docs",
+      "kind": "value",
+      "value": 0.2,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/40_domains/documents.md",
+          "verify": "dc-18：新舊版純文字去空白後，1 − difflib.SequenceMatcher(None, 舊, 新).ratio() ≥ 此值判大改，出 _v2；未滿判小改，直接改同 1 份。AI 審，沒有程式檢查"
+        }
+      ],
+      "source": "維護者 2026-12-01；內部卡",
+      "note": "0.2 照維護者設定；比對法 AI 提、待審，可回復"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "table": "common.watch",
+  "title": "看門",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.watch.idle_minutes",
+      "name": "Watch: no-tool-call time counted as stuck",
+      "kind": "value",
+      "value": 45,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/watch（W09）",
+          "verify": "以 load_value 讀"
+        }
+      ],
+      "source": "設計 final2 第 11 節",
+      "note": "單位分。卡上寫了預估時間的長步驟照預估放寬；在等額度重設的不算"
+    },
+    {
+      "id": "common.watch.waiting_overdue_minutes",
+      "name": "Watch: no-tool-call time after Waiting deadline before reopening",
+      "kind": "value",
+      "value": 10,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/watch/watch.py",
+          "verify": "WAITING_OVERDUE_KEY 讀本筆；test_watch.py 的 waiting_overdue 系列"
+        }
+      ],
+      "source": "維護者 2026-11-27 同意第 6 題（內部卡）",
+      "note": "單位分。卡的 Waiting 有 until:、已過該時刻滿這個分鐘數、時限後沒有工具呼叫，就先停再重開，不等 idle_minutes"
+    },
+    {
+      "id": "common.watch.interval_minutes",
+      "name": "Watch: run interval",
+      "kind": "value",
+      "value": 10,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "Windows 工作排程器",
+          "verify": "看門工作每 10 分＋登入時"
+        }
+      ],
+      "source": "設計 final2 第 11 節",
+      "note": "單位分。取代舊夾 lead 巡檢 CronCreate 15／30 分"
+    },
+    {
+      "id": "common.watch.max_seconds",
+      "name": "Watch per-run limit",
+      "kind": "value",
+      "value": 1,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/watch（W09）",
+          "verify": "測試量時間"
+        }
+      ],
+      "source": "設計 final2 第 11 節",
+      "note": "不用模型、不讀對話、不發通知"
+    }
+  ]
+}

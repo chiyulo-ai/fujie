@@ -1,0 +1,48 @@
+{
+  "table": "tools.android",
+  "title": "工具 android：建置與模擬器",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.android.target_device",
+      "name": "Target phone",
+      "kind": "map",
+      "value": {
+        "model": "<手機型號>",
+        "screen_inch": 6.2,
+        "resolution": "1080x2340",
+        "android": "16 / One UI"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/40_domains/android.md",
+          "verify": "ad-08 Reference"
+        }
+      ],
+      "source": "ad-08（2026-11-21）",
+      "note": "舊值 <舊型號>、450dpi、Android 14 已過時"
+    },
+    {
+      "id": "tools.android.avd",
+      "name": "Emulator",
+      "kind": "map",
+      "value": {
+        "name": null,
+        "resolution": "1080x2340",
+        "base": "tools.android.target_device"
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "Android Studio Device Manager",
+          "verify": "AVD 名稱"
+        }
+      ],
+      "source": "ad-09",
+      "note": "新的建好後填 name"
+    }
+  ]
+}

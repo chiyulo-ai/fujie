@@ -1,0 +1,209 @@
+{
+  "table": "common.autonomy",
+  "title": "自主推進、不停頓、看門",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.autonomy.deny_instead_of_prompting",
+      "name": "Deny actions that would prompt",
+      "kind": "value",
+      "value": true,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "permissions.denyInsteadOfPrompting = true"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 11 節",
+      "note": "所有角色含 lead"
+    },
+    {
+      "id": "common.autonomy.block_retry_limit",
+      "name": "Blocks on one action before switching approach",
+      "kind": "value",
+      "value": 2,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/activity_log.py",
+          "verify": "blocked.log 可數"
+        }
+      ],
+      "source": "設計 final2 第 11 節；舊夾 30_operations:17",
+      "note": "",
+      "roles": [
+        "sub-lead",
+        "worker",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "common.autonomy.blocked_action",
+      "name": "What to do at a red line",
+      "kind": "value",
+      "value": "擋下那一件，記進卡的 Open，改做下一項",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks",
+          "verify": "paid_guard 的拒絕理由"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.autonomy.stop_gate",
+      "name": "Stop gate",
+      "kind": "list",
+      "value": [
+        "負責人不是本 session → 放行",
+        "有暫停旗標 → 放行",
+        "drive 是 wait → 放行",
+        "額度已到這一期上限且 State 最新 → 放行",
+        "Waiting 有值、未過期、等的對象還在 → 放行",
+        "到交棒門檻 → 擋 1 次，要求交棒",
+        "額度到 90% 而 State 不是最新 → 擋 1 次",
+        "Next 只剩遭擋或要使用者決定的事 → 改 blocked 後放行",
+        "卡在做、drive 是 auto、Next 不空 → 擋：接著做",
+        "其餘放行"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
+          "verify": "Stop hook stop_gate"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 11 節",
+      "note": ""
+    },
+    {
+      "id": "common.autonomy.pause_words",
+      "name": "Pause and start words",
+      "kind": "list",
+      "value": [
+        "暫停",
+        "收工"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/turn_line.py",
+          "verify": "flag_action 讀本筆；UserPromptSubmit 設、清 20_shared/20_work/usage/pause.flag"
+        }
+      ],
+      "source": "設計 final2 第 11 節",
+      "note": ""
+    },
+    {
+      "id": "common.autonomy.notifications",
+      "name": "Phone notifications",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools",
+          "verify": "沒有通知程式"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "唯一例外：已花錢而使用者不知情。花錢的路全關，所以不做"
+    },
+    {
+      "id": "common.autonomy.away_order",
+      "name": "Order of work while the user is away",
+      "kind": "list",
+      "value": [
+        "必交",
+        "其次",
+        "待辦",
+        "檢查與整理"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/cards",
+          "verify": "lead 卡列必交與其次"
+        }
+      ],
+      "source": "設計 final2 第 11 節",
+      "note": ""
+    },
+    {
+      "id": "common.autonomy.question_mode",
+      "name": "How to ask",
+      "kind": "value",
+      "value": "題目寫進回覆的待決定與卡的 Open，改做別的；不停下來等",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "設計 final2 第 9 節",
+      "note": ""
+    },
+    {
+      "id": "common.autonomy.session_cap",
+      "name": "Concurrent sessions",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch",
+          "verify": "啟動器不數 session"
+        }
+      ],
+      "source": "設計 final2 第 13 節",
+      "note": "以額度門檻取代舊夾在席 2＋4 的上限"
+    },
+    {
+      "id": "common.autonomy.resume_words",
+      "name": "Start words",
+      "kind": "list",
+      "value": [
+        "開工"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/turn_line.py",
+          "verify": "flag_action 讀本筆；UserPromptSubmit 清 pause.flag"
+        }
+      ],
+      "source": "設計 final2 第 11 節",
+      "note": ""
+    },
+    {
+      "id": "common.autonomy.lead_wake_minutes",
+      "name": "Watch forced lead wake interval (min)",
+      "kind": "value",
+      "value": 40,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/watch/watch.py",
+          "verify": "lead_wake() 讀本筆；lead 卡 doing 或 blocked，距最後工具呼叫、上次喚醒、啟動滿本值就喚醒 1 次"
+        }
+      ],
+      "source": "維護者 2026-12-03（內部卡 F8）",
+      "note": "an-12 第 4 點；lead 正在做（5 分內有工具呼叫）不打斷；0 關掉"
+    }
+  ]
+}

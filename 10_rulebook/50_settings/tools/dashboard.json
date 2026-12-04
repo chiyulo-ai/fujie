@@ -1,0 +1,160 @@
+{
+  "table": "tools.dashboard",
+  "title": "工具 dashboard：儀表板",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.dashboard.hosts",
+      "name": "Localhost only",
+      "kind": "list",
+      "value": [
+        "127.0.0.1",
+        "localhost"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "LOCAL_HOSTS"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.summary_wait_seconds",
+      "name": "Overview index limits",
+      "kind": "value",
+      "value": 20,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "SUMMARY_WAIT"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.scan_ttl_seconds",
+      "name": "Scan cache",
+      "kind": "map",
+      "value": {
+        "projects": 30,
+        "cards": 30,
+        "todos": 30,
+        "issues": 30,
+        "sessions": 5
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "SCAN_TTL"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.pw_body_max_bytes",
+      "name": "Password area save limit",
+      "kind": "value",
+      "value": 4194304,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "PW_BODY_MAX"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.usage_max_bytes",
+      "name": "Usage file read limit",
+      "kind": "value",
+      "value": 65536,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "USAGE_MAX"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.listen_backlog",
+      "name": "Connection queue limit",
+      "kind": "value",
+      "value": 128,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "LISTEN_BACKLOG"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.narrow_px",
+      "name": "Single-column breakpoint",
+      "kind": "value",
+      "value": 860,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/web/app.css",
+          "verify": "media query 860px"
+        }
+      ],
+      "source": "db-04",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.batch_rows",
+      "name": "Rows per batch",
+      "kind": "value",
+      "value": 300,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/web/app.js",
+          "verify": "批次列數"
+        }
+      ],
+      "source": "db-06",
+      "note": ""
+    },
+    {
+      "id": "tools.dashboard.refresh_seconds",
+      "name": "Session list refresh",
+      "kind": "value",
+      "value": 15,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/web/app.js",
+          "verify": "刷新間隔"
+        }
+      ],
+      "source": "db 卷舊值",
+      "note": ""
+    }
+  ]
+}

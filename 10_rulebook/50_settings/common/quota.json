@@ -1,0 +1,343 @@
+{
+  "table": "common.quota",
+  "title": "額度門檻與花錢的路（不分哪家 AI）",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.quota.five_hour_stop_new_workers",
+      "name": "5-hour quota: no new workers",
+      "kind": "value",
+      "value": 85,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks（額度判定，W09）",
+          "verify": "程式以 load_value 讀本筆，不寫死數字"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "單位 %",
+      "roles": [
+        "lead",
+        "sub-lead"
+      ]
+    },
+    {
+      "id": "common.quota.five_hour_checkpoint",
+      "name": "5-hour quota: checkpoint (write State and commit)",
+      "kind": "value",
+      "value": 90,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
+          "verify": "common.setting_int 讀本筆，讀不到用 90"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "單位 %。到這裡所有 session 寫 State、提交。預設不收尾，見 common.quota.five_hour_mode；定義在 rs-06",
+      "roles": [
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "common.quota.five_hour_mode",
+      "name": "When the 5-hour quota runs out",
+      "kind": "value",
+      "value": "run_to_stop",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "autoContinueAtUsageLimit = true"
+        },
+        {
+          "at": "20_shared/10_agents/claude-code/launch",
+          "verify": "啟動環境 CLAUDE_CODE_RETRY_WATCHDOG=1"
+        }
+      ],
+      "source": "維護者 2026-11-21；維護者 2026-11-22 定為預設",
+      "note": "run_to_stop＝用到 common.quota.five_hour_stop 停住，重設後接著做；另一個值 wrap_up＝到檢查點就收尾。使用者交代收尾時才改",
+      "roles": [
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "common.quota.seven_day_downgrade",
+      "name": "7-day quota: new sessions use strong",
+      "kind": "map",
+      "value": {
+        "percent": 80,
+        "min_hours_to_reset": 24,
+        "tier": "strong",
+        "exempt_roles": []
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/launch.py",
+          "verify": "seven_day_downgrade() 讀本筆，不寫死數字；開 sub-lead 時套用；exempt_roles 內的角色不降級"
+        }
+      ],
+      "source": "維護者 2026-11-21；exempt_roles 維護者 2026-12-03",
+      "note": "離重設超過 24 小時才改；只剩最後 1 天照用 frontier（common.quota.seven_day_last_day）；exempt_roles 出廠空清單，要讓某角色不降級就填進去",
+      "roles": [
+        "lead",
+        "sub-lead"
+      ]
+    },
+    {
+      "id": "common.quota.seven_day_last_day",
+      "name": "7-day quota: frontier as usual on the last day",
+      "kind": "map",
+      "value": {
+        "percent": 80,
+        "max_hours_to_reset": 24,
+        "tier": "frontier"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/launch.py",
+          "verify": "seven_day_downgrade() 讀本筆的 max_hours_to_reset"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.quota.unknown_max_workers",
+      "name": "Max workers when quota is unreadable",
+      "kind": "value",
+      "value": 2,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks（額度判定，W09）",
+          "verify": "程式以 load_value 讀本筆，不寫死數字"
+        }
+      ],
+      "source": "設計 final2 第 13 節",
+      "note": "回覆裡註明讀不到額度",
+      "roles": [
+        "lead"
+      ]
+    },
+    {
+      "id": "common.quota.frontier_near_cap",
+      "name": "When frontier nears the plan limit",
+      "kind": "map",
+      "value": {
+        "frontier_share_percent": 40,
+        "action": "sub-lead 以下改 strong；frontier 只留 lead 與會診主審"
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks（額度判定，W09）",
+          "verify": "程式以 load_value 讀本筆，不寫死數字"
+        }
+      ],
+      "source": "lead 定（designs/v2/models.md 8.2）",
+      "note": "所用方案的 frontier 上限見 claude-code.models.fable_weekly_share_percent；狀態列讀不到 frontier 用量，lead 每天看 1 次 /usage"
+    },
+    {
+      "id": "common.quota.reading_file",
+      "name": "Quota reading file",
+      "kind": "value",
+      "value": "20_shared/20_work/usage/quota.json",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/usage/quota.json",
+          "verify": "檔在、captured_at 在 15 分內"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": "狀態列程式寫，hook 與工具讀；不進 git"
+    },
+    {
+      "id": "common.quota.reading_stale_minutes",
+      "name": "Quota reading max age",
+      "kind": "value",
+      "value": 15,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks（額度判定，W09）",
+          "verify": "程式以 load_value 讀本筆，不寫死數字"
+        }
+      ],
+      "source": "舊夾 all-day.md（legacy.autonomy.usage_stale）",
+      "note": "過期視同讀不到額度"
+    },
+    {
+      "id": "common.quota.per_turn_line",
+      "name": "1 quota line per turn",
+      "kind": "trigger",
+      "value": "每回合 hook 附 1 行：時刻、日期、5 小時與 7 天已用 %、各自重設時刻",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/turn_line.py",
+          "verify": "UserPromptSubmit 接額度行 hook"
+        }
+      ],
+      "source": "設計 final2 第 13 節",
+      "note": ""
+    },
+    {
+      "id": "common.quota.card_usage_record",
+      "name": "Quota logged per card",
+      "kind": "trigger",
+      "value": "開工與收工各記 1 次 5 小時與 7 天的已用 %，與等級",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card_flow.py（card.py dispatch、accept；卡 L####）",
+          "verify": "卡的 Log 有「開工額度（等級）」「收工額度（等級）」各 1 行；python -m pytest -p no:cacheprovider -q 20_shared/30_tools/cli/card/tests -k quota"
+        }
+      ],
+      "source": "設計 final2 第 13 節",
+      "note": "累積 1–2 週後比較 frontier 與 strong 的耗用比，見 common.models.frontier_worker_ratio"
+    },
+    {
+      "id": "common.quota.switch_vendor",
+      "name": "Switch vendor near the threshold",
+      "kind": "list",
+      "value": [
+        "這一家 5 小時 ≥90% 且離重設 >60 分，或 7 天 ≥90% 且離重設 >1 天",
+        "手上有規格明確的卡",
+        "那一家已用訂閱帳號登入、冒煙測試過、額度讀得到",
+        "使用者交代這一期要用別家接"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 13 節",
+      "note": "rs-12。有第 2 家訂閱才啟用。可派 strong、standard 的明確工作；不派 lead、改規章與設定、碰帳密"
+    },
+    {
+      "id": "common.quota.paid_paths",
+      "name": "Paid paths",
+      "kind": "list",
+      "value": [
+        "超出方案的用量（usage credits）",
+        "fast mode",
+        "無人看管的單次模式開 frontier 級",
+        "啟動器 --billing api（session 改用 API 金鑰計費）"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/launch.py",
+          "verify": "--billing api 要 lead 卡 Decisions 的「使用者同意：API 計費 <卡號>」，24 小時內、用 1 次；tests/test_launch.py test_billing_api_refused_without_the_users_consent"
+        },
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "deny 付費網域；fastModePerSessionOptIn"
+        },
+        {
+          "at": "claude.ai Settings > Usage",
+          "verify": "使用者看 usage credits 已關"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 11 節",
+      "note": "rs-16。外部付費 API 另由禁止清單擋（au-04）。擋下那一件、記進卡 Open、改做下一項"
+    },
+    {
+      "id": "common.quota.api_month_cap_usd",
+      "name": "Claude API monthly cap (USD)",
+      "kind": "value",
+      "value": 0,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/components/spend-ledger",
+          "verify": "spend_ledger.py 的 CAP_ID 讀本筆；本月已花＋本次最壞值超過就拒送（卡 L####）"
+        }
+      ],
+      "source": "舊夾 capi.py（legacy.autonomy.api_month_cap）；95 改 100：維護者 2026-12-03（內部卡）",
+      "note": "出廠 0：花費帳拒送一切付費呼叫；要用再照自己方案填。已落實在 spend-ledger（內部卡）：folder-review、handoff 的 clean_review 與 worker_sample 送出前經它比對本月帳。舊夾 capi 工具沒搬進新夾；單次上限改由各工具的 HARD_MAX_USD 定（folder-review 5、handoff/clean_review.py 1.0）"
+    },
+    {
+      "id": "common.quota.daily_usage_report",
+      "name": "Daily usage report",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools",
+          "verify": "沒有產日報的工具或排程"
+        }
+      ],
+      "source": "舊夾 site.json ask-08",
+      "note": "刻意不設"
+    },
+    {
+      "id": "common.quota.five_hour_stop",
+      "name": "5-hour quota: stop point",
+      "kind": "value",
+      "value": 99,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
+          "verify": "common.setting_int 讀本筆，讀不到用 99"
+        },
+        {
+          "at": "20_shared/30_tools/cli/watch/watch.py",
+          "verify": "額度用完還沒重設時不重開，common.setting_int 讀本筆"
+        }
+      ],
+      "source": "維護者 2026-11-21；rs-07",
+      "note": "單位 %。five_hour_mode 是 run_to_stop 時用到這裡停，重設後接著做"
+    },
+    {
+      "id": "common.quota.nightly_seven_day_budget",
+      "name": "Night window: max 7-day quota points and lead calls",
+      "kind": "map",
+      "value": {
+        "points": 8,
+        "lead_calls": 200
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/10_collaboration/resources.md",
+          "verify": "rs-18 與 rs-05 Reference 的表引用本筆"
+        }
+      ],
+      "source": "維護者 2026-11-24 定 points 8；lead_calls 200 照內部卡 D4 的推估法按 8 點換算（內部卡）",
+      "note": "points 單位是 7 天額度的百分點，以夜間起點為基準；夜間段定義見 rs-18"
+    }
+  ]
+}

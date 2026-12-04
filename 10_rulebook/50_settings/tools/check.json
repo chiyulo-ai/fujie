@@ -1,0 +1,80 @@
+{
+  "table": "tools.check",
+  "title": "工具 check：全夾檢查",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.check.readme_depth",
+      "name": "README check depth",
+      "kind": "value",
+      "value": 3,
+      "status": "retired",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/config.json",
+          "verify": "沒有這個鍵"
+        }
+      ],
+      "source": "新夾現況",
+      "note": "2026-11-22 W05b：W10 重寫的 check.py 不用深度；README 範圍改由 md_scope（formats fm-02 Reference）定"
+    },
+    {
+      "id": "tools.check.no_descend",
+      "name": "Folders not descended",
+      "kind": "list",
+      "value": [
+        "30_workspace/10_company",
+        "90_archive"
+      ],
+      "status": "retired",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/config.json",
+          "verify": "改由各檢查的 *_exempt_prefixes 與 git 追蹤範圍決定"
+        }
+      ],
+      "source": "新夾現況",
+      "note": "2026-11-22 W05b：W10 重寫的 check.py 沒有單一的不往下查清單"
+    },
+    {
+      "id": "tools.check.top_level",
+      "name": "Top-level folders",
+      "kind": "list",
+      "value": [
+        "10_rulebook",
+        "20_shared",
+        "30_workspace",
+        "90_archive",
+        ".claude"
+      ],
+      "status": "retired",
+      "implements": "common.layout.root_allowlist",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/check.py#root-allowlist",
+          "verify": "讀 common.layout.root_allowlist"
+        }
+      ],
+      "source": "contract 第 2 節",
+      "note": "2026-11-22 W05b：由 common.layout.root_allowlist 取代"
+    },
+    {
+      "id": "tools.check.max_text_bytes",
+      "name": "Scan max file size",
+      "kind": "value",
+      "value": 2000000,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/config.json",
+          "verify": "max_text_bytes"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    }
+  ]
+}

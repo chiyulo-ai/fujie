@@ -1,0 +1,39 @@
+{
+  "table": "tools.run-tests",
+  "title": "工具 run-tests：全夾測試",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.run-tests.timeout_seconds",
+      "name": "Per-suite test timeout",
+      "kind": "value",
+      "value": 300,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/run-tests/config.json",
+          "verify": "default_timeout_sec"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.run-tests.skip_pattern",
+      "name": "Regression exclusion marker",
+      "kind": "value",
+      "value": "DO-NOT-RUN|不得納入回歸",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/run-tests/config.json",
+          "verify": "skip_marker"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    }
+  ]
+}

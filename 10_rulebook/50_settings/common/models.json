@@ -1,0 +1,152 @@
+{
+  "table": "common.models",
+  "title": "模型等級與跨家對照（規章只寫等級）",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.models.tiers",
+      "name": "Tiers and cross-vendor mapping",
+      "kind": "map",
+      "value": {
+        "frontier": {
+          "claude": "Fable 5.2",
+          "openai": "GPT-6.2 Astra",
+          "gemini": "Gemini 4 Carbon",
+          "deepseek": null
+        },
+        "strong": {
+          "claude": "Opus 5.5",
+          "openai": "GPT-6.2 Sol",
+          "gemini": "Gemini 4 Argon",
+          "deepseek": "deepseek-v4-pro（待驗）"
+        },
+        "standard": {
+          "claude": "Sonnet 5.5",
+          "openai": "GPT-6.1 Terra",
+          "gemini": "Gemini 4 Hydrogen",
+          "deepseek": "deepseek-flash"
+        },
+        "light": {
+          "claude": "Haiku 5.5",
+          "openai": "GPT-6 Luna",
+          "gemini": "Gemini 3.5 Flash-Lite",
+          "deepseek": "deepseek-flash"
+        }
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings/agents/<家>/models.json",
+          "verify": "各家子表同列"
+        }
+      ],
+      "source": "designs/v2/models.md 第 6 節（2026-11-21 查）",
+      "note": "frontier 最強推理｜strong 獨立完成多步工程｜standard 規格明確時正確執行｜light 便宜快量大。依廠商定位與價格帶，未做跨家實測；換模型只改各家子表那 1 列"
+    },
+    {
+      "id": "common.models.role_tiers",
+      "name": "Role tier and effort",
+      "kind": "map",
+      "value": {
+        "council_chief": "frontier/high",
+        "sub_lead": "strong/medium",
+        "worker": "strong/medium",
+        "reviewer": "strong/medium",
+        "read_heavy": "strong/low 或 standard",
+        "mechanical": "standard",
+        "bulk_text": "light"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/launch.py",
+          "verify": "角色表"
+        },
+        {
+          "at": "10_rulebook/60_roles",
+          "verify": "角色檔"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 13 節",
+      "note": "rs-02、rs-08。7 天到門檻：新開的 session 用 strong、effort 不變；在跑的 lead、sub-lead 到下次交棒才換。子代理預設照這張選；worker 判斷事情簡單時可自己開較低等級的子代理（rs-13；維護者 2026-11-29）。lead 的等級不在本表，見 common.models.lead_rotation；sub-lead 禁用 frontier，只有 sub-lead 卡的 Decisions 有「使用者指明：sub-lead 用 frontier」才開（維護者 2026-11-30）。worker、reviewer 一律 strong/medium，禁用 frontier，啟動器擋（launch.py BANNED_TIERS）；很簡單的事由 strong 自己往下開 standard、light 子代理；API 批次產出可用最高級模型，付費照 rs-16、當次同意（維護者 2026-11-30，蓋過 2026-11-29 的書與 App 用 frontier）。",
+      "roles": [
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "common.models.lead_rotation",
+      "name": "Lead tier rotation",
+      "kind": "map",
+      "value": {
+        "start_session": 1,
+        "cycle": [
+          "strong/medium"
+        ]
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/launch.py",
+          "verify": "lead_rotation() 讀本筆；launch.py lead --dry-run 印 tier 與來源"
+        }
+      ],
+      "source": "維護者 2026-12-02：下幾任 lead 全部 frontier/medium（循環改 1 格）；維護者 2026-11-30（lead 卡 Decisions N 段：輪替改成自動算）；3:1 循環原為 2026-11-29；rs-08 降級不影響下一任：維護者 2026-11-30",
+      "note": "lead<N> 用第 (N − start_session) mod 循環長度 格：出廠只有 1 格 strong/medium。不看前任紀錄；frontier 那任遭 rs-08 降級只降那任，下一任照原循環（維護者 2026-11-30）；同名重開沿用自己的紀錄（20_shared/20_work/usage/launch/lead<N>.json）。rs-08 優先（common.quota.seven_day_downgrade）。啟動器自己算，不進角色摘要",
+      "roles": []
+    },
+    {
+      "id": "common.models.hard_card_upgrade",
+      "name": "Card marked hard",
+      "kind": "value",
+      "value": "停用：worker 不升 frontier",
+      "status": "retired",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card（W11）",
+          "verify": "卡檔頭 tier"
+        }
+      ],
+      "source": "設計 final2 第 13 節",
+      "note": "撤：維護者 2026-11-30 worker、reviewer 禁用 frontier（審查 內部卡 nit 4）"
+    },
+    {
+      "id": "common.models.no_model_ids",
+      "name": "No model names in rules and cards",
+      "kind": "value",
+      "value": true,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check（W10）",
+          "verify": "規章與卡出現型號字串就 FAIL"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "型號只准出現在 agents/<家>/models.json 與啟動器"
+    },
+    {
+      "id": "common.models.frontier_worker_ratio",
+      "name": "Usage ratio for defaulting workers to frontier",
+      "kind": "value",
+      "value": 1.3,
+      "status": "retired",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/cards",
+          "verify": "卡記開工收工額度"
+        }
+      ],
+      "source": "designs/v2/models.md 8.2；rs-02",
+      "note": "同類卡 frontier 對 strong 的每卡耗用比在這以下，worker 也可預設 frontier；1.8 以上維持。撤：維護者 2026-11-30 worker、reviewer 禁用 frontier（審查 內部卡 nit 4）"
+    }
+  ]
+}

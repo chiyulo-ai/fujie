@@ -1,0 +1,39 @@
+{
+  "table": "tools.records",
+  "title": "工具 records：使用者原話與 session 紀錄",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.records.data_dir",
+      "name": "Folder",
+      "kind": "value",
+      "value": "20_shared/20_work/records",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/records/records.py",
+          "verify": "records 夾位置"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": "原文 raw/ 不進 git；user/、sessions/ 進 git"
+    },
+    {
+      "id": "tools.records.clean_tier",
+      "name": "Tier for tidying user quotes",
+      "kind": "value",
+      "value": "light",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/records/clean-prompt.md",
+          "verify": "light 級"
+        }
+      ],
+      "source": "規章 ct-15；舊 tools.input-log.condense_tier",
+      "note": "去語助詞、改辨識錯字，不轉條列（維護者 2026-11-21）。取代舊 input-log 工具"
+    }
+  ]
+}

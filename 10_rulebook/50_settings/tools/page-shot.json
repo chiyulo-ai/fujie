@@ -1,0 +1,78 @@
+{
+  "table": "tools.page-shot",
+  "title": "工具 page-shot：網頁截圖",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.page-shot.viewport",
+      "name": "Window size",
+      "kind": "map",
+      "value": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/page-shot/Save-PageShot.ps1",
+          "verify": "$Width、$Height"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.page-shot.segment",
+      "name": "Segmentation",
+      "kind": "map",
+      "value": {
+        "height": 1600,
+        "overlap": 80,
+        "max_segments": 20
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/page-shot/Save-PageShot.ps1",
+          "verify": "$SegmentHeight、$Overlap、$MaxSegments"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.page-shot.timeout_seconds",
+      "name": "Timeout",
+      "kind": "value",
+      "value": 60,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/page-shot/Save-PageShot.ps1",
+          "verify": "$TimeoutSec"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    },
+    {
+      "id": "tools.page-shot.browser",
+      "name": "Browser",
+      "kind": "value",
+      "value": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/page-shot/Save-PageShot.ps1",
+          "verify": "$EdgePath"
+        }
+      ],
+      "source": "新夾現況",
+      "note": ""
+    }
+  ]
+}

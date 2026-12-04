@@ -1,0 +1,78 @@
+---
+type: Readme
+title: fujie 安裝說明（給 AI agent）
+status: stable
+---
+# fujie 安裝說明（給 AI agent）
+Install guide for an AI agent. The user pasted one line asking you to read this file. Follow the steps in order; talk to the user in their language (default Traditional Chinese).
+
+使用者貼了一行指令要你讀這份。照下面順序做：
+- 先問完第 1 步的問題、等使用者確認，才動手。
+- 每步做完，用一兩句告訴使用者結果；失敗就停下來說原因，不要猜著繞過。
+- 安裝軟體、花錢、推送到網路、刪改使用者既有的檔，先問、單次同意才做。
+- 不要設 `ANTHROPIC_API_KEY` 或任何付費 API 金鑰。
+- 本檔不是自動載入的指示檔，裝完可以留著或刪掉，不影響使用。
+
+## 1. 先問使用者
+1. 用哪家 AI？（Claude Code、Codex CLI、Gemini CLI、其他）
+2. 作業系統？（只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 要照 `PORTING.md` 調整）
+3. 要放在哪個資料夾？給上層路徑；夾名不限。
+4. 要哪一包？
+   - `fujie`：完整版，規章、工具、測試都有。用別家 AI 選這個。
+   - `fujie`＋`fujie-claude-code`：用 Claude Code、想今天就跑起來。
+   - `fujie-skeleton`：只要規章架構，內容自己寫；沒有程式。
+5. 缺的軟體要不要由你代裝？（見第 2 步清單）
+6. 要不要裝選配套件？pdf-kit（`pypdf`、`pypdfium2`、`Pillow`）、office-com（`python-docx`、`openpyxl`、`pywin32`）、截圖工具 page-shot（Node.js＋`npm install`）。不裝只是那幾組測試不過。
+
+把答案複述一次給使用者確認。
+
+## 2. 檢查前置軟體
+骨架版只要 git。其餘：
+```
+python --version        # 3.11 以上；macOS、Linux 用 python3
+git --version
+gitleaks version
+pre-commit --version
+python -m pytest --version
+```
+缺的列給使用者，經同意再裝（`pip install pre-commit pytest`；gitleaks 照 https://github.com/gitleaks/gitleaks 的安裝方式）。用 Claude Code 另要 Claude Code CLI，照 https://code.claude.com/docs 安裝，用訂閱帳號登入。
+
+## 3. 下載到使用者指定的資料夾
+在第 1 步第 3 題的上層資料夾執行，依選的包：
+```
+git clone https://github.com/chiyulo-ai/fujie.git
+git clone https://github.com/chiyulo-ai/fujie-claude-code.git
+git clone https://github.com/chiyulo-ai/fujie-skeleton.git
+```
+只 clone 選到的。要改夾名就在指令最後加夾名。
+
+## 4. 設定
+完整版（在 `fujie` 夾內）：
+```
+pre-commit install --hook-type pre-commit --hook-type commit-msg
+```
+選了 page-shot：在 `20_shared/30_tools/components/browser-driver/` 跑 `npm install`。
+
+Claude Code 選配包：照 `fujie-claude-code/README.md`「選配安裝」第 3、4 步，把它的 3 個夾疊進 `fujie`，再重產設定總表。
+
+骨架版：把 `START-HERE.md` 複製成這家 AI 會自動讀的檔名（Claude Code 是 `CLAUDE.md`，Codex CLI 是 `AGENTS.md`，其他問使用者），之後照骨架版 `README.md`「怎麼填」。
+
+## 5. 驗證
+完整版（在 `fujie` 夾內）：
+```
+python 20_shared/30_tools/cli/settings/settings.py check
+python 20_shared/30_tools/cli/check/check.py
+python 20_shared/30_tools/cli/run-tests/run_tests.py
+```
+過的標準：
+- `settings.py check` 沒有 FAIL；沒裝選配包時的 WARN（廠商層未裝）可留。
+- `check.py`：沒裝選配包時固定 3 項 FAIL（`enforcement-registry`、`launch-settings`、`denylist`），屬預期；裝了選配包要 0 FAIL。
+- `run_tests.py` 全過，或每個 SKIP、FAIL 都能對到 `docs/REFERENCE.md`「安裝細節」列的已知例外（沒裝的選配套件、page-shot 經 `run_tests.py` 結束碼 1、開著 Office 時 office-com 不過）。
+
+骨架版：確認入口檔在、`git status` 乾淨即可。
+
+## 6. 回報與下一步
+用幾行告訴使用者：裝了哪些包、放在哪、驗證結果（含預期的例外）。再提醒：
+- 個人設定要自己改：模型等級、額度門檻、機器規則等，見 `docs/REFERENCE.md`「原作者的個人設定」表。
+- 開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 `20_shared/30_tools/skills/add-agent/SKILL.md` 接上。第 1 張卡是 `20_shared/20_work/cards/L0001_lead.md`。
+- 說明頁：`docs/index.zh-TW.html`，用瀏覽器開。

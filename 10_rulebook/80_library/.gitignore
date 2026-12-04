@@ -1,0 +1,2 @@
+# personal-copy / paid originals stay on disk only (access != open)
+external/*/private/

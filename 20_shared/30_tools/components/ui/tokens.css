@@ -1,0 +1,180 @@
+/* 全站 design token（卡 396）：色、字、字級、間距、圓角、陰影、z-index、動效
+   引用順序：tokens.css → base.css → components.css → 頁專屬
+   深色：跟系統 prefers-color-scheme；頁可在 <html> 寫 data-theme="light" 或 "dark" 強制
+   舊名（--bg、--fg-muted、--s1…）保留，舊頁不改也通 */
+
+:root {
+  color-scheme: light dark;
+
+  /* ==== 色：中性灰階 ==== */
+  --bg: #ffffff;            /* 內容底 */
+  --bg-sub: #f6f7f9;        /* 側欄、表頭、程式碼底 */
+  --bg-raised: #ffffff;     /* 浮層、卡 */
+  --bg-hover: #eef0f3;      /* 列、鈕懸停 */
+  --bg-active: #e6e9ee;     /* 按下 */
+  --fg: #16181d;            /* 主字 */
+  --fg-muted: #5c6270;      /* 次字、完成、停用 */
+  --fg-subtle: #858b98;     /* 只用於圖示、佔位字；不放內文 */
+  --line: #e3e6eb;          /* 一般分隔 */
+  --line-strong: #c9ced6;   /* 表外框、卡框 */
+  --line-input: #858b98;    /* 輸入框、按鈕框（對比 ≥3:1） */
+
+  /* ==== 色：唯一強調 ==== */
+  --accent: #2456c7;        /* 選中、主要動作（連結用字色＋底線，焦點框用 --focus-ring） */
+  --accent-hover: #1c46a6;
+  --accent-fg: #ffffff;     /* 強調底上的字 */
+  --accent-bg: #ecf2fd;     /* 選中列淡底 */
+  --accent-line: #b7cbf3;
+
+  /* ==== 色：語意 ==== */
+  --success: #1b7a3a;
+  --success-bg: #eaf6ee;
+  --success-line: #b5dcc1;
+  --warning: #8f5b00;
+  --warning-bg: #fcf3e1;
+  --warning-line: #ecd29c;
+  --danger: #b42318;
+  --danger-bg: #fdeceb;
+  --danger-line: #f1bcb7;
+  --info: #0e6a8f;
+  --info-bg: #e8f4f8;
+  --info-line: #b0d7e5;
+
+  --backdrop: rgba(15, 18, 25, 0.38);   /* 對話框背幕 */
+  --focus-ring: #2456c7;    /* 焦點框（鍵盤用；與強調色分開定） */
+  --link: var(--fg);        /* 連結：字色＋底線 */
+
+  /* ==== 字：只用系統字 ==== */
+  --font: system-ui, "Segoe UI", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  --mono: ui-monospace, Consolas, "Cascadia Mono", "Microsoft JhengHei UI", monospace;
+  --fs-xs: 12px;            /* 標籤、註 */
+  --fs-sm: 13px;            /* 表格、次要 */
+  --fs: 14px;               /* 內文 */
+  --fs-lg: 16px;            /* 區標、文件內文 */
+  --fs-xl: 20px;            /* 頁標 */
+  --fw: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+  --lh: 1.55;
+  --lh-tight: 1.3;
+
+  /* ==== 間距：4 的倍數 ==== */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  /* ==== 圓角 ==== */
+  --r-sm: 4px;              /* 標籤、kbd、code */
+  --r: 6px;                 /* 鈕、輸入框、提示框 */
+  --r-lg: 10px;             /* 卡、對話框 */
+  --r-pill: 999px;          /* 狀態徽章 */
+
+  /* ==== 陰影：只用於對話框、浮層（卡、表、鈕不用） ==== */
+  --shadow-pop: 0 4px 12px rgba(15, 18, 25, 0.08), 0 1px 3px rgba(15, 18, 25, 0.06);
+  --shadow-dialog: 0 16px 40px rgba(15, 18, 25, 0.16), 0 2px 6px rgba(15, 18, 25, 0.08);
+
+  /* ==== z-index ==== */
+  --z-sticky: 10;
+  --z-skip: 20;
+  --z-pop: 100;
+  --z-dialog: 300;
+  --z-toast: 400;
+
+  /* ==== 動效：短淡入 ==== */
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ==== 版面 ==== */
+  --top-h: 48px;
+  --side-w: 184px;
+  --content-max: 1200px;
+  --doc-max: 860px;
+  --field-w: 280px;         /* 查詢輸入框預設寬 */
+  --ctl-h: 32px;            /* 鈕、輸入框高 */
+  --ctl-h-sm: 26px;
+}
+
+/* ==== 深色：系統設定 ==== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121418;
+    --bg-sub: #181b20;
+    --bg-raised: #1d2026;
+    --bg-hover: #232730;
+    --bg-active: #2a2f39;
+    --fg: #e6e8ec;
+    --fg-muted: #a3a9b5;
+    --fg-subtle: #7c8390;
+    --line: #2a2e36;
+    --line-strong: #3a3f4a;
+    --line-input: #6f7684;
+    --accent: #7ea6f8;
+    --accent-hover: #a2c0fb;
+    --accent-fg: #0d1526;
+    --accent-bg: #1c2a45;
+    --accent-line: #34507f;
+    --focus-ring: #7ea6f8;
+    --success: #5cc97e;
+    --success-bg: #15281c;
+    --success-line: #2b5a3a;
+    --warning: #e0b453;
+    --warning-bg: #2b2414;
+    --warning-line: #5e4c22;
+    --danger: #f2837a;
+    --danger-bg: #2f1a19;
+    --danger-line: #6a322d;
+    --info: #67c1e0;
+    --info-bg: #13262e;
+    --info-line: #275564;
+    --backdrop: rgba(0, 0, 0, 0.55);
+    --shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ==== 深色：頁面強制（與上段同值） ==== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121418;
+  --bg-sub: #181b20;
+  --bg-raised: #1d2026;
+  --bg-hover: #232730;
+  --bg-active: #2a2f39;
+  --fg: #e6e8ec;
+  --fg-muted: #a3a9b5;
+  --fg-subtle: #7c8390;
+  --line: #2a2e36;
+  --line-strong: #3a3f4a;
+  --line-input: #6f7684;
+  --accent: #7ea6f8;
+  --accent-hover: #a2c0fb;
+  --accent-fg: #0d1526;
+  --accent-bg: #1c2a45;
+  --accent-line: #34507f;
+  --focus-ring: #7ea6f8;
+  --success: #5cc97e;
+  --success-bg: #15281c;
+  --success-line: #2b5a3a;
+  --warning: #e0b453;
+  --warning-bg: #2b2414;
+  --warning-line: #5e4c22;
+  --danger: #f2837a;
+  --danger-bg: #2f1a19;
+  --danger-line: #6a322d;
+  --info: #67c1e0;
+  --info-bg: #13262e;
+  --info-line: #275564;
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ==== 減少動態：動效歸 0 ==== */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; }
+}

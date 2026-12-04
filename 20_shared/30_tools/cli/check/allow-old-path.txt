@@ -1,0 +1,126 @@
+# check.py stale-paths 的例外：這些檔可以含舊路徑字面
+# 1 行 1 項，posix 相對路徑；結尾 /** 表示整個夾；可用 * ?
+# 封存、垃圾夾、10_rulebook/_draft_v1、20_shared/20_work/build 已由 config.json 的 stale_skip_prefixes 略過，不必列
+# 加項的條件：確實要指回舊夾或舊名（寫明理由）
+# check 自己：舊路徑樣式本身與測試 fixture
+20_shared/30_tools/cli/check/config.json
+20_shared/30_tools/cli/check/README.md
+20_shared/30_tools/cli/check/tests/**
+# 封存說明：寫舊夾位置與拿東西的方法
+90_archive/README.md
+# 審核紀錄：歷次報告原文引用舊夾
+20_shared/60_review/history/**
+# 語言學習：外部語料留在舊夾封存區；舊夾路徑集中在這一個檔，可用環境變數 EL_EXT_DIR 改
+30_workspace/30_projects/10_learning/sample-learner/code/el_paths.py
+# 出處與舊條文處置：照 placement 例外，引用舊夾照原樣寫（2026-11-22 W05b）
+10_rulebook/origins/**
+# 擋舊夾的權限規則與它的測試：要寫出舊夾路徑才擋得到
+10_rulebook/denylist.json
+20_shared/10_agents/claude-code/launch/settings/*.settings.json
+20_shared/10_agents/claude-code/hooks/tests/test_pay_guard.py
+# 亂碼 hook 的測試 fixture：用舊路徑字串當正常文字樣本
+20_shared/10_agents/claude-code/hooks/tests/test_mojibake_check.py
+# G 槽 hook 的測試 fixture：要寫出舊夾路徑字串才測得到擋法（L####）
+20_shared/10_agents/claude-code/hooks/tests/test_g_drive.py
+# 規章裡說明舊路徑樣式本身與完整路徑的寫法範例
+10_rulebook/00_general/conduct.md
+10_rulebook/30_data/placement.md
+10_rulebook/40_domains/machines.md
+# 收件匣：使用者決定的原文紀錄
+20_shared/20_work/inbox.md
+# 卡的原話與指回封存舊夾的實際位置：Decisions 原話不改（ct-02）；L####、L#### 要寫出封存舊夾位置（L####）
+20_shared/20_work/cards/L0001_lead.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+# L#### 的根目錄絕對路徑只在 Decisions、Log 既有行（ct-02 只加不改），卡 L####
+20_shared/20_work/cards/L####_*.md
+# archive 工具說明：記舊夾做法的出處
+20_shared/30_tools/cli/archive/README.md
+# 以下 2026-11-22 W20a 加
+# 機器設定：machines.laptop.root_path 是 mc-17 指定放本機根目錄值的唯一地方
+10_rulebook/50_settings/machines/laptop.json
+# 合規差距檔：記當時查到的舊路徑與怎麼修
+30_workspace/*/*/changes/compliance-*.md
+30_workspace/*/*/*/changes/compliance-*.md
+# 使用者口述紀錄：assistant 的脈絡與紀錄是使用者說的話，不改
+30_workspace/20_personal/assistant/00_context.md
+30_workspace/20_personal/assistant/10_log.md
+# 裁決紀錄：自舊夾原樣複製（檔內寫明不增修）
+30_workspace/20_personal/decisions-20261121.md
+# 專案的舊研究原件、使用者成品與歷史文件：內容與檔名不改（使用者的資料與成品）
+30_workspace/30_projects/30_travel/sample-trip/research/**
+30_workspace/30_projects/30_travel/sample-trip/docs/research/**
+30_workspace/30_projects/30_travel/sample-trip/app/tree.js
+30_workspace/30_projects/30_travel/sample-trip/<trip>/書/**
+30_workspace/30_projects/30_travel/sample-trip/<trip>/輸出/**
+30_workspace/30_projects/90_lab/sample-report/output/**
+30_workspace/30_projects/90_lab/*/docs/**
+30_workspace/30_projects/90_lab/sample-docs/skill/**
+30_workspace/30_projects/50_info/*/docs/menu/**
+# sample-learner 凍結中（R1）：舊文件與子專案的舊研究工具原樣保存；spec.json 的驗法本身要寫出舊路徑樣式
+30_workspace/30_projects/10_learning/sample-learner/docs/old-README.md
+30_workspace/30_projects/10_learning/sample-learner/docs/old-rules/**
+30_workspace/30_projects/10_learning/sample-learner/docs/planning/**
+30_workspace/30_projects/10_learning/sample-learner/docs/language-general/20_研究_精選影片/**
+30_workspace/30_projects/10_learning/sample-learner/docs/language-general/20_程式碼/**
+30_workspace/30_projects/10_learning/sample-learner/spec.json
+# 重建紀錄：前後對照、重建流程、錯誤紀錄要寫出舊夾與新夾的實際路徑
+20_shared/70_rebuild/**
+# 原樣紀錄：工具輸出與當時實跑指令、log 原文引用，含根目錄絕對路徑，改了就不是原文（卡 L####）
+20_shared/20_work/cards/L####_check-n07-96427578.md
+20_shared/20_work/cards/reviews/L####.md
+30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-check-assets.txt
+30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-gradlew-test-full.txt
+30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-result.md
+30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-check-assets.txt
+# 舊夾對調卡與審查原文：舊夾、新夾路徑是卡的主題（盤點、對調、改名、清理排除區），Log、Result、審查原文只加不改（ct-02）（卡 L####）
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/reviews/L####-verify.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####-verify.md
+20_shared/20_work/cards/reviews/L####.md
+# 手機觸控紀錄：寫明舊夾原檔位置與「封存後失效」（卡 L####）
+30_workspace/20_personal/sample-area/phone-touch-failure.md
+# 個人待辦：自舊夾原樣複製的需求書與產品書（使用者成品，L####），內文指舊夾儀表板（卡 L####）
+30_workspace/30_projects/90_lab/sample-todo/書/**
+30_workspace/30_projects/90_lab/sample-todo/輸出/**
+# 守門 hook 測試：fixture 是實際遭擋的指令原文，要寫出根目錄路徑才測得到擋法（同 test_pay_guard.py；卡 L####）
+20_shared/10_agents/claude-code/hooks/tests/test_pay_guard_shell.py
+# 12-02～12-03 卡與審查原文：Result、Log、審查原文只加不改（ct-02），指令與證據路徑照原樣（卡 L####，同 L#### 做法）
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/L####_*.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####.md
+20_shared/20_work/cards/reviews/L####.md
+# 官方文件摘錄：內文的 .claude/skills 是 Claude Code 官方路徑，不是本庫舊路徑（卡 L####）
+10_rulebook/80_library/notes/claude-kb/cc-more.md

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>fujie 符節：人和 AI 共用的工作資料夾</title>
+<style>
+/* guide.css - download page style: warm off-white, dark gray text, serif headings; terracotta only on the primary button and selection. System fonts only. */
+:root {
+  color-scheme: light dark;
+  --bg: #faf9f5;
+  --panel: #f0eee6;
+  --line: #dedbd0;
+  --text: #2b2a27;
+  --muted: #5f5d57;
+  --accent: #c15f3c;
+  --accent-text: #ffffff;
+  --code-bg: #efece3;
+  --serif: ui-serif, Georgia, "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "Songti TC", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262624;
+    --panel: #30302e;
+    --line: #44433f;
+    --text: #ecebe6;
+    --muted: #b4b2aa;
+    --accent: #d97757;
+    --accent-text: #1f1e1d;
+    --code-bg: #1f1e1d;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--sans); text-autospace: normal; }
+::selection { background: var(--accent); color: var(--accent-text); }
+a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+a:hover { text-decoration-color: var(--text); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 12px; background: var(--panel); padding: 6px 12px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+header.top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+h1, section, [id] { scroll-margin-top: 80px; }
+.brand { font-family: var(--serif); font-size: 1.25rem; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); margin: 56px 0 16px; }
+h2 { font-size: 1.75rem; margin: 0 0 20px; }
+h3 { font-size: 1.15rem; margin: 0 0 8px; }
+.traits { max-width: 46em; margin: 0 0 28px; padding: 12px 16px; border-left: 4px solid var(--line); }
+.traits p { margin: 0 0 8px; max-width: none; }
+.traits p:last-child { margin: 0; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 40em; margin: 0 0 28px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 56px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+section { padding: 48px 0; border-top: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.card p { margin: 0; color: var(--muted); }
+.card .eg, .card .path { margin-top: 10px; font-size: 0.92rem; }
+details.eg summary, details.manual summary { cursor: pointer; color: var(--muted); font-size: 0.92rem; width: fit-content; }
+details.eg[open] summary { margin-bottom: 4px; }
+details.manual { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--panel); }
+details.manual summary { font-weight: 600; color: var(--text); font-size: 1rem; }
+details.manual[open] summary { margin-bottom: 8px; }
+.flowfig { margin: 0 auto 40px; max-width: 420px; }
+svg.flow { display: block; width: 100%; height: auto; font-family: var(--sans); font-size: 15px; }
+.flow rect { fill: var(--panel); stroke: var(--line); }
+.flow rect.you { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
+.flow text { fill: var(--text); font-weight: 600; }
+.flow text.sub { fill: var(--muted); font-weight: 400; font-size: 13px; }
+.flow .edge { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.flow .head { fill: var(--muted); }
+figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+nav.toc { border-top: 1px solid var(--line); padding: 32px 0 40px; }
+nav.toc h2 { font-size: 1.3rem; margin-bottom: 12px; }
+nav.toc ol { columns: 2; column-gap: 32px; margin: 0; padding-left: 1.4em; }
+nav.toc li { break-inside: avoid; margin-bottom: 4px; }
+ul.roles li { margin-bottom: 6px; }
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 48px; margin-bottom: 28px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); text-align: center; line-height: 30px; font-family: var(--serif); }
+.cmd { position: relative; margin: 10px 0 0; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 0.9rem/1.6 var(--mono); }
+.cmd pre { padding-right: 84px; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+pre code { background: none; padding: 0; }
+.copy { position: absolute; top: 8px; right: 8px; font: 600 0.8rem var(--sans); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+.table-wrap { overflow-x: auto; }
+.url { font-family: var(--mono); font-size: 0.85em; word-break: break-all; user-select: all; }
+table.rules th[scope="row"] { white-space: nowrap; width: 1%; }
+table.compare th[scope="row"] { white-space: nowrap; }
+table.compare td, table.compare thead th:not(:first-child) { min-width: 12em; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-family: var(--serif); font-weight: 500; }
+.pick { margin-top: 20px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.note { color: var(--muted); font-size: 0.92rem; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 0.9rem; }
+/* narrow window or side panel: one column, smaller type, tighter spacing */
+@media (max-width: 640px) {
+  body { font-size: 15px; line-height: 1.7; }
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 1.75rem; margin: 28px 0 12px; }
+  h2 { font-size: 1.4rem; margin-bottom: 14px; }
+  .lede { font-size: 1.02rem; margin-bottom: 16px; }
+  .actions { margin-bottom: 32px; }
+  section { padding: 32px 0; }
+  .grid, .two { grid-template-columns: 1fr; gap: 12px; }
+  nav.toc { padding: 24px 0 28px; }
+  nav.toc ol { columns: 1; }
+  .flowfig { margin-bottom: 28px; }
+  .card { padding: 16px 18px; }
+  table { font-size: 0.88rem; }
+  table.rules th[scope="row"] { white-space: normal; width: 38%; }
+  table.rules td { overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<div class="wrap">
+<header class="top">
+  <span class="brand">fujie 符節</span>
+  <a href="index.html" lang="en">English</a>
+</header>
+
+<main id="main">
+<h1>人和 AI 共用一個工作資料夾，照同一套規章協作</h1>
+<div class="traits">
+<p><strong>AI 會換，你的工作方式不該跟著重來。</strong></p>
+<p>fujie 的核心是一套「規章」：一份寫給 AI 看的完整工作規範，分章節講清楚怎麼分工、怎麼回報、哪些事不能做。它放在你自己的資料夾，不寫在各家 AI 自己的指示檔（AGENTS.md 這類）裡，所以資料夾裡每一個 AI agent 都照同一份規範做事。</p>
+<p>你定方向、看成果；AI 照任務卡分工、互審、交接。</p>
+<p>全是純文字：換 AI、換廠商照樣用；哪天沒有 AI，資料夾也還看得懂、接得下去。</p>
+<p>完整版附的規章是作者的建議，不是規定：每一章都能改、能抽換。例如不喜歡 AI 的回覆方式，改那一章就好。</p>
+</div>
+<p>MIT 授權，免費。不必會寫程式：安裝交給你慣用的 AI。</p>
+<div class="actions">
+  <a class="btn primary" href="#start">2 步開始用</a>
+  <a class="btn" href="#packs">3 包差在哪</a>
+</div>
+
+<figure class="flowfig" id="flow" aria-labelledby="flow-cap">
+<svg class="flow" viewBox="0 0 380 470" role="img" aria-labelledby="flow-t">
+  <title id="flow-t">使用流程：你說要做的事，lead 寫任務卡，worker 照卡做，reviewer 審，lead 驗收或退回，你看成果、做決定</title>
+  <g>
+    <rect class="you" x="15" y="8" width="290" height="58" rx="10"/><text x="160" y="32" text-anchor="middle">你：說要做的事</text><text class="sub" x="160" y="54" text-anchor="middle">一兩句話就好</text>
+    <rect x="15" y="86" width="290" height="58" rx="10"/><text x="160" y="110" text-anchor="middle">lead 寫任務卡</text><text class="sub" x="160" y="132" text-anchor="middle">目標、完成條件、範圍</text>
+    <rect x="15" y="164" width="290" height="58" rx="10"/><text x="160" y="188" text-anchor="middle">worker 照卡做</text><text class="sub" x="160" y="210" text-anchor="middle">做完附證據交件</text>
+    <rect x="15" y="242" width="290" height="58" rx="10"/><text x="160" y="266" text-anchor="middle">reviewer 審</text><text class="sub" x="160" y="288" text-anchor="middle">另一個 AI，只對成果</text>
+    <rect x="15" y="320" width="290" height="58" rx="10"/><text x="160" y="344" text-anchor="middle">lead 驗收</text><text class="sub" x="160" y="366" text-anchor="middle">不合格就退回補件</text>
+    <rect class="you" x="15" y="398" width="290" height="58" rx="10"/><text x="160" y="422" text-anchor="middle">你：看成果、做決定</text><text class="sub" x="160" y="444" text-anchor="middle">花錢、對外發布要你同意</text>
+  </g>
+  <g>
+    <path class="edge" d="M160,66 V78 M160,144 V156 M160,222 V234 M160,300 V312 M160,378 V390 M305,349 H340 V193 H314"/>
+    <path class="head" d="M154,77 H166 L160,86 Z M154,155 H166 L160,164 Z M154,233 H166 L160,242 Z M154,311 H166 L160,320 Z M154,389 H166 L160,398 Z M315,187 V199 L306,193 Z"/>
+    <text class="sub" x="358" y="271" text-anchor="middle" writing-mode="tb">退回</text>
+  </g>
+</svg>
+<figcaption id="flow-cap">怎麼使用。lead＝負責分派與驗收的 AI；worker＝照卡做事的 AI；reviewer＝另開來審查的 AI，沒看過做的過程。你只在頭尾出現。</figcaption>
+</figure>
+
+<section id="fit" aria-labelledby="h-fit">
+<h2 id="h-fit">適合誰、不適合誰</h2>
+<div class="two">
+  <div class="card"><h3>適合</h3>
+    <ul>
+      <li>1 個人同時用多個 AI agent，要長期可交接</li>
+      <li>要做和審分開、紅線有人管</li>
+      <li>資料要留很久，想用純文字、不綁廠牌</li>
+      <li>不必會寫程式；安裝與日常操作交給 AI</li>
+      <li>（在終端機開 Claude Code 的話，可再用 Remote Control 從手機或別台電腦的網頁看畫面、接著下指令）</li>
+    </ul></div>
+  <div class="card"><h3>不適合</h3>
+    <ul>
+      <li>要雲端託管：本包放在你自己的電腦</li>
+      <li>多人團隊要權限分級、高可用、稽核流程</li>
+      <li>只想補 1 項能力：單一 skill 較輕</li>
+      <li>只要快速平行產出：Claude Code 的 Projects（beta）較快；兩者可並用，見「同類比較」</li>
+    </ul></div>
+</div>
+<p class="note">上手要先讀 Charter 與規章表，比裝 1 個 skill 重。</p>
+</section>
+
+<nav class="toc" aria-labelledby="h-toc">
+<h2 id="h-toc">目錄</h2>
+<ol>
+  <li><a href="#fit">適合誰、不適合誰</a></li>
+  <li><a href="#benefits">你會得到什麼</a></li>
+  <li><a href="#how">使用方法</a></li>
+  <li><a href="#mine">作者自己怎麼用</a></li>
+  <li><a href="#purpose">本夾目的與 3 夾</a></li>
+  <li><a href="#rules">規章各檔重點</a></li>
+  <li><a href="#start">2 步開始用</a></li>
+  <li><a href="#packs">3 包差在哪</a></li>
+  <li><a href="#compare">同類比較</a></li>
+  <li><a href="#limits">已知限制</a></li>
+  <li><a href="#roadmap">維護方向</a></li>
+  <li><a href="#disclaimer">非官方聲明</a></li>
+</ol>
+</nav>
+
+<section id="benefits" aria-labelledby="h-benefits">
+<h2 id="h-benefits">你會得到什麼</h2>
+<div class="grid">
+  <div class="card"><h3>換 session、換 AI 都接得上</h3><p>狀態寫在純文字卡上，不在對話裡。對話斷了、隔一週回來、換別家 AI，只讀卡就能接手。</p><details class="eg"><summary>實例</summary><p><code>20_shared/20_work/cards/</code> 附 1 張空白 lead 卡；卡工具 <code>20_shared/30_tools/cli/card/card.py</code>。</p></details></div>
+  <div class="card"><h3>每個 AI 只讀它該讀的</h3><p>開工時依角色給規章：lead 拿較多，worker 只拿幾行。省額度，也不稀釋重點。</p><details class="eg"><summary>實例</summary><p>28 份規章、460 條，依 <code>10_rulebook/bundles.json</code> 分給各角色。</p></details></div>
+  <div class="card"><h3>做和審分開，完成要附證據</h3><p>reviewer 是另一個 AI，沒看過過程，只對完成條件與實際產出。沒有提交紀錄、測試結果、產出路徑就不算完成。</p><details class="eg"><summary>實例</summary><p>規章 <code>10_rulebook/10_collaboration/workflow.md</code> 的 wf-09、wf-10。</p></details></div>
+  <div class="card"><h3>紅線由程式擋，不靠提示</h3><p>花錢、對外發布、推送到網路、不可逆刪改，每次都要你單次同意。提交前自動掃帳密。</p><details class="eg"><summary>實例</summary><p><code>10_rulebook/denylist.json</code> 生成各家 AI 的權限設定；<code>.pre-commit-config.yaml</code> 跑 gitleaks。</p></details></div>
+  <div class="card"><h3>工具與測試現成</h3><p>建卡、交棒、檢查、設定表都是程式，結果可重現，不花模型額度。</p><details class="eg"><summary>實例</summary><p>20 個命令列工具、22 個 skill；<code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> 一次跑完測試。</p></details></div>
+</div>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+<h2 id="h-how">使用方法</h2>
+<h3>使用者定方向、看成果</h3>
+<p>你只做兩件事：說要做什麼，和看成果。中間的事由幾個 AI 分工：</p>
+<ul class="roles">
+  <li><strong>lead</strong>：負責分派與驗收的 AI。聽你說要做的事，寫成任務卡，交給 worker，最後驗收、向你回報。</li>
+  <li><strong>worker</strong>：照卡做事的 AI。只做卡上寫的範圍，做完附上證據交件。</li>
+  <li><strong>reviewer</strong>：另開來審查的 AI。沒看過做的過程，只拿完成條件對成果，避免自己審自己。</li>
+</ul>
+<p>於是 AI 之間會派工、審核、互審、執行、交接；你不必盯過程，狀態都寫在卡上，隨時打開 <code>20_shared/20_work/cards/</code> 看。</p>
+<p>遇到花錢、對外發布、推送到網路、不可逆刪改，AI 會停下來問你，你單次同意才做。成果不滿意就退回，理由寫在卡上，AI 照理由補件。</p>
+</section>
+
+<section id="mine" aria-labelledby="h-mine">
+<h2 id="h-mine">作者自己怎麼用</h2>
+<ul>
+  <li>在 Windows 11 的終端機開 Claude Code，當 lead；lead 依卡再開 worker 與 reviewer，同時跑好幾件事。</li>
+  <li>人不在電腦前時，用 Claude Code 的 Remote Control 連上同一個 session，在手機的 Claude app 或網頁 claude.ai/code 看畫面、回話。程式仍在自己的電腦上跑。</li>
+  <li>每天只看 lead 的回報與要我決定的事；細節要查時打開卡。</li>
+</ul>
+<p class="note">Remote Control 的用法以 Claude Code 官方文件為準；要電腦開著、終端機那個 session 沒關。</p>
+</section>
+
+<section id="purpose" aria-labelledby="h-purpose">
+<h2 id="h-purpose">本夾目的與 3 夾</h2>
+<p>放進你電腦的一個資料夾，人和 AI 共用，設定齊全，重點是人機協作的工作流。資料依用途分在公司夾、專案夾、個人夾，3 夾共用同一套規章、工具與設定，不必在外面另開資料夾、另做一套設定。</p>
+<div class="grid">
+  <div class="card"><h3>公司夾</h3><p>公司資料要請 AI 優化、讀寫、修改的，都放這裡：文件、報表、簡報、資料表、會議紀錄。和專案夾、個人夾放在同一個資料夾內，用同一套工具與工作流。嚴格機密、規定只能留在公司內部的資料不要放。</p><p class="path"><code>30_workspace/10_company/</code></p></div>
+  <div class="card"><h3>專案夾</h3><p>你用 AI 開發的東西放這裡：程式、網站、小工具、App。1 個專案 1 個子夾，各寫自己的專案定義（目標、規則、怎麼測）。做出來的東西不一定只給自己用，所以每個專案可以有自己的規則，在規章允許的範圍內。</p><p class="path"><code>30_workspace/30_projects/</code></p></div>
+  <div class="card"><h3>個人夾</h3><p>你自己的事放這裡：個人文件、學習筆記、研究資料、記帳、旅行規劃，或任何想請 AI 幫忙整理的生活資料。和公司資料分開放，AI 只在你點名時才碰。</p><p class="path"><code>30_workspace/20_personal/</code></p></div>
+</div>
+<h3>公司夾豁免</h3>
+<p>公司有公司政策，所以公司夾有自己的區規則（例如 <code>30_workspace/10_company/rules.md</code>），可以部分擋掉規章的要求；兩邊不一致時以公司夾規則為準，同時照樣用夾內的工具與工作流。專案夾的規則是同一個道理（在 gv-01 範圍內）。</p>
+<p class="note">Charter、紅線（花錢、對外送出、不可逆刪改）、機密規則不豁免；細節見 <code>10_rulebook/README.md</code> 前言與 gv-01。</p>
+</section>
+
+<section id="rules" aria-labelledby="h-rules">
+<h2 id="h-rules">規章各檔重點</h2>
+<p class="note">取自本包各檔開頭的 Brief 前 2 句，規章原文為英文。</p>
+<h3>00_general 通則</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>authority.md</code> 權限</th><td>Authority follows the role × action table. Red lines (spending money, sending out, push, irreversible deletes or edits, new schedules, changing the Charter) only with the user's consent for that instance.</td></tr>
+    <tr><th scope="row"><code>conduct.md</code> 行為準則</th><td>Every conclusion needs a basis; mark what you did not check;</td></tr>
+    <tr><th scope="row"><code>expression.md</code> 表達</th><td>Taiwan usage (台灣用語), mixed Chinese and English (中英混用); pick the most precise wording;</td></tr>
+    <tr><th scope="row"><code>governance.md</code> 治理</th><td>Precedence: Charter &gt; rulebook &gt; area rules &gt; project definition &gt; card. The rulebook rarely changes: lessons and long-term decisions go to the merge-back list first, then are merged back in one go.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>10_collaboration 協作</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>autonomy.md</code> 自主</th><td>If the card has a next step, keep going; things needing the user go into Open, then do something else.</td></tr>
+    <tr><th scope="row"><code>continuity.md</code> 接續</th><td>State lives in files, not in the conversation. The card's State is written at 5 event points, sent with that step's tool calls.</td></tr>
+    <tr><th scope="row"><code>resources.md</code> 資源</th><td>Write model tiers, not model names, "or equivalent"; enough is enough.</td></tr>
+    <tr><th scope="row"><code>roles.md</code> 角色</th><td>The user sets direction; the lead sets goals, splits cards, dispatches, checks, reports, and does no detail work;</td></tr>
+    <tr><th scope="row"><code>workflow.md</code> 工作流</th><td>One matter, one card: goal, done conditions, scope, which rulebook parts to read. Choose the approach for new things by size;</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>20_engineering 工程</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>architecture.md</code> 架構</th><td>Dependencies are one-way: projects, skills → shared components → external packages; when reversed, extract a component.</td></tr>
+    <tr><th scope="row"><code>backend.md</code> 後端</th><td>Not resident: stop when done; staying resident is a red line.</td></tr>
+    <tr><th scope="row"><code>code.md</code> 程式碼</th><td>File headers state purpose, usage, exit codes. Output `[tool] OK｜WARN｜FAIL｜STOP｜SKIP`;</td></tr>
+    <tr><th scope="row"><code>delivery.md</code> 交付</th><td>Every project has fixed build, run, and test commands, written in `spec.json`; dependencies are pinned.</td></tr>
+    <tr><th scope="row"><code>frontend.md</code> 前端</th><td>Usable without explanatory text; hierarchy comes from whitespace, font weight, and alignment;</td></tr>
+    <tr><th scope="row"><code>testing.md</code> 測試</th><td>Components must be testable on their own; fixtures are only those the test builds itself, never real data.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>30_data 資料</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>formats.md</code> 格式</th><td>Text uses Markdown (with front matter), structured data uses JSON and CSV, databases use SQLite; open formats first.</td></tr>
+    <tr><th scope="row"><code>lifecycle.md</code> 生命週期</th><td>Deletion always goes to the trash folder `20_shared/90_trash/` and is recoverable; only the user empties the trash.</td></tr>
+    <tr><th scope="row"><code>naming.md</code> 命名</th><td>Folder names, file names, identifiers, and setting keys are in English; code files follow each language's conventions.</td></tr>
+    <tr><th scope="row"><code>placement.md</code> 放置</th><td>Everything has exactly one location; place by ownership;</td></tr>
+    <tr><th scope="row"><code>secrets.md</code> 機密</th><td>Keys and credentials are stored only in `20_shared/40_identity/`; AI does not read, print, summarize, or send key contents externally;</td></tr>
+    <tr><th scope="row"><code>sources.md</code> 來源</th><td>Verify by opening and reading the original page; record full URL and date;</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>40_domains 領域</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>android.md</code> Android</th><td>Deliver release builds with R8 on. Mirror Chinese paths to an ASCII path for building;</td></tr>
+    <tr><th scope="row"><code>dashboard.md</code> 儀表板</th><td>Skeleton: top bar + left column + content area. All lists use one table: fixed header, sort, filter, row count.</td></tr>
+    <tr><th scope="row"><code>documents.md</code> 文件</th><td>Define the format once; each document only changes content.</td></tr>
+    <tr><th scope="row"><code>machines.md</code> 機器</th><td>Each machine has 1 set of machine rules: purpose, shell, paths, power, and updates. Each machine runs 1 shell.</td></tr>
+    <tr><th scope="row"><code>menu-page.md</code> 選單頁</th><td>Rules on top, screens below; rules are numbered and state condition, action, exception, so each can be checked.</td></tr>
+    <tr><th scope="row"><code>report-page.md</code> 報表頁</th><td>Build one only when the user must see evidence to decide, or asks for it; 4 options or fewer use text.</td></tr>
+    <tr><th scope="row"><code>research.md</code> 研究</th><td>For selection and purchasing, list candidates first: name, price, specs, full URL. Conclusion first, evidence after;</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section id="start" aria-labelledby="h-start">
+<h2 id="h-start">2 步開始用</h2>
+<ol class="steps">
+  <li><h3>準備你慣用的本機 AI agent</h3>
+    <p>哪家都行，只要能在你電腦上讀寫檔、執行指令，例如 Claude Code、Codex CLI、Gemini CLI。已經在用的就不必換。</p></li>
+  <li><h3>把下面這段話交給它</h3>
+    <p>它會先問你問題，確認你的習慣與安裝方式後才開始裝；每步做完會告訴你結果。</p>
+    <div class="cmd"><pre><code>請讀 https://github.com/chiyulo-ai/fujie/blob/main/docs/INSTALL.md 照裡面的步驟先問我問題，我確認後再幫我安裝。</code></pre></div>
+  </li>
+</ol>
+<details class="manual"><summary>想自己動手裝</summary>
+<p class="note">先裝好 Python 3.11 以上、git、gitleaks、pre-commit。在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 <code>PORTING.md</code>。</p>
+<div class="cmd"><pre><code>git clone https://github.com/chiyulo-ai/fujie.git
+cd fujie
+pre-commit install --hook-type pre-commit --hook-type commit-msg
+python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
+<p class="note">全過或每個 SKIP 有原因就可以用。選配套件與已知例外見 <code>docs/REFERENCE.md</code>「安裝細節」。用 Claude Code：再 clone <code>fujie-claude-code</code> 照它的 README 疊上，之後雙擊 <code>20_shared\10_agents\claude-code\launch\lead.bat</code>。用別家 AI：照 <code>20_shared/30_tools/skills/add-agent/SKILL.md</code> 接上。</p>
+</details>
+</section>
+
+<section id="packs" aria-labelledby="h-packs">
+<h2 id="h-packs">3 包差在哪</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">包</th><th scope="col">收什麼</th><th scope="col">誰需要</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>fujie</code></th><td>完整版：規章全文、設定表、命令列工具、skill、測試、卡範本、本頁。公司夾、個人夾、專案夾只附空夾＋README。</td><td>想照現成做法直接用的人</td></tr>
+    <tr><th scope="row"><code>fujie-claude-code</code></th><td>選配：Claude Code 的啟動器、hook、看門程式與設定表，疊在完整版上。</td><td>用 Claude Code 的人</td></tr>
+    <tr><th scope="row"><code>fujie-skeleton</code></th><td>骨架版：規章架構與幾條示範、角色表、卡範本、空夾。沒有工具程式。template repo。</td><td>想自己重新架構、自己填的人</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="pick">
+<h3>選哪個</h3>
+<ul>
+  <li>用 Claude Code、想今天就跑起來：<code>fujie</code>＋<code>fujie-claude-code</code>。</li>
+  <li>用別家 AI：<code>fujie</code>，照 add-agent skill 接上。</li>
+  <li>只想要架構、內容自己寫：<code>fujie-skeleton</code>。</li>
+</ul>
+</div>
+</section>
+
+<section id="compare" aria-labelledby="h-compare">
+<h2 id="h-compare">同類比較</h2>
+<p>星數、授權、最後 push 是 GitHub API 2026-12-03 讀數。表內標「頁」的出自 AI 子代理讀原頁的摘要；標「未驗」的是一般認知，沒開原頁核對。</p>
+<div class="table-wrap">
+<table class="compare">
+  <thead><tr><th scope="col">比較項目</th><th scope="col"><a href="https://github.com/chiyulo-ai/fujie">本包</a></th><th scope="col"><a href="https://code.claude.com/docs/en/claude-projects">Claude Code Projects（beta）</a></th><th scope="col"><a href="https://github.com/crewAIInc/crewAI">CrewAI</a>、<a href="https://github.com/langchain-ai/langgraph">LangGraph</a>、<a href="https://github.com/openai/openai-agents-python">OpenAI Agents SDK</a></th><th scope="col"><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></th><th scope="col"><a href="https://github.com/smtg-ai/claude-squad">claude-squad</a></th><th scope="col">Grok Bot</th><th scope="col"><a href="https://mausbot.com/">mausbot</a></th><th scope="col">Claude 桌面版</th><th scope="col">Skill 集（<a href="https://github.com/obra/superpowers">superpowers</a>、<a href="https://github.com/anthropics/skills">anthropics/skills</a>、<a href="https://github.com/mattpocock/skills">mattpocock/skills</a>、<a href="https://github.com/msitarzewski/agency-agents">agency-agents</a>、<a href="https://github.com/wshobson/agents">wshobson/agents</a>）</th><th scope="col"><a href="https://github.com/DietrichGebert/ponytail">Ponytail</a></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">做法</th><td>規章＋任務卡＋角色檔，AI 照卡做</td><td>一段對話裡，coordinator 把工作拆成平行 session（thread）去做（頁）</td><td>寫程式定義 agent 與流程（未驗）</td><td>自主寫程式 agent 平台（未驗）</td><td>終端機管多個 CLI agent（Claude Code、Codex、OpenCode、Amp；repo 說明）</td><td>雲端常駐 agent 團隊（<a href="https://infoq.com/news/2026/08/grok-bot-agent">InfoQ</a>）</td><td>桌面 chat app 管多個 bot，本機平行（頁）</td><td>chat、Code、Cowork 平行工作流（頁）</td><td>給單一 AI 的做法片段</td><td>讓 agent 少寫程式的 skill＋外掛（頁）</td></tr>
+    <tr><th scope="row">狀態存哪</th><td>自己 repo 的 Markdown 卡（<code>20_shared/20_work/cards/</code>）</td><td>Claude 雲端的 project 指示與記憶；thread 預設是雲端 session，也可經 Remote Control 在你電腦上跑（頁）</td><td>程式內記憶體或自接儲存（未驗）</td><td>平台工作區（未驗）</td><td>git worktree（未驗）</td><td>廠商雲端（InfoQ；位置未寫）</td><td><code>~/.openmausbot</code> 本機（頁）</td><td>帳號雲端同步；Cowork 在本機（頁）</td><td>無</td><td><code>~/.config/ponytail/</code>（頁）</td></tr>
+    <tr><th scope="row">分工與審查</th><td>lead／worker／reviewer 分離，審查由另一個 session 做</td><td>coordinator 自動拆工、收回報；沒有獨立審查角色</td><td>程式內角色；審查要自寫（未驗）</td><td>單 agent 為主（未驗）</td><td>人工切換；沒有審查角色（未驗）</td><td>平行分工、群組對話；人做決定點</td><td>多 bot 平行；審查未寫</td><td>Cowork 平行；沒有獨立審查角色</td><td>無</td><td>review、audit 指令（頁）</td></tr>
+    <tr><th scope="row">守門</th><td>紅線清單 <code>10_rulebook/denylist.json</code>、<code>check.py</code></td><td>廠商設定與方案權限</td><td>要自寫（未驗）</td><td>sandbox（未驗）</td><td>無（未驗）</td><td>人工核可點（InfoQ）</td><td>未寫</td><td>Cowork 只碰連結的夾（頁）</td><td>無</td><td>資安、無障礙不砍（頁）</td></tr>
+    <tr><th scope="row">跨廠牌</th><td>規章不綁廠牌；Claude Code 層另成選配包 fujie-claude-code</td><td>否，只 Claude</td><td>多家模型（未驗）</td><td>多家模型（未驗）</td><td>是</td><td>頁面未寫</td><td>是：Claude、Codex、Grok、Cursor、Kimi（頁）</td><td>否，只 Claude（頁）</td><td>多數可跨 agent（wshobson/agents 說明）</td><td>是，20 個 agent（頁）</td></tr>
+    <tr><th scope="row">適合誰</th><td>會終端機與 git、要長期可交接的個人</td><td>Pro、Max、Ultra、Team、Enterprise 訂閱者（public beta，頁）</td><td>寫應用的開發者</td><td>開發者</td><td>同時開多個 CLI agent 的開發者</td><td>付費訂閱的商務使用者</td><td>個人與 50 人內團隊</td><td>Claude 訂閱者</td><td>想補單項能力的人</td><td>用 coding agent 的開發者</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>為什麼還要用 fujie：和 Claude Code Projects（beta）比</h3>
+<p>Claude Code 的 Projects 目前是 public beta，Pro、Max、Ultra、Team、Enterprise 方案可用：一段對話裡，coordinator 把相關工作拆成平行 session 去跑，共用 repo、指示與記憶（<a href="https://code.claude.com/docs/en/claude-projects">官方文件</a>，2026-12-04 讀）。它擅長快速平行產出。</p>
+<ul>
+  <li>狀態放哪：Projects 在 Claude 的雲端；fujie 寫在你自己資料夾的純文字卡上，可查、可比對、進 git。</li>
+  <li>誰審：Projects 由 coordinator 收回報；fujie 由另一個沒看過過程的 AI 審，完成要附證據。</li>
+  <li>紅線：fujie 用程式擋花錢、對外發布、推送、不可逆刪改，每次要你同意。</li>
+  <li>綁不綁廠牌：Projects 只能用 Claude；fujie 的規章與卡哪家 AI 都能讀。</li>
+</ul>
+<p>要快速平行產出選 Projects；要可追溯、做和審分開、紅線有人管、不綁廠牌選 fujie；兩者可並用。逐項對照見 <a href="https://github.com/chiyulo-ai/fujie/blob/main/docs/claude-projects.zh-TW.html">claude-projects.zh-TW.html</a>（完整版的 <code>docs/</code>）。</p>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+<h2 id="h-limits">已知限制</h2>
+<ul>
+  <li>同時開很多個 AI 一起存檔提交，偶爾會撞在一起。讓 AI 照規定用卡片工具提交就不會。</li>
+  <li>多個 AI 同時跑測試，要照規章寫的測試才不會互相干擾；程式沒有強制。</li>
+  <li>有幾道檢查只會事後提醒，不會當場擋下。</li>
+  <li>叫 AI 處理你的個人或公司資料時，別同時叫它讀外面的網頁，免得資料被網頁裡的話騙走。</li>
+  <li>改了規章的標題或編號，要請 AI 跑一次工具，確認各個 AI 還拿得到對的段落。</li>
+  <li>目前只用 1 家 AI 實際跑過；所有角色同一家，盲點會一樣。便宜的小模型能不能跑完整個流程，還沒測。</li>
+  <li>紅線的防護是比對指令文字，有心繞還是繞得過去；最後一道是你自己看。</li>
+  <li>有些規則表上的「對應測試」還在規劃，還沒寫。</li>
+  <li>截圖工具有 1 個測試在某種跑法下會失敗，原因還沒查。</li>
+  <li>只在 Windows 11 驗過；macOS、Linux 可能要多做幾步，見 <code>PORTING.md</code>。</li>
+  <li>部分外部文件摘要因為授權不清楚沒有附上，會在你的電腦上重新產生。</li>
+</ul>
+</section>
+
+<section id="roadmap" aria-labelledby="h-roadmap">
+<h2 id="h-roadmap">維護方向</h2>
+<ul>
+  <li>修 bug：回報的問題修好後隨下一版發布。</li>
+  <li>工作流更新：作者自己用的規章與工具有改進，會整理後同步進來。</li>
+  <li>補丁另外發布：小修以補丁或新版本發布，變更寫在 GitHub Releases。</li>
+  <li>配套 skill 另外發布：和本包搭配的 skill 會另開 repo。</li>
+</ul>
+<p class="note">以上是方向，不承諾時程。</p>
+</section>
+
+<section id="disclaimer" aria-labelledby="h-disclaimer">
+<h2 id="h-disclaimer">非官方聲明</h2>
+<ul>
+  <li>fujie 為獨立作品，與 Anthropic、OpenAI、Google 無隸屬，未獲其背書；Claude、Claude Code 為 Anthropic 的商標。</li>
+  <li>沒做大規模評測；效果的根據是作者自己的使用紀錄。只在 Windows 11 驗過，macOS、Linux 未驗證。</li>
+  <li>MIT 授權。<code>NOTICE.md</code> 列出的外部來源依各自授權。</li>
+</ul>
+</section>
+</main>
+
+<footer>
+<p>MIT License。本頁不連外部資源。</p>
+</footer>
+</div>
+<script>
+document.querySelectorAll('.cmd').forEach(function (box) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy'; b.textContent = '複製';
+  b.addEventListener('click', function () {
+    var t = box.querySelector('code').innerText;
+    var done = function () { b.textContent = '已複製'; setTimeout(function () { b.textContent = '複製'; }, 1500); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done, function () {}); }
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

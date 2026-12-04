@@ -1,0 +1,192 @@
+{
+  "table": "common.card",
+  "title": "卡與 State",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.card.state_items",
+      "name": "State fields",
+      "kind": "list",
+      "value": [
+        "Now",
+        "Next",
+        "Waiting",
+        "Open",
+        "Running",
+        "Notes"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card（W11）",
+          "verify": "檢查卡的 State 6 項"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": ""
+    },
+    {
+      "id": "common.card.state_max_lines",
+      "name": "State max lines",
+      "kind": "value",
+      "value": 15,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card（W11）",
+          "verify": "超過就報"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": ""
+    },
+    {
+      "id": "common.card.state_field_max_chars",
+      "name": "State max chars per field",
+      "kind": "map",
+      "value": {
+        "now": 300,
+        "next": 600,
+        "waiting": 300,
+        "open": 1000,
+        "running": 300,
+        "notes": 1000
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "card.py lint 超過印 WARN，不算不合格，結束碼不變"
+        }
+      ],
+      "source": "內部卡 D2；內部卡 Result B1",
+      "note": "鍵為小寫欄名；超過只提醒，不擋提交"
+    },
+    {
+      "id": "common.card.plan_trigger",
+      "name": "Card plan-first threshold",
+      "kind": "map",
+      "value": {
+        "done_items_min": 4
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/10_collaboration/workflow.md",
+          "verify": "wf-22 引用本筆；沒有程式讀，靠 worker 照做"
+        }
+      ],
+      "source": "維護者 2026-12-02（plan 做法照審過的建議）；內部卡 D3",
+      "note": "done_items_min：Done when 行數達到就先寫計畫。另 2 個觸發（某行沒寫驗法、產出跨 2 個以上資料夾）寫在 wf-22 Reference，不是數值"
+    },
+    {
+      "id": "common.card.state_write_events",
+      "name": "When to write State",
+      "kind": "list",
+      "value": [
+        "完成一項並有證據",
+        "派出或收回 worker",
+        "出現要使用者決定的事",
+        "開始超過 10 分鐘的步驟之前",
+        "交棒前"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": "跟當步的工具呼叫放在同一則回應，不另送請求"
+    },
+    {
+      "id": "common.card.id_prefix",
+      "name": "Card ID prefix",
+      "kind": "map",
+      "value": {
+        "laptop": "L",
+        "linux": "X"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "取號工具字首：machines.<機器>.card_prefix 讀不到時 load_setting 讀本筆"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": "兩台各自建卡不相撞"
+    },
+    {
+      "id": "common.card.cards_dir",
+      "name": "Card folder",
+      "kind": "value",
+      "value": "20_shared/20_work/cards",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/cards",
+          "verify": "夾在"
+        }
+      ],
+      "source": "contract 第 7 節",
+      "note": ""
+    },
+    {
+      "id": "common.card.cleanup_every_terms",
+      "name": "Lead card cleanup every N leads",
+      "kind": "value",
+      "value": 1,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "card.py lint：上次清理後上任的 lead 數達此值印 WARN，不算不合格"
+        }
+      ],
+      "source": "維護者 2026-11-24；內部卡 D3；5 改 1：維護者 2026-11-26（內部卡 Decisions 2026-11-26）",
+      "note": "由達門檻後上任的那一任用 card.py trim 清"
+    },
+    {
+      "id": "common.card.decision_quote_max_chars",
+      "name": "Decisions quote max chars",
+      "kind": "value",
+      "value": 200,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/10_collaboration/continuity.md（ct-05）",
+          "verify": "Decisions 那行的原話超過此值就改寫結論加原話檔路徑；目前靠寫的人自查，沒有程式檢查"
+        }
+      ],
+      "source": "內部卡（lead 卡 Decisions 有效 45 行中，超過 200 字的行合計 6,470 字）；維護者 2026-11-26 授權；審查 內部卡 D2-1；內部卡",
+      "note": "原話全文在 ct-13 的原話檔"
+    },
+    {
+      "id": "common.card.scratch_stale_days",
+      "name": "Days before reminding about scratch card folders after close",
+      "kind": "value",
+      "value": 7,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/check.py",
+          "verify": "check.py --only scratch-stale：scratch/<卡號>/ 的卡 done 或 closed、最後 1 筆 Log 距今達此天數，或找不到卡，列 WARN；日期夾只列不判；不刪"
+        }
+      ],
+      "source": "內部卡；內部草稿 第 20 行 K35",
+      "note": "單位天；7 由 lead<N> 核定（可回復）。清的動作由 lead 用 safe-delete"
+    }
+  ]
+}

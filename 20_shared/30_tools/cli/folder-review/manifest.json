@@ -1,0 +1,22 @@
+{
+  "title": "folder-review 輸入包清單（卡 L#### D2）",
+  "note": "groups 照重要度排；超過上限時切法 B 從最後一組往前拿掉。glob 相對根目錄；程式內的硬排除清單永遠先套用，這裡改不掉。不送：80_library（參考資料）、origins（規章出處，含本夾既有結論）、50_settings/legacy、check.py（檢查程式，74 KB）。",
+  "suffixes": [".md", ".json", ".py", ".mjs", ".js", ".ps1", ".sh", ".bat", ".cmd", ".toml", ".yaml", ".yml", ".txt", ".gitignore", ".gitattributes"],
+  "max_file_chars": 200000,
+  "groups": [
+    {"name": "rulebook", "label": "規章與設定", "globs": ["10_rulebook/**/*"],
+     "exclude": ["10_rulebook/80_library/**", "10_rulebook/50_settings/legacy/**", "10_rulebook/origins/**"]},
+    {"name": "root", "label": "根目錄設定", "globs": ["README.md", ".gitignore", ".gitattributes", ".gitleaks.toml", ".pre-commit-config.yaml", ".claude/settings.json"]},
+    {"name": "agents", "label": "啟動器與 hook 的程式與設定", "globs": ["20_shared/10_agents/**/*"],
+     "exclude": ["**/tests/**"]},
+    {"name": "lead-card", "label": "lead 卡", "globs": ["20_shared/20_work/cards/L0001_lead.md"]},
+    {"name": "cards", "label": "lead6 以後的卡", "globs": ["20_shared/20_work/cards/L*.md"], "id_min": 41,
+     "exclude": ["20_shared/20_work/cards/L0001_lead.md"]},
+    {"name": "reviews", "label": "lead6 以後的審查結果檔", "globs": ["20_shared/20_work/cards/reviews/L*.md"], "id_min": 41},
+    {"name": "opening", "label": "開場包實物 1 份", "globs": ["<內部草稿>"]},
+    {"name": "tool-docs", "label": "工具與 skill 的說明", "globs": ["20_shared/30_tools/**/README.md", "20_shared/30_tools/**/SKILL.md"]},
+    {"name": "flow-tools", "label": "開工、交棒、收工用到的工具程式", "globs": [
+      "20_shared/30_tools/cli/card/*.py", "20_shared/30_tools/cli/handoff/*.py", "20_shared/30_tools/cli/bundle/*.py",
+      "20_shared/30_tools/cli/session-stop/*.py"]}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "table": "<家>.launch",
+  "title": "<家>：啟動器與啟動參數",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "<家>.launch.<名>",
+      "name": "",
+      "kind": "value",
+      "value": null,
+      "status": "planned",
+      "implements": "common.<區>.<名>",
+      "where": [
+        {
+          "at": "",
+          "verify": ""
+        }
+      ],
+      "source": "",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "table": "common.git",
+  "title": "git 的界線",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.git.push",
+      "name": "git push",
+      "kind": "value",
+      "value": "deny",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/<角色>.settings.json",
+          "verify": "permissions.deny 含 git push"
+        },
+        {
+          "at": ".claude/settings.json",
+          "verify": "permissions.deny 含 Bash 與 PowerShell 的 push"
+        }
+      ],
+      "source": "舊夾 20_risk；設計 final2 第 9 節",
+      "note": "紅線；每次問使用者，不能整批授權"
+    },
+    {
+      "id": "common.git.commit_roles",
+      "name": "Who may commit",
+      "kind": "map",
+      "value": {
+        "lead": true,
+        "sub_lead": true,
+        "worker": true,
+        "reviewer": false
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/60_roles",
+          "verify": "權限表"
+        }
+      ],
+      "source": "設計 final2 第 9 節",
+      "note": ""
+    },
+    {
+      "id": "common.git.commit_form",
+      "name": "Commit message format",
+      "kind": "value",
+      "value": "git add 字面路徑（不加 -f）＋ git commit -m；不用 --amend、--no-verify、-a、reset、rebase",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/launch/settings/lead.settings.json",
+          "verify": "autoMode.allow Local commits"
+        }
+      ],
+      "source": "舊夾 autoMode Scoped commit",
+      "note": ""
+    },
+    {
+      "id": "common.git.destructive_deny",
+      "name": "Blocked git commands",
+      "kind": "list",
+      "value": [
+        "git reset --hard",
+        "git clean"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": ".claude/settings.json",
+          "verify": "permissions.deny"
+        }
+      ],
+      "source": "兩夾同值",
+      "note": ""
+    },
+    {
+      "id": "common.git.pre_commit",
+      "name": "Pre-commit checks",
+      "kind": "list",
+      "value": [
+        "check",
+        "denylist",
+        "gitleaks"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+          "verify": "跑 gitleaks 與 check.py --precommit"
+        }
+      ],
+      "source": "舊夾 core.hooksPath doc-lint（legacy.records.pre_commit）；plan W10",
+      "note": ""
+    },
+    {
+      "id": "common.git.untracked_patterns",
+      "name": "Ignored patterns",
+      "kind": "list",
+      "value": [
+        "20_shared/40_identity/*",
+        ".credentials.json",
+        "*.secrets",
+        ".env",
+        "20_shared/20_work/scratch/*",
+        "20_shared/20_work/usage/*",
+        "20_shared/20_work/records/raw/*",
+        "20_shared/20_work/trial/*",
+        "20_shared/90_trash/*",
+        "__pycache__/",
+        "*.pyc",
+        ".pytest_cache/",
+        "node_modules/",
+        ".gradle/",
+        "build/",
+        ".idea/",
+        "*.log",
+        "30_workspace/30_projects/10_learning/sample-learner/output/cache/",
+        "30_workspace/30_projects/10_learning/sample-learner/output/data/",
+        "30_workspace/30_projects/10_learning/sample-learner/output/_*/",
+        "30_workspace/30_projects/20_reading/sample-shelf/",
+        "30_workspace/10_company/*",
+        ".claude/settings.local.json",
+        ".claude/scheduled_tasks.lock",
+        "*.iso",
+        "*.7z",
+        "*.apk",
+        "*.bundle",
+        "90_archive/*"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": ".gitignore",
+          "verify": "各列都在"
+        },
+        {
+          "at": "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+          "verify": "check.py --precommit 的 git-forbidden-files 查暫存區"
+        }
+      ],
+      "source": "lc-10；contract 第 7 節",
+      "note": ""
+    },
+    {
+      "id": "common.git.max_file_mb",
+      "name": "Max file size in git",
+      "kind": "value",
+      "value": 20,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+          "verify": "check.py --precommit 的 git-forbidden-files 依暫存區大小擋"
+        }
+      ],
+      "source": "lc-10",
+      "note": "單位 MB"
+    },
+    {
+      "id": "common.git.secret_scanner",
+      "name": "Secret scan",
+      "kind": "map",
+      "value": {
+        "tool": "gitleaks",
+        "version": "8.30.1",
+        "config": ".gitleaks.toml",
+        "hook": "pre-commit"
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+          "verify": "gitleaks git --pre-commit --staged --config .gitleaks.toml"
+        },
+        {
+          "at": ".gitleaks.toml",
+          "verify": "檔在"
+        }
+      ],
+      "source": "sc-10",
+      "note": "筆電現裝 8.30.1（2026-11-22 查）"
+    }
+  ]
+}

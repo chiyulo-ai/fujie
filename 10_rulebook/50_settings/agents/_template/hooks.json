@@ -1,0 +1,23 @@
+{
+  "table": "<家>.hooks",
+  "title": "<家>：hook 或替代機制",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "<家>.hooks.<名>",
+      "name": "",
+      "kind": "value",
+      "value": null,
+      "status": "planned",
+      "implements": "common.<區>.<名>",
+      "where": [
+        {
+          "at": "",
+          "verify": ""
+        }
+      ],
+      "source": "",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "table": "common.records",
+  "title": "紀錄、教訓暫存、封存",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.records.archive_closed_hours",
+      "name": "Hours closed before archiving",
+      "kind": "value",
+      "value": 24,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/archive/archive.py",
+          "verify": "HOURS_KEY 讀本筆，--hours 沒給時用；讀不到用 24"
+        }
+      ],
+      "source": "舊夾卡 529、site.json session-07；設計 final2 第 10 節",
+      "note": "單位小時",
+      "roles": [
+        "lead"
+      ]
+    },
+    {
+      "id": "common.records.archive_events",
+      "name": "When to archive",
+      "kind": "list",
+      "value": [
+        "關掉交棒的前任之後",
+        "使用者回來、總結送出之後",
+        "一批卡或一個專案結案時"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/archive（W11）",
+          "verify": "lead 在這 3 點執行"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": ""
+    },
+    {
+      "id": "common.records.archive_require_user_returned",
+      "name": "Archive only sessions the user returned to",
+      "kind": "value",
+      "value": true,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/archive（W11）",
+          "verify": "比對使用者最後訊息時刻"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": ""
+    },
+    {
+      "id": "common.records.archive_extract_first",
+      "name": "Extract before archiving",
+      "kind": "list",
+      "value": [
+        "使用者原話",
+        "最後回覆與 5 行前情"
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/records",
+          "verify": "抽出檔在"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.records.archive_schedule",
+      "name": "Archive schedule",
+      "kind": "unset",
+      "value": null,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "Windows 工作排程器",
+          "verify": "沒有封存排程"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "排程從簡；真要排程排在 Linux 機"
+    },
+    {
+      "id": "common.records.transcript_keep",
+      "name": "Transcript file retention",
+      "kind": "value",
+      "value": "不刪",
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": ".claude/settings.json",
+          "verify": "cleanupPeriodDays = 36500"
+        }
+      ],
+      "source": "兩夾同值",
+      "note": ""
+    },
+    {
+      "id": "common.records.inbox_merge_count",
+      "name": "Staged items before proposing merge",
+      "kind": "value",
+      "value": 10,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/inbox.md",
+          "verify": "筆數由 lead 看"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 10 節",
+      "note": "或規章改版時"
+    },
+    {
+      "id": "common.records.lessons_review_every_terms",
+      "name": "Lesson stats every N leads",
+      "kind": "value",
+      "value": 3,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/inbox.md",
+          "verify": "lead 上任時看上次跑教訓統計後的任數"
+        }
+      ],
+      "source": "研究 2026-11 綜合批 1 第 1.7 項；維護者 2026-11-28",
+      "note": "gv-11"
+    },
+    {
+      "id": "common.records.lessons_repeat_min",
+      "name": "Lesson stats: occurrences to enter the merge list",
+      "kind": "value",
+      "value": 2,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/inbox.md",
+          "verify": "lead 跑教訓統計後，出現次數達此值的才進清單"
+        }
+      ],
+      "source": "研究 2026-11 綜合批 1 第 1.7 項（重複 2 次以上）；維護者 2026-11-28 授權",
+      "note": "gv-11"
+    },
+    {
+      "id": "common.records.inbox_file",
+      "name": "Staging file",
+      "kind": "value",
+      "value": "20_shared/20_work/inbox.md",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/inbox.md",
+          "verify": "檔在"
+        }
+      ],
+      "source": "contract 第 2 節",
+      "note": "現況有 20_shared/20_work/lessons.md、decisions.md（W11 併）"
+    },
+    {
+      "id": "common.records.inbox_line_format",
+      "name": "Staging format",
+      "kind": "value",
+      "value": "1 行 1 筆，以 YYYY-MM-DD 開頭",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "設計 final2 第 10 節",
+      "note": ""
+    },
+    {
+      "id": "common.records.inbox_merge_flow",
+      "name": "Merge-back process",
+      "kind": "trigger",
+      "value": "到門檻：lead 提併回清單 → 使用者同意 → 寫進規章對應的條 → 從暫存檔刪掉，不留第 2 份",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.records.per_agent_notes",
+      "name": "Single-vendor mistakes",
+      "kind": "value",
+      "value": "20_shared/10_agents/<家>/notes.md",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/notes.md",
+          "verify": "檔在"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": "只注入給那一家"
+    },
+    {
+      "id": "common.records.user_words",
+      "name": "How user quotes are saved",
+      "kind": "value",
+      "value": "語音：去語助詞與重複、改正錯字、轉台灣用語；保留用詞、先後、語氣；不改條列、不合併主題、不加沒說的。打字直接存",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/records/user",
+          "verify": "抽樣比對"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.records.recap_max_lines",
+      "name": "Recap max lines",
+      "kind": "value",
+      "value": 5,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/20_work/records/sessions",
+          "verify": "每份前情 5 行內"
+        }
+      ],
+      "source": "維護者 2026-11-21；設計 final2 第 10 節",
+      "note": ""
+    }
+  ]
+}

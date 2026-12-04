@@ -1,0 +1,9 @@
+{
+  "name": "browser-driver",
+  "private": true,
+  "type": "module",
+  "description": "共用零件 browser-driver 的 playwright 依賴（2026-10-23 從舊學習夾搬出）",
+  "dependencies": {
+    "playwright": "1.61.1"
+  }
+}

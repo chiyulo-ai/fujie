@@ -1,0 +1,786 @@
+{
+  "_note": "check.py 的清單與門檻。改清單改這裡，不改程式。*_setting 欄指向設定 id：設定有值就用設定（cli/settings 的 load_value），沒有才用本檔的預設。",
+  "root_allowlist_setting": "common.layout.root_allowlist",
+  "root_allowlist": [
+    "README.md",
+    "10_rulebook",
+    "20_shared",
+    "30_workspace",
+    "90_archive",
+    ".git",
+    ".gitignore",
+    ".gitattributes",
+    ".claude",
+    ".gitleaks.toml",
+    ".pre-commit-config.yaml"
+  ],
+  "autoload_files_setting": "common.layout.autoload_files",
+  "autoload_files": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".cursorrules"
+  ],
+  "autoload_dirs": [
+    ".claude/skills",
+    ".claude/agents"
+  ],
+  "autoload_exempt_prefixes": [
+    "90_archive/",
+    "20_shared/90_trash/"
+  ],
+  "third_party_dir_names": [
+    "node_modules",
+    "vendor",
+    "vendor_py",
+    ".venv",
+    "venv",
+    "site-packages",
+    "third_party"
+  ],
+  "naming_exempt_paths_setting": "common.layout.naming_exempt_paths",
+  "naming_exempt_paths": [
+    "30_workspace/10_company/",
+    "90_archive/",
+    "20_shared/90_trash/",
+    "10_rulebook/_draft_v1/",
+    "20_shared/20_work/records/legacy/",
+    "20_shared/20_work/records/user/",
+    "20_shared/60_review/history/"
+  ],
+  "naming_pattern": "^[A-Za-z0-9._-]+$",
+  "naming_warn_prefixes": [
+    "30_workspace/"
+  ],
+  "rule_volumes": {
+    "00_general": {
+      "volume": "general",
+      "files": {
+        "conduct": "cd",
+        "expression": "ex",
+        "authority": "au",
+        "governance": "gv"
+      }
+    },
+    "10_collaboration": {
+      "volume": "collaboration",
+      "files": {
+        "roles": "ro",
+        "workflow": "wf",
+        "continuity": "ct",
+        "autonomy": "an",
+        "resources": "rs"
+      }
+    },
+    "20_engineering": {
+      "volume": "engineering",
+      "files": {
+        "architecture": "ar",
+        "code": "co",
+        "testing": "te",
+        "frontend": "fe",
+        "backend": "be",
+        "delivery": "dl"
+      }
+    },
+    "30_data": {
+      "volume": "data",
+      "files": {
+        "placement": "pl",
+        "naming": "nm",
+        "formats": "fm",
+        "lifecycle": "lc",
+        "secrets": "sc",
+        "sources": "sr"
+      }
+    },
+    "40_domains": {
+      "volume": "domains",
+      "files": {
+        "android": "ad",
+        "dashboard": "db",
+        "report-page": "rp",
+        "menu-page": "mp",
+        "research": "rc",
+        "documents": "dc",
+        "machines": "mc"
+      }
+    }
+  },
+  "rule_reference_extra_headings": [
+    "設定",
+    "Settings"
+  ],
+  "brief_max_chars": 150,
+  "core_min_items": 10,
+  "core_max_items": 20,
+  "core_max_chars": 1000,
+  "front_matter_required": [
+    "type",
+    "title",
+    "status"
+  ],
+  "md_exempt_prefixes": [
+    "90_archive/",
+    "20_shared/90_trash/",
+    "10_rulebook/_draft_v1/",
+    "20_shared/20_work/records/legacy/",
+    "20_shared/20_work/records/raw/",
+    "20_shared/20_work/build/",
+    "20_shared/60_review/history/",
+    "20_shared/40_identity/"
+  ],
+  "md_exempt_dir_names": [
+    "original",
+    "private",
+    "_draft_v1"
+  ],
+  "md_scope": {
+    "_note": "formats fm-02 Reference 的適用範圍：只查系統自己寫的文件",
+    "full_prefixes": [
+      "10_rulebook/"
+    ],
+    "shared_prefix": "20_shared/",
+    "shared_names": [
+      "README.md"
+    ],
+    "shared_dirs": [
+      "20_shared/20_work/cards/",
+      "20_shared/30_tools/skills/"
+    ],
+    "workspace_prefix": "30_workspace/",
+    "workspace_names": [
+      "README.md",
+      "definition.md",
+      "card.md",
+      "rules.md"
+    ],
+    "workspace_zone_depth": 3,
+    "project_markers": [
+      "definition.md",
+      "card.md"
+    ]
+  },
+  "text_exts": [
+    ".md",
+    ".json",
+    ".csv",
+    ".py",
+    ".ps1",
+    ".sh",
+    ".txt",
+    ".yaml",
+    ".yml",
+    ".toml"
+  ],
+  "text_exempt_prefixes": [
+    "90_archive/",
+    "20_shared/90_trash/",
+    "30_workspace/10_company/"
+  ],
+  "text_bom_allow": [
+    "30_workspace/30_projects/10_learning/sample-learner/code/desktop/build.ps1"
+  ],
+  "card": {
+    "dirs": [
+      "20_shared/20_work/cards/"
+    ],
+    "project_card_name": "card.md",
+    "project_prefix": "30_workspace/30_projects/",
+    "skip_names": [
+      "README.md"
+    ],
+    "skip_name_prefixes": [
+      "_",
+      "."
+    ],
+    "skip_dir_names": [
+      "_template",
+      "reviews"
+    ],
+    "id_pattern": "^[LX]\\d{4}$",
+    "kind": [
+      "lead",
+      "project",
+      "task"
+    ],
+    "status": [
+      "todo",
+      "doing",
+      "blocked",
+      "review",
+      "done"
+    ],
+    "drive": [
+      "auto",
+      "wait"
+    ],
+    "tier_pattern": "^(frontier|strong|standard|light)/(low|medium|high|xhigh|max)$",
+    "required_keys": [
+      "type",
+      "id",
+      "title",
+      "kind",
+      "status",
+      "drive",
+      "owner",
+      "previous",
+      "tier",
+      "rules",
+      "rules_ref",
+      "created"
+    ],
+    "sections": [
+      "Goal",
+      "Done when",
+      "Scope",
+      "State",
+      "Decisions",
+      "Log",
+      "Result"
+    ],
+    "state_items": [
+      "Now",
+      "Next",
+      "Waiting",
+      "Open",
+      "Running",
+      "Notes"
+    ],
+    "state_max_lines": 15,
+    "lint_tool": "20_shared/30_tools/cli/card/card.py"
+  },
+  "settings_tables_prefix": "10_rulebook/50_settings/",
+  "report_first_line": "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?(?:done|partial|blocked|failed|unknown)(?:：|: ?)\\S",
+  "report_partial": {
+    "_note": "report-format 的 partial 首行（卡 L#### D2）：首行 partial 時要含「N 項中完成 M」（ex-18），不含 FAIL",
+    "first_line": "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?partial(?:：|: ?)",
+    "count": "\\d+ 項中完成 \\d+|\\d+ of \\d+ done",
+    "fix": "改成：HH:mm <卡號> partial：N 項中完成 M，<結果>"
+  },
+  "report_evidence": {
+    "_note": "report-format 的證據行（卡 L#### D1）：首行 done 時，證據行或審查結果檔的「過」行要命中 patterns 其一（反引號內容、路徑、檔名、指令、commit hash）",
+    "done_first_line": "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?done(?:：|: ?)",
+    "evidence_line": "^(?:[-*]\\s+)?(?:證據|Evidence)[：:]\\s*",
+    "pass_line": "^(?:[-*]\\s+)?(?:過|Pass)[：:]\\s*",
+    "review_dir": "20_shared/20_work/cards/reviews/",
+    "patterns": [
+      "`[^`\\n]+`",
+      "[A-Za-z0-9_.-]+[/\\\\][A-Za-z0-9_.-]+[/\\\\]",
+      "[\\w-]+\\.(?:py|md|json|jsonl|patch|diff|txt|log|mjs|js|ts|ps1|bat|cmd|sh|html|css|ya?ml|toml|csv|png|pdf|docx|xlsx)(?![A-Za-z0-9])",
+      "\\b(?:pytest|python3?|git|node|npm)\\s+[A-Za-z0-9_./\\\\-]",
+      "\\b[0-9a-f]{7,40}\\b"
+    ],
+    "fix": "改成：證據：<commit hash>；`<測試指令>` <N> passed；<產物路徑>",
+    "fix_review": "改成：過：D1（`<指令>` 結果，或 <路徑>:<行號>）D2（…）",
+    "max_lines_setting": "common.reply.report_max_lines",
+    "max_lines": 6,
+    "fix_long": "長的寫檔，Result 只寫路徑"
+  },
+  "must_list": {
+    "_note": "must-list（卡 L####；規格 <內部草稿> 的 A1）：lead 卡 Must 段 1 行 1 項 M<n>｜原話時刻｜要什麼｜done_when｜target｜狀態｜證據",
+    "kinds": ["lead"],
+    "section": "Must",
+    "row": "^(?:[-*]\\s+)?(M\\d+)｜(\\d\\d:\\d\\d)｜([^｜]+)｜([^｜]+)｜([^｜]*)｜([^｜]*)｜(.*)$",
+    "user_line": "^(\\d{4}-\\d\\d-\\d\\d) \\d\\d:\\d\\d (?:使用者|user) \\d\\d:\\d\\d",
+    "tagged": "M\\d+|〔無交辦〕|\\[no task\\]",
+    "status": ["todo", "doing", "blocked", "done"],
+    "done": "done",
+    "target_ratio_setting": "common.must.target_ratio",
+    "target_ratio": 0.9,
+    "start_date_setting": "common.must.start_date",
+    "start_date": "2026-11-30",
+    "fix_log": "在該行＝後寫 M<n>（對應 Must 段），沒有交辦寫〔無交辦〕",
+    "fix_row": "改成：- M<n>｜HH:mm｜要什麼｜done_when｜target（可空，數字＋單位）｜todo/doing/blocked/done｜證據"
+  },
+  "test_deletions": {
+    "_note": "test-deletions（卡 L#### B3）：status 在 status 內的卡，交 review 起算往前、屬於該卡的提交（同 scope-write 的歸屬法），在 tests/ 下刪掉的斷言行或整個測試檔列 WARN；reviewer 判 blocking 與否",
+    "status": ["review"],
+    "assert_line": "^\\s*(?:assert\\b|self\\.assert|pytest\\.raises|expect\\(|assert\\.|def test_|it\\(|test\\()"
+  },
+  "scope_write": {
+    "_note": "scope-write（卡 L#### D2）：status 在 status 內的卡，提交訊息含卡號（id_in_message）或改到該卡檔（card_file）的提交，其檔要在 Scope 的「可寫」行反引號路徑內；exempt_prefixes 下的檔不判",
+    "status": ["review"],
+    "skip_kinds": ["lead", "project"],
+    "id_placeholders": ["L<本卡卡號>", "L<本卡號>", "L<卡號>", "<本卡卡號>", "<本卡號>", "<卡號>", "L<this card id>", "<this card id>"],
+    "writable_line": "(?i)^\\s*[-*]\\s*(?:可寫|可動|writable|write)\\s*[：:]",
+    "id_in_message": "(?<![A-Za-z0-9])([LX]\\d{4})(?!\\d)",
+    "card_file": "^20_shared/20_work/cards/([LX]\\d{4})_[^/]+\\.md$",
+    "exempt_prefixes": ["20_shared/20_work/cards/"]
+  },
+  "card_moves": {
+    "_note": "card-moves（卡 L####，wf-02）：since 之後的卡狀態轉換；since 是 card.py 擋自收與 done 只經 accept 上線的提交時刻（3abdfe20），之前 set 可直接改 done",
+    "since": "2026-12-02 14:27",
+    "lead_kind": "lead",
+    "accept_log": "^收件（([^）]*)）",
+    "dispatch_log": "^派工（([LX]\\d{4})\\s",
+    "force_log": "^強制轉換 (\\S+?)→(\\S+?)（",
+    "lead_accept_log": "^收 ([LX]\\d{4})：",
+    "lead_reject_log": "^退回 ([LX]\\d{4})："
+  },
+  "evidence_status": [
+    "review",
+    "done"
+  ],
+  "evidence_patterns": [
+    "\\b[0-9a-f]{7,40}\\b",
+    "\\b\\d+ passed\\b",
+    "\\bPASS\\b",
+    "通過 ?\\d+",
+    "過 \\d+"
+  ],
+  "reply_globs": [
+    "20_shared/20_work/records/sessions/*.last.md",
+    "20_shared/20_work/records/raw/*.last.md"
+  ],
+  "reply_max_lines_setting": "common.reply.max_lines",
+  "reply_max_lines": 25,
+  "worker_final_lines_setting": "common.reply.worker_final_max_lines",
+  "worker_final_regex_setting": "common.reply.worker_final_regex",
+  "worker_reply_roles": ["builder", "designer", "operator", "researcher", "writer", "reviewer"],
+  "model_scan_prefixes": [
+    "10_rulebook/",
+    "20_shared/20_work/cards/"
+  ],
+  "model_skip_prefixes": [
+    "10_rulebook/50_settings/",
+    "10_rulebook/80_library/",
+    "10_rulebook/_draft_v1/",
+    "10_rulebook/origins/"
+  ],
+  "model_files_glob": "10_rulebook/50_settings/agents/*/models.json",
+  "model_keys": [
+    "model",
+    "models",
+    "id",
+    "model_id",
+    "api_id",
+    "name",
+    "display_name",
+    "alias",
+    "aliases"
+  ],
+  "model_fallback_patterns": [
+    "\\bclaude-(?:[a-z]+-)*\\d+(?:[.\\-]\\d+)*(?:-[a-z0-9]+)*",
+    "\\b(?:opus|sonnet|haiku|fable)[ \\-]?\\d+(?:[.\\-]\\d+)*\\b",
+    "\\bgpt-?\\d[\\w.\\-]*",
+    "\\bgemini[ \\-]?\\d[\\w.\\-]*",
+    "\\bo[134]-(?:mini|pro)\\b"
+  ],
+  "stale_skip_prefixes": [
+    "90_archive/",
+    "20_shared/90_trash/",
+    "10_rulebook/_draft_v1/",
+    "20_shared/20_work/build/",
+    "20_shared/20_work/records/",
+    "20_shared/20_work/cards/history/",
+    "20_shared/60_review/history/"
+  ],
+  "stale_patterns": {
+    "40_system": "(?<![\\w])40_system(?![\\w])",
+    "00_rules": "(?<![\\w])00_rules(?![\\w])",
+    "C:\\AI\\": "(?i)c:(?:\\\\{1,2}|/)ai(?:\\\\{1,2}|/)",
+    ".claude\\skills": "(?i)\\.claude(?:\\\\{1,2}|/)skills(?:\\\\{1,2}|/)\\w",
+    "C:\\AI 寫死": "(?i)c:(?:\\\\{1,2}|/)ai(?![\\w\\\\/])"
+  },
+  "banned_words_setting": "common.reply.banned_words",
+  "banned_words": [
+    "被",
+    "進行",
+    "針對",
+    "相關",
+    "部分",
+    "一下",
+    "基本上"
+  ],
+  "banned_path_exts": [
+    ".md",
+    ".txt",
+    ".html",
+    ".htm"
+  ],
+  "banned_scan_prefixes": [
+    "10_rulebook/"
+  ],
+  "banned_skip_prefixes": [
+    "10_rulebook/_draft_v1/",
+    "10_rulebook/80_library/",
+    "20_shared/20_work/records/user/"
+  ],
+  "rule_xref_scan_prefixes": [
+    "10_rulebook/",
+    "20_shared/20_work/cards/"
+  ],
+  "retired_words": [
+    "已撤",
+    "撤：",
+    "retired"
+  ],
+  "old_id_prefixes": [
+    "舊",
+    "原",
+    "old",
+    "formerly",
+    "former",
+    "Former"
+  ],
+  "rule_xref_skip_prefixes": [
+    "10_rulebook/_draft_v1/",
+    "10_rulebook/80_library/",
+    "10_rulebook/50_settings/",
+    "10_rulebook/origins/",
+    "20_shared/20_work/cards/reviews/",
+    "20_shared/20_work/cards/history/"
+  ],
+  "untracked_patterns_setting": "common.git.untracked_patterns",
+  "untracked_patterns": [
+    ".env",
+    ".env.*",
+    "*.secrets",
+    ".secrets*",
+    ".credentials.json",
+    ".claude.json",
+    "*.pem",
+    "id_rsa",
+    "id_ed25519",
+    "20_shared/40_identity/*"
+  ],
+  "untracked_allow": [
+    ".env.example",
+    ".env.sample",
+    "*/README.md",
+    "20_shared/40_identity/.gitignore",
+    "30_workspace/10_company/rules.md"
+  ],
+  "max_file_mb_setting": "common.git.max_file_mb",
+  "binary_allow_exts": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".ico",
+    ".svg",
+    ".pdf",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".docx",
+    ".xlsx",
+    ".pptx",
+    ".zip"
+  ],
+  "binary_allow_paths": [
+    "*/gradle/wrapper/gradle-wrapper.jar"
+  ],
+  "no_read_names": [
+    ".env",
+    ".env.*",
+    "*.secrets",
+    ".secrets*",
+    ".credentials.json",
+    ".claude.json",
+    "*.jsonl"
+  ],
+  "no_read_prefixes": [
+    "20_shared/40_identity/"
+  ],
+  "no_read_allow_names": [
+    "README.md"
+  ],
+  "max_text_bytes": 2000000,
+  "staged_tmp_dir": "20_shared/20_work/scratch",
+  "role_dir": "10_rulebook/60_roles/",
+  "role_skip": [
+    "10_rulebook/60_roles/index.md",
+    "10_rulebook/60_roles/imported/"
+  ],
+  "role_tier_pattern": "^((frontier|strong|standard|light)(/(low|medium|high|xhigh|max))?|(?:見設定|see setting) [a-z][a-z0-9_-]*(\\.[a-z0-9_]+)+)$",
+  "role_parts": {
+    "用在": [
+      "用在",
+      "做什麼",
+      "Use for",
+      "Does"
+    ],
+    "不用在": [
+      "不用在",
+      "不做什麼",
+      "Not for",
+      "Does not"
+    ],
+    "做事步驟": [
+      "做事步驟",
+      "步驟",
+      "開場先做的事",
+      "Steps",
+      "First at opening"
+    ]
+  },
+  "role_registry": "10_rulebook/60_roles/imported/registry.md",
+  "role_registry_required": [
+    "來源網址|Source URL",
+    "commit SHA",
+    "授權|License",
+    "狀態|Status"
+  ],
+  "launch_settings_glob": "20_shared/10_agents/claude-code/launch/settings/*.settings.json",
+  "launch_required": {
+    "permissions.denyInsteadOfPrompting": true,
+    "autoContinueAtUsageLimit": true
+  },
+  "launch_allow_roles": [
+    "lead",
+    "sub-lead"
+  ],
+  "launch_allow_keywords": [
+    "launch.py",
+    "Closing the predecessor",
+    "Closing a session this session opened"
+  ],
+  "schedule_setting": "common.schedule.registered",
+  "schedule_prefix": "AI-",
+  "laptop_max_schedules": 1,
+  "machines_dir": "20_shared/50_machines/",
+  "machine_sections": [
+    "用途|Purpose",
+    "shell",
+    "路徑|Paths",
+    "電源|Power",
+    "更新|Updates"
+  ],
+  "origins_dir": "10_rulebook/origins/",
+  "scratch_stale": {
+    "dir": "20_shared/20_work/scratch",
+    "cards_dir": "20_shared/20_work/cards",
+    "closed_status": [
+      "done",
+      "closed"
+    ],
+    "days_setting": "common.card.scratch_stale_days",
+    "days": 7,
+    "card_dir_pattern": "^([LX]\\d{4})(?:[-_].*)?$",
+    "date_dir_pattern": "^\\d{8}$"
+  },
+  "precommit_checks": [
+    "root-allowlist",
+    "autoload-files",
+    "filename-chars",
+    "text-encoding",
+    "md-frontmatter",
+    "rule-format",
+    "card-schema",
+    "report-format",
+    "no-model-names",
+    "git-forbidden-files",
+    "co-bat-ascii"
+  ],
+  "tools": {
+    "settings-ref": {
+      "path": "20_shared/30_tools/cli/settings/settings.py",
+      "runs": [
+        [
+          "check"
+        ]
+      ]
+    },
+    "denylist": {
+      "path": "20_shared/30_tools/cli/denylist/denylist.py",
+      "runs": [
+        [
+          "check"
+        ]
+      ]
+    },
+    "bundles": {
+      "path": "20_shared/30_tools/cli/bundle/bundle.py",
+      "runs": [
+        [
+          "minimal",
+          "--check"
+        ],
+        [
+          "baseline",
+          "--check"
+        ],
+        [
+          "worker",
+          "--check"
+        ],
+        [
+          "reviewer",
+          "--check"
+        ],
+        [
+          "sub-lead",
+          "--check"
+        ],
+        [
+          "lead",
+          "--check"
+        ]
+      ]
+    },
+    "source-card": {
+      "path": "20_shared/30_tools/cli/library/library.py",
+      "runs": [
+        [
+          "check"
+        ]
+      ]
+    },
+    "library-index": {
+      "path": "20_shared/30_tools/cli/library/library.py",
+      "runs": [
+        [
+          "index"
+        ]
+      ],
+      "fail_if": [
+        "會更新"
+      ]
+    }
+  },
+  "registry": "10_rulebook/enforcement.json",
+  "marker_scan_prefixes": [
+    "10_rulebook/"
+  ],
+  "marker_skip_prefixes": [
+    "10_rulebook/_draft_v1/",
+    "10_rulebook/50_settings/",
+    "10_rulebook/80_library/",
+    "10_rulebook/origins/"
+  ],
+  "status_by_type": [
+    {
+      "values": [
+        "draft",
+        "stable",
+        "deprecated"
+      ],
+      "types": [
+        "Rule",
+        "Charter",
+        "Origins",
+        "Role",
+        "Skill",
+        "Reference",
+        "Source",
+        "Readme",
+        "Note",
+        "Zone Rules"
+      ]
+    },
+    {
+      "values": [
+        "todo",
+        "doing",
+        "blocked",
+        "review",
+        "done"
+      ],
+      "types": [
+        "Card"
+      ]
+    },
+    {
+      "values": [
+        "draft",
+        "active",
+        "done",
+        "frozen",
+        "archived"
+      ],
+      "types": [
+        "Project Definition"
+      ]
+    },
+    {
+      "values": [
+        "active",
+        "done",
+        "draft"
+      ],
+      "types": [
+        "Review"
+      ]
+    },
+    {
+      "types": [
+        "Inventory"
+      ],
+      "values": [
+        "active",
+        "done"
+      ],
+      "prefix": false
+    },
+    {
+      "types": [
+        "Build"
+      ],
+      "values": [
+        "active",
+        "done"
+      ],
+      "prefix": true
+    }
+  ],
+  "rule_status_values": [
+    "draft",
+    "stable",
+    "deprecated"
+  ],
+  "eng_scan_prefixes": [
+    "20_shared/30_tools/",
+    "20_shared/10_agents/"
+  ],
+  "eng_projects_prefix": "30_workspace/30_projects/",
+  "code_exts": [
+    ".py",
+    ".ps1",
+    ".psm1",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".sh",
+    ".bat",
+    ".cmd"
+  ],
+  "strict_keep_warn": [
+    "filename-chars",
+    "no-model-names"
+  ],
+  "_strict_keep_warn_note": "--strict 不把這些項的 WARN 升成 FAIL：filename-chars 的 WARN 只來自 30_workspace（使用者的檔不改名，lead 裁決 1），提交前檢查才不會擋專案檔（W20a）",
+  "te_real_path_allow": [
+    "20_shared/30_tools/components/ui/tests/edge-alttab.test.mjs"
+  ],
+  "_te_real_path_allow_note": "edge-alttab.test.mjs 第 19 行的 40_identity 是掃描的排除清單（不讀帳密夾），不是使用真路徑（W17、W20a）",
+  "commit_msg_pattern": "^(?:(?:feat|fix|docs|chore|refactor|test):[^\\s-][^\\n]*-[^\\n]+|Merge |Revert \")",
+  "readme_drift": {
+    "tool_prefixes": [
+      "20_shared/30_tools/cli/"
+    ],
+    "code_exts": [
+      ".py",
+      ".mjs",
+      ".js",
+      ".ps1"
+    ],
+    "commits": 20
+  },
+  "_readme_drift_note": "BE5（卡 L####）：同一提交改了 <前綴><工具>/ 的程式（tests/ 除外），同夾 README.md 沒改，列 WARN；只看最近 commits 個提交，--precommit 看暫存區",
+  "recheck_due": {
+    "pattern": "(\\d{4}-\\d{2}-\\d{2}) ?(?:回查|recheck)",
+    "skip_sections": [
+      "Decisions",
+      "Log"
+    ]
+  },
+  "_recheck_due_note": "PR9（卡 L####）：未結案的卡裡「YYYY-MM-DD 回查」到期列 WARN；Decisions、Log 只加不改，不掃",
+  "warn_baseline": "20_shared/30_tools/cli/check/warn-baseline.json",
+  "_warn_baseline_note": "AB12（卡 L####）：全量跑時各項 WARN 細項數比基準多就加 1 項 WARN warn-ratchet；--save-baseline 寫入現值",
+  "gitleaks_config": ".gitleaks.toml"
+}

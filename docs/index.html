@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>fujie: one work folder for you and AI</title>
+<style>
+/* guide.css - download page style: warm off-white, dark gray text, serif headings; terracotta only on the primary button and selection. System fonts only. */
+:root {
+  color-scheme: light dark;
+  --bg: #faf9f5;
+  --panel: #f0eee6;
+  --line: #dedbd0;
+  --text: #2b2a27;
+  --muted: #5f5d57;
+  --accent: #c15f3c;
+  --accent-text: #ffffff;
+  --code-bg: #efece3;
+  --serif: ui-serif, Georgia, "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "Songti TC", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262624;
+    --panel: #30302e;
+    --line: #44433f;
+    --text: #ecebe6;
+    --muted: #b4b2aa;
+    --accent: #d97757;
+    --accent-text: #1f1e1d;
+    --code-bg: #1f1e1d;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--sans); text-autospace: normal; }
+::selection { background: var(--accent); color: var(--accent-text); }
+a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+a:hover { text-decoration-color: var(--text); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 12px; background: var(--panel); padding: 6px 12px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+header.top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+h1, section, [id] { scroll-margin-top: 80px; }
+.brand { font-family: var(--serif); font-size: 1.25rem; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); margin: 56px 0 16px; }
+h2 { font-size: 1.75rem; margin: 0 0 20px; }
+h3 { font-size: 1.15rem; margin: 0 0 8px; }
+.traits { max-width: 46em; margin: 0 0 28px; padding: 12px 16px; border-left: 4px solid var(--line); }
+.traits p { margin: 0 0 8px; max-width: none; }
+.traits p:last-child { margin: 0; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 40em; margin: 0 0 28px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 56px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+section { padding: 48px 0; border-top: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.card p { margin: 0; color: var(--muted); }
+.card .eg, .card .path { margin-top: 10px; font-size: 0.92rem; }
+details.eg summary, details.manual summary { cursor: pointer; color: var(--muted); font-size: 0.92rem; width: fit-content; }
+details.eg[open] summary { margin-bottom: 4px; }
+details.manual { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--panel); }
+details.manual summary { font-weight: 600; color: var(--text); font-size: 1rem; }
+details.manual[open] summary { margin-bottom: 8px; }
+.flowfig { margin: 0 auto 40px; max-width: 420px; }
+svg.flow { display: block; width: 100%; height: auto; font-family: var(--sans); font-size: 15px; }
+.flow rect { fill: var(--panel); stroke: var(--line); }
+.flow rect.you { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
+.flow text { fill: var(--text); font-weight: 600; }
+.flow text.sub { fill: var(--muted); font-weight: 400; font-size: 13px; }
+.flow .edge { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.flow .head { fill: var(--muted); }
+figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+nav.toc { border-top: 1px solid var(--line); padding: 32px 0 40px; }
+nav.toc h2 { font-size: 1.3rem; margin-bottom: 12px; }
+nav.toc ol { columns: 2; column-gap: 32px; margin: 0; padding-left: 1.4em; }
+nav.toc li { break-inside: avoid; margin-bottom: 4px; }
+ul.roles li { margin-bottom: 6px; }
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 48px; margin-bottom: 28px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); text-align: center; line-height: 30px; font-family: var(--serif); }
+.cmd { position: relative; margin: 10px 0 0; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 0.9rem/1.6 var(--mono); }
+.cmd pre { padding-right: 84px; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+pre code { background: none; padding: 0; }
+.copy { position: absolute; top: 8px; right: 8px; font: 600 0.8rem var(--sans); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+.table-wrap { overflow-x: auto; }
+.url { font-family: var(--mono); font-size: 0.85em; word-break: break-all; user-select: all; }
+table.rules th[scope="row"] { white-space: nowrap; width: 1%; }
+table.compare th[scope="row"] { white-space: nowrap; }
+table.compare td, table.compare thead th:not(:first-child) { min-width: 12em; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-family: var(--serif); font-weight: 500; }
+.pick { margin-top: 20px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.note { color: var(--muted); font-size: 0.92rem; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 0.9rem; }
+/* narrow window or side panel: one column, smaller type, tighter spacing */
+@media (max-width: 640px) {
+  body { font-size: 15px; line-height: 1.7; }
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 1.75rem; margin: 28px 0 12px; }
+  h2 { font-size: 1.4rem; margin-bottom: 14px; }
+  .lede { font-size: 1.02rem; margin-bottom: 16px; }
+  .actions { margin-bottom: 32px; }
+  section { padding: 32px 0; }
+  .grid, .two { grid-template-columns: 1fr; gap: 12px; }
+  nav.toc { padding: 24px 0 28px; }
+  nav.toc ol { columns: 1; }
+  .flowfig { margin-bottom: 28px; }
+  .card { padding: 16px 18px; }
+  table { font-size: 0.88rem; }
+  table.rules th[scope="row"] { white-space: normal; width: 38%; }
+  table.rules td { overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+  <span class="brand">fujie</span>
+  <a href="index.zh-TW.html" lang="zh-Hant-TW">繁體中文</a>
+</header>
+
+<main id="main">
+<h1>One work folder for you and AI, run by the same rulebook</h1>
+<div class="traits">
+<p><strong>AI tools change. Your way of working should not start over each time.</strong></p>
+<p>At the core of fujie is a rulebook: a complete, written working standard for AI, split into chapters that spell out how to divide work, how to report, and what must not be done. It lives in your own folder, not in any vendor's instruction file (AGENTS.md and the like), so every AI agent in the folder works from the same standard.</p>
+<p>You set the direction and review results; the agents split work by task cards, review each other and hand off.</p>
+<p>It is all plain text: switch agents or vendors and keep going. Even with no AI at all, the folder still makes sense.</p>
+<p>The rulebook in the full package is the author's suggestion, not a requirement. Edit or swap any chapter: if you dislike how the AI replies, change that chapter.</p>
+</div>
+<p>MIT licensed, free. No coding needed: your usual AI does the install.</p>
+<div class="actions">
+  <a class="btn primary" href="#start">Start in 2 steps</a>
+  <a class="btn" href="#packs">Which pack?</a>
+</div>
+
+<figure class="flowfig" id="flow" aria-labelledby="flow-cap">
+<svg class="flow" viewBox="0 0 360 470" role="img" aria-labelledby="flow-t">
+  <title id="flow-t">How it works: you say what to do, the lead writes a task card, a worker does it, a reviewer checks it, the lead accepts or sends it back, you review and decide</title>
+  <g>
+    <rect class="you" x="15" y="8" width="290" height="58" rx="10"/><text x="160" y="32" text-anchor="middle">You: say what to do</text><text class="sub" x="160" y="54" text-anchor="middle">A sentence or two</text>
+    <rect x="15" y="86" width="290" height="58" rx="10"/><text x="160" y="110" text-anchor="middle">Lead writes a task card</text><text class="sub" x="160" y="132" text-anchor="middle">Goal, done conditions, scope</text>
+    <rect x="15" y="164" width="290" height="58" rx="10"/><text x="160" y="188" text-anchor="middle">Worker follows the card</text><text class="sub" x="160" y="210" text-anchor="middle">Hands in with evidence</text>
+    <rect x="15" y="242" width="290" height="58" rx="10"/><text x="160" y="266" text-anchor="middle">Reviewer checks</text><text class="sub" x="160" y="288" text-anchor="middle">Another AI; output only</text>
+    <rect x="15" y="320" width="290" height="58" rx="10"/><text x="160" y="344" text-anchor="middle">Lead accepts</text><text class="sub" x="160" y="366" text-anchor="middle">Or sends it back to fix</text>
+    <rect class="you" x="15" y="398" width="290" height="58" rx="10"/><text x="160" y="422" text-anchor="middle">You: review and decide</text><text class="sub" x="160" y="444" text-anchor="middle">Spending, publishing need you</text>
+  </g>
+  <g>
+    <path class="edge" d="M160,66 V78 M160,144 V156 M160,222 V234 M160,300 V312 M160,378 V390 M305,349 H340 V193 H314"/>
+    <path class="head" d="M154,77 H166 L160,86 Z M154,155 H166 L160,164 Z M154,233 H166 L160,242 Z M154,311 H166 L160,320 Z M154,389 H166 L160,398 Z M315,187 V199 L306,193 Z"/>
+    <text class="sub" x="350" y="271" text-anchor="middle" transform="rotate(-90 350 271)">back</text>
+  </g>
+</svg>
+<figcaption id="flow-cap">How it works. Lead = the AI that assigns and accepts work; worker = the AI that does what the card says; reviewer = a separate AI that checks the output without having seen the process. You appear only at the start and the end.</figcaption>
+</figure>
+
+<section id="fit" aria-labelledby="h-fit">
+<h2 id="h-fit">Who it is for, and who it is not for</h2>
+<div class="two">
+  <div class="card"><h3>Good fit</h3>
+    <ul>
+      <li>One person using several AI agents who needs long-term handoffs</li>
+      <li>You want doing and reviewing split and red lines guarded</li>
+      <li>Your data must last; you want plain text and no vendor lock-in</li>
+      <li>No coding needed; installing and daily operation are left to the AI</li>
+      <li>(If you open Claude Code in a terminal, Remote Control lets you read the screen and keep giving instructions from a phone or a browser on another computer.)</li>
+    </ul></div>
+  <div class="card"><h3>Not a fit</h3>
+    <ul>
+      <li>You want cloud hosting: this lives on your own computer</li>
+      <li>A team needing role-based permissions, high availability or audit workflows</li>
+      <li>You only need one capability: a single skill is lighter</li>
+      <li>You only want fast parallel output: Projects (beta) in Claude Code is quicker; the two can be used together, see "Compared with similar projects"</li>
+    </ul></div>
+</div>
+<p class="note">Getting started means reading the Charter and the rulebook table first; heavier than installing one skill. Docs are mostly in Traditional Chinese; rule text is mostly English.</p>
+</section>
+
+<nav class="toc" aria-labelledby="h-toc">
+<h2 id="h-toc">Contents</h2>
+<ol>
+  <li><a href="#fit">Who it is for</a></li>
+  <li><a href="#benefits">What you get</a></li>
+  <li><a href="#how">How to use it</a></li>
+  <li><a href="#mine">How the author uses it</a></li>
+  <li><a href="#purpose">Purpose and the 3 folders</a></li>
+  <li><a href="#rules">What each rulebook part covers</a></li>
+  <li><a href="#start">Start in 2 steps</a></li>
+  <li><a href="#packs">Which pack?</a></li>
+  <li><a href="#compare">Compared with similar projects</a></li>
+  <li><a href="#limits">Known limitations</a></li>
+  <li><a href="#roadmap">Maintenance direction</a></li>
+  <li><a href="#disclaimer">Unofficial project</a></li>
+</ol>
+</nav>
+
+<section id="benefits" aria-labelledby="h-benefits">
+<h2 id="h-benefits">What you get</h2>
+<div class="grid">
+  <div class="card"><h3>Pick up after any session or AI</h3><p>State lives on plain-text cards, not in the chat. A dropped session, a week away, or a different vendor's AI: read the card and carry on.</p><details class="eg"><summary>Example</summary><p><code>20_shared/20_work/cards/</code> ships a blank lead card; the card tool is <code>20_shared/30_tools/cli/card/card.py</code>.</p></details></div>
+  <div class="card"><h3>Each AI reads only what it needs</h3><p>Each AI starts with the rules for its role: the lead gets more, a worker only a few lines. Saves quota and keeps the focus.</p><details class="eg"><summary>Example</summary><p>28 rule parts, 460 rules, split per role by <code>10_rulebook/bundles.json</code>.</p></details></div>
+  <div class="card"><h3>Doing and reviewing split; done needs evidence</h3><p>The reviewer is a separate AI that never saw the process and checks only the done conditions and the actual output. No commit, test result or output path means not done.</p><details class="eg"><summary>Example</summary><p>wf-09 and wf-10 in <code>10_rulebook/10_collaboration/workflow.md</code>.</p></details></div>
+  <div class="card"><h3>Red lines blocked by code, not prompts</h3><p>Spending money, publishing, pushing online, irreversible deletes: each needs your one-time consent. Secrets are scanned before every commit.</p><details class="eg"><summary>Example</summary><p><code>10_rulebook/denylist.json</code> generates each vendor's permission settings; <code>.pre-commit-config.yaml</code> runs gitleaks.</p></details></div>
+  <div class="card"><h3>Tools and tests included</h3><p>Creating cards, handoffs, checks and settings tables are programs: repeatable results, no model quota spent.</p><details class="eg"><summary>Example</summary><p>20 command-line tools, 22 skills; <code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> runs all tests.</p></details></div>
+</div>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+<h2 id="h-how">How to use it</h2>
+<h3>You set the direction and review the results</h3>
+<p>You do two things: say what you want, and review what comes back. The work in between is split among a few AIs:</p>
+<ul class="roles">
+  <li><strong>Lead</strong>: the AI that assigns and accepts work. It turns what you said into a task card, hands it to a worker, then accepts the result and reports to you.</li>
+  <li><strong>Worker</strong>: the AI that does what the card says. It stays within the card's scope and hands in with evidence.</li>
+  <li><strong>Reviewer</strong>: a separate AI that checks. It never saw the process and checks the output against the done conditions, so nobody reviews their own work.</li>
+</ul>
+<p>So the AIs assign, review, cross-review, execute and hand off among themselves. You do not need to watch: the state is on the cards, open <code>20_shared/20_work/cards/</code> any time.</p>
+<p>Before spending money, publishing, pushing online or deleting for good, the AI stops and asks; it goes ahead only with your one-time consent. Not happy with a result? Send it back with a reason on the card, and the AI fixes it.</p>
+</section>
+
+<section id="mine" aria-labelledby="h-mine">
+<h2 id="h-mine">How the author uses it</h2>
+<ul>
+  <li>Claude Code runs in a terminal on Windows 11 as the lead; the lead opens workers and reviewers from cards, several jobs at once.</li>
+  <li>Away from the computer, Claude Code's Remote Control connects to the same session, so the screen can be read and answered from the Claude app on a phone or from claude.ai/code in a browser. The work still runs on the author's own computer.</li>
+  <li>Daily, only the lead's reports and the items needing a decision get read; the cards are opened when details matter.</li>
+</ul>
+<p class="note">See Claude Code's official docs for Remote Control; the computer must stay on and the terminal session open.</p>
+</section>
+
+<section id="purpose" aria-labelledby="h-purpose">
+<h2 id="h-purpose">Purpose and the 3 folders</h2>
+<p>A folder on your computer shared by you and AI, fully set up, centred on the human–AI workflow. Files go into the company, project or personal folder by use; all 3 share one rulebook, one set of tools and one setup, so you never keep a second folder with a second setup outside.</p>
+<div class="grid">
+  <div class="card"><h3>Company folder</h3><p>Company files you want AI to improve, read, write or edit go here: documents, reports, slides, spreadsheets, meeting notes. It sits in the same folder as the project and personal folders and uses the same tools and workflow. Do not put strictly confidential or on-premises-only data here.</p><p class="path"><code>30_workspace/10_company/</code></p></div>
+  <div class="card"><h3>Project folder</h3><p>What you build with AI goes here: programs, websites, small tools, apps. One subfolder per project, each with its own project definition (goal, rules, how to test). What you build is not always only for you, so each project may have its own rules, within what the rulebook allows.</p><p class="path"><code>30_workspace/30_projects/</code></p></div>
+  <div class="card"><h3>Personal folder</h3><p>Your own matters go here: personal documents, study notes, research, budgets, travel plans, or any everyday files you want AI to help sort out. Kept apart from company files; the AI touches it only when you name it.</p><p class="path"><code>30_workspace/20_personal/</code></p></div>
+</div>
+<h3>Company-folder exemption</h3>
+<p>A company has its own policies, so the company folder has its own folder rules (such as <code>30_workspace/10_company/rules.md</code>) that can partly override the rulebook; on conflict the company folder's rules win, while the folder's tools and workflow still apply. Project rules work the same way, within gv-01.</p>
+<p class="note">The Charter, red lines (spending money, sending out, irreversible deletes or edits) and secrets rules are never exempt; see the preface of <code>10_rulebook/README.md</code> and gv-01.</p>
+</section>
+
+<section id="rules" aria-labelledby="h-rules">
+<h2 id="h-rules">What each rulebook part covers</h2>
+<p class="note">Taken from the Brief at the top of each file in this pack, first 2 sentences.</p>
+<h3>00_general</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">File</th><th scope="col">Key points</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>authority.md</code></th><td>Authority follows the role × action table. Red lines (spending money, sending out, push, irreversible deletes or edits, new schedules, changing the Charter) only with the user's consent for that instance.</td></tr>
+    <tr><th scope="row"><code>conduct.md</code></th><td>Every conclusion needs a basis; mark what you did not check;</td></tr>
+    <tr><th scope="row"><code>expression.md</code></th><td>Taiwan usage (台灣用語), mixed Chinese and English (中英混用); pick the most precise wording;</td></tr>
+    <tr><th scope="row"><code>governance.md</code></th><td>Precedence: Charter &gt; rulebook &gt; area rules &gt; project definition &gt; card. The rulebook rarely changes: lessons and long-term decisions go to the merge-back list first, then are merged back in one go.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>10_collaboration</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">File</th><th scope="col">Key points</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>autonomy.md</code></th><td>If the card has a next step, keep going; things needing the user go into Open, then do something else.</td></tr>
+    <tr><th scope="row"><code>continuity.md</code></th><td>State lives in files, not in the conversation. The card's State is written at 5 event points, sent with that step's tool calls.</td></tr>
+    <tr><th scope="row"><code>resources.md</code></th><td>Write model tiers, not model names, "or equivalent"; enough is enough.</td></tr>
+    <tr><th scope="row"><code>roles.md</code></th><td>The user sets direction; the lead sets goals, splits cards, dispatches, checks, reports, and does no detail work;</td></tr>
+    <tr><th scope="row"><code>workflow.md</code></th><td>One matter, one card: goal, done conditions, scope, which rulebook parts to read. Choose the approach for new things by size;</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>20_engineering</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">File</th><th scope="col">Key points</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>architecture.md</code></th><td>Dependencies are one-way: projects, skills → shared components → external packages; when reversed, extract a component.</td></tr>
+    <tr><th scope="row"><code>backend.md</code></th><td>Not resident: stop when done; staying resident is a red line.</td></tr>
+    <tr><th scope="row"><code>code.md</code></th><td>File headers state purpose, usage, exit codes. Output `[tool] OK｜WARN｜FAIL｜STOP｜SKIP`;</td></tr>
+    <tr><th scope="row"><code>delivery.md</code></th><td>Every project has fixed build, run, and test commands, written in `spec.json`; dependencies are pinned.</td></tr>
+    <tr><th scope="row"><code>frontend.md</code></th><td>Usable without explanatory text; hierarchy comes from whitespace, font weight, and alignment;</td></tr>
+    <tr><th scope="row"><code>testing.md</code></th><td>Components must be testable on their own; fixtures are only those the test builds itself, never real data.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>30_data</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">File</th><th scope="col">Key points</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>formats.md</code></th><td>Text uses Markdown (with front matter), structured data uses JSON and CSV, databases use SQLite; open formats first.</td></tr>
+    <tr><th scope="row"><code>lifecycle.md</code></th><td>Deletion always goes to the trash folder `20_shared/90_trash/` and is recoverable; only the user empties the trash.</td></tr>
+    <tr><th scope="row"><code>naming.md</code></th><td>Folder names, file names, identifiers, and setting keys are in English; code files follow each language's conventions.</td></tr>
+    <tr><th scope="row"><code>placement.md</code></th><td>Everything has exactly one location; place by ownership;</td></tr>
+    <tr><th scope="row"><code>secrets.md</code></th><td>Keys and credentials are stored only in `20_shared/40_identity/`; AI does not read, print, summarize, or send key contents externally;</td></tr>
+    <tr><th scope="row"><code>sources.md</code></th><td>Verify by opening and reading the original page; record full URL and date;</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>40_domains</h3>
+<div class="table-wrap">
+<table class="rules">
+  <thead><tr><th scope="col">File</th><th scope="col">Key points</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>android.md</code></th><td>Deliver release builds with R8 on. Mirror Chinese paths to an ASCII path for building;</td></tr>
+    <tr><th scope="row"><code>dashboard.md</code></th><td>Skeleton: top bar + left column + content area. All lists use one table: fixed header, sort, filter, row count.</td></tr>
+    <tr><th scope="row"><code>documents.md</code></th><td>Define the format once; each document only changes content.</td></tr>
+    <tr><th scope="row"><code>machines.md</code></th><td>Each machine has 1 set of machine rules: purpose, shell, paths, power, and updates. Each machine runs 1 shell.</td></tr>
+    <tr><th scope="row"><code>menu-page.md</code></th><td>Rules on top, screens below; rules are numbered and state condition, action, exception, so each can be checked.</td></tr>
+    <tr><th scope="row"><code>report-page.md</code></th><td>Build one only when the user must see evidence to decide, or asks for it; 4 options or fewer use text.</td></tr>
+    <tr><th scope="row"><code>research.md</code></th><td>For selection and purchasing, list candidates first: name, price, specs, full URL. Conclusion first, evidence after;</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section id="start" aria-labelledby="h-start">
+<h2 id="h-start">Start in 2 steps</h2>
+<ol class="steps">
+  <li><h3>Have your usual local AI agent ready</h3>
+    <p>Any vendor works, as long as it can read and write files and run commands on your computer, such as Claude Code, Codex CLI or Gemini CLI. Keep the one you already use.</p></li>
+  <li><h3>Give it the text below</h3>
+    <p>It asks you questions first and starts installing only after confirming your habits and how to install; it reports after each step.</p>
+    <div class="cmd"><pre><code>Read https://github.com/chiyulo-ai/fujie/blob/main/docs/INSTALL.md and follow it: ask me its questions first, then install after I confirm.</code></pre></div>
+  </li>
+</ol>
+<details class="manual"><summary>Prefer to install it yourself</summary>
+<p class="note">Install Python 3.11 or later, git, gitleaks and pre-commit first. Tested on Windows 11 with PowerShell 7; on macOS or Linux read <code>PORTING.md</code> first.</p>
+<div class="cmd"><pre><code>git clone https://github.com/chiyulo-ai/fujie.git
+cd fujie
+pre-commit install --hook-type pre-commit --hook-type commit-msg
+python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
+<p class="note">All passed, or every SKIP has a reason: ready to use. Optional packages and known exceptions are in "Install details" in <code>docs/REFERENCE.md</code>. With Claude Code: also clone <code>fujie-claude-code</code>, lay it over per its README, then double-click <code>20_shared\10_agents\claude-code\launch\lead.bat</code>. With another vendor's AI: wire it up with <code>20_shared/30_tools/skills/add-agent/SKILL.md</code>.</p>
+</details>
+</section>
+
+<section id="packs" aria-labelledby="h-packs">
+<h2 id="h-packs">Which pack?</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Pack</th><th scope="col">Contents</th><th scope="col">Who needs it</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>fujie</code></th><td>Full edition: full rulebook, settings tables, command-line tools, skills, tests, card templates, this page. Company, personal and project folders ship empty with a README.</td><td>Anyone who wants the ready-made way of working</td></tr>
+    <tr><th scope="row"><code>fujie-claude-code</code></th><td>Optional: Claude Code launchers, hooks, watchers and settings, laid over the full edition.</td><td>Claude Code users</td></tr>
+    <tr><th scope="row"><code>fujie-skeleton</code></th><td>Skeleton: rulebook structure with a few sample rules, role table, card template, empty folders. No tools. Template repo.</td><td>Anyone who wants to build their own and fill it in</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="pick">
+<h3>Pick one</h3>
+<ul>
+  <li>Claude Code, running today: <code>fujie</code> + <code>fujie-claude-code</code>.</li>
+  <li>Another vendor's AI: <code>fujie</code>, wired up with the add-agent skill.</li>
+  <li>Structure only, content your own: <code>fujie-skeleton</code>.</li>
+</ul>
+</div>
+</section>
+
+<section id="compare" aria-labelledby="h-compare">
+<h2 id="h-compare">Compared with similar projects</h2>
+<p>Stars, license, and last push are GitHub API readings from 2026-12-03. Cells marked "page" come from an AI subagent's summary of the original page; cells marked "unverified" are general knowledge, not checked against the original page.</p>
+<div class="table-wrap">
+<table class="compare">
+  <thead><tr><th scope="col">Aspect</th><th scope="col"><a href="https://github.com/chiyulo-ai/fujie">This package</a></th><th scope="col"><a href="https://code.claude.com/docs/en/claude-projects">Claude Code Projects (beta)</a></th><th scope="col"><a href="https://github.com/crewAIInc/crewAI">CrewAI</a>, <a href="https://github.com/langchain-ai/langgraph">LangGraph</a>, <a href="https://github.com/openai/openai-agents-python">OpenAI Agents SDK</a></th><th scope="col"><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></th><th scope="col"><a href="https://github.com/smtg-ai/claude-squad">claude-squad</a></th><th scope="col">Grok Bot</th><th scope="col"><a href="https://mausbot.com/">mausbot</a></th><th scope="col">Claude desktop app</th><th scope="col">Skill packs (<a href="https://github.com/obra/superpowers">superpowers</a>, <a href="https://github.com/anthropics/skills">anthropics/skills</a>, <a href="https://github.com/mattpocock/skills">mattpocock/skills</a>, <a href="https://github.com/msitarzewski/agency-agents">agency-agents</a>, <a href="https://github.com/wshobson/agents">wshobson/agents</a>)</th><th scope="col"><a href="https://github.com/DietrichGebert/ponytail">Ponytail</a></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Approach</th><td>Rulebook + task cards + role files; AIs work from cards</td><td>In one conversation, a coordinator splits work into parallel sessions (threads) (page)</td><td>Agents and flows defined in code (unverified)</td><td>Autonomous coding agent platform (unverified)</td><td>Manages several CLI agents in the terminal (Claude Code, Codex, OpenCode, Amp; repo description)</td><td>Always-on cloud agent team (<a href="https://infoq.com/news/2026/08/grok-bot-agent">InfoQ</a>)</td><td>Desktop chat app managing several bots, running in parallel locally (page)</td><td>Chat, Code, and Cowork parallel workflows (page)</td><td>Method snippets for a single AI</td><td>Skill + plugin that makes agents write less code (page)</td></tr>
+    <tr><th scope="row">Where state lives</th><td>Markdown cards in your own repo (<code>20_shared/20_work/cards/</code>)</td><td>Project instructions and memory in Claude's cloud; threads are cloud sessions by default, or run on your computer through Remote Control (page)</td><td>In-program memory or storage you wire up (unverified)</td><td>Platform workspace (unverified)</td><td>git worktree (unverified)</td><td>Vendor cloud (InfoQ; location not stated)</td><td><code>~/.openmausbot</code> on the local machine (page)</td><td>Synced to the account cloud; Cowork is local (page)</td><td>None</td><td><code>~/.config/ponytail/</code> (page)</td></tr>
+    <tr><th scope="row">Roles and review</th><td>lead / worker / reviewer kept separate; review done by another session</td><td>Coordinator splits work and collects reports; no separate reviewer role</td><td>Roles in code; review you write yourself (unverified)</td><td>Mainly single agent (unverified)</td><td>Manual switching; no reviewer role (unverified)</td><td>Parallel work, group chat; a human makes the decision points</td><td>Several bots in parallel; review not stated</td><td>Cowork runs in parallel; no separate reviewer role</td><td>None</td><td>review and audit commands (page)</td></tr>
+    <tr><th scope="row">Guardrails</th><td>Red-line list <code>10_rulebook/denylist.json</code>, <code>check.py</code></td><td>Vendor and plan settings</td><td>You write them yourself (unverified)</td><td>Sandbox (unverified)</td><td>None (unverified)</td><td>Human approval points (InfoQ)</td><td>Not stated</td><td>Cowork only touches connected folders (page)</td><td>None</td><td>Security and accessibility are never cut (page)</td></tr>
+    <tr><th scope="row">Cross-vendor</th><td>Rulebook not tied to a vendor; Claude Code layer is a separate optional package, fujie-claude-code</td><td>No, Claude only</td><td>Multiple model vendors (unverified)</td><td>Multiple model vendors (unverified)</td><td>Yes</td><td>Not stated on the page</td><td>Yes: Claude, Codex, Grok, Cursor, Kimi (page)</td><td>No, Claude only (page)</td><td>Most work across agents (wshobson/agents description)</td><td>Yes, 20 agents (page)</td></tr>
+    <tr><th scope="row">Who it suits</th><td>Individuals who use a terminal and git and want long-term handoff</td><td>Pro, Max, Ultra, Team, Enterprise subscribers (public beta, page)</td><td>Developers building applications</td><td>Developers</td><td>Developers running several CLI agents at once</td><td>Paying business subscribers</td><td>Individuals and teams of up to 50</td><td>Claude subscribers</td><td>People who want to add one skill</td><td>Developers using coding agents</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Why still use fujie: compared with Claude Code Projects (beta)</h3>
+<p>Projects in Claude Code is in public beta on Pro, Max, Ultra, Team and Enterprise plans: in one conversation, a coordinator runs related work as parallel sessions that share repositories, instructions and memory (<a href="https://code.claude.com/docs/en/claude-projects">official docs</a>, read 2026-12-04). It is good at fast parallel output.</p>
+<ul>
+  <li>Where state lives: Projects keeps it in Claude's cloud; fujie writes it on plain-text cards in your own folder, searchable, diffable and in git.</li>
+  <li>Who reviews: in Projects the coordinator collects reports; in fujie a separate AI that never saw the process reviews, and done needs evidence.</li>
+  <li>Red lines: fujie blocks spending, publishing, pushing and irreversible deletes in code, each needing your consent.</li>
+  <li>Vendor lock-in: Projects works only with Claude; fujie's rulebook and cards can be read by any AI.</li>
+</ul>
+<p>For fast parallel output, pick Projects; for traceability, split doing and reviewing, guarded red lines and no vendor lock-in, pick fujie; the two can be used together. Item-by-item comparison: <a href="https://github.com/chiyulo-ai/fujie/blob/main/docs/claude-projects.zh-TW.html">claude-projects.zh-TW.html</a> (Traditional Chinese, in the full package's <code>docs/</code>).</p>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+<h2 id="h-limits">Known limitations</h2>
+<ul>
+  <li>When many AIs commit at the same time, they can occasionally collide. Having them commit through the card tool, as the rules say, avoids it.</li>
+  <li>When several AIs run tests at once, only tests written per the rulebook stay out of each other's way; nothing enforces it.</li>
+  <li>A few checks only warn afterwards; they do not stop anything on the spot.</li>
+  <li>When an AI works on your personal or company files, do not also ask it to read outside web pages, so a page cannot trick it into leaking them.</li>
+  <li>After renaming or renumbering rules, have the AI run the tool once to confirm every AI still gets the right sections.</li>
+  <li>So far only 1 AI vendor has been used for real; with every role from the same vendor, blind spots are shared. Whether small, cheap models can run the whole flow is untested.</li>
+  <li>Red-line protection matches command text; a determined bypass still gets through. The last check is you.</li>
+  <li>Some "matching test" entries in the rule table are planned, not written yet.</li>
+  <li>One screenshot-tool test fails under one way of running it; the cause is not yet known.</li>
+  <li>Tested only on Windows 11; macOS and Linux may need extra steps, see <code>PORTING.md</code>.</li>
+  <li>Some summaries of outside documents are not included because their licence is unclear; they are rebuilt on your computer.</li>
+</ul>
+</section>
+
+<section id="roadmap" aria-labelledby="h-roadmap">
+<h2 id="h-roadmap">Maintenance direction</h2>
+<ul>
+  <li>Bug fixes: reported problems are fixed and shipped in the next release.</li>
+  <li>Workflow updates: improvements to the author's own rulebook and tools are tidied and synced in.</li>
+  <li>Patches ship separately: small fixes come as patches or new releases, listed in GitHub Releases.</li>
+  <li>Companion skills ship separately, in their own repos.</li>
+</ul>
+<p class="note">This is a direction, not a schedule.</p>
+</section>
+
+<section id="disclaimer" aria-labelledby="h-disclaimer">
+<h2 id="h-disclaimer">Unofficial project</h2>
+<ul>
+  <li>fujie is an independent project, not affiliated with or endorsed by Anthropic, OpenAI or Google. Claude and Claude Code are trademarks of Anthropic.</li>
+  <li>No large-scale evaluation has been done; the evidence is the author's own usage. Tested only on Windows 11; macOS and Linux are unverified.</li>
+  <li>MIT licensed. External sources listed in <code>NOTICE.md</code> keep their own licences.</li>
+</ul>
+</section>
+</main>
+
+<footer>
+<p>MIT License. This page loads no external resources.</p>
+</footer>
+</div>
+<script>
+document.querySelectorAll('.cmd').forEach(function (box) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var t = box.querySelector('code').innerText;
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done, function () {}); }
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

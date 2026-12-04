@@ -1,0 +1,11 @@
+---
+type: Readme
+title: Repo meta
+status: draft
+---
+# Repo meta
+
+- name: `fujie`
+- description: Folder skeleton for AI agent collaboration: rulebook, roles, task cards, and guardrails for Claude Code and multi-agent workflows.
+- topics（20）: claude-code, ai-agents, multi-agent, multi-agent-systems, agent-workflow, agent-orchestration, agentic-ai, agentic-coding, context-engineering, prompt-engineering, agent-skills, ai-guardrails, ai-safety, rulebook, workspace-template, project-template, task-management, llm, anthropic, claude
+- license: MIT，Copyright (c) 2026 CHIYULO；外來檔見 `NOTICE.md`

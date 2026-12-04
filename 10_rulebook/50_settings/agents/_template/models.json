@@ -1,0 +1,23 @@
+{
+  "table": "<家>.models",
+  "title": "<家>：型號、價格、方案限制",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "<家>.models.<名>",
+      "name": "",
+      "kind": "value",
+      "value": null,
+      "status": "planned",
+      "implements": "common.<區>.<名>",
+      "where": [
+        {
+          "at": "",
+          "verify": ""
+        }
+      ],
+      "source": "",
+      "note": ""
+    }
+  ]
+}

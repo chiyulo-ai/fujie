@@ -1,0 +1,59 @@
+{
+  "table": "common.council",
+  "title": "會診的級別與額度緊時的做法",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.council.when_tight",
+      "name": "Council depth when quota is tight",
+      "kind": "map",
+      "value": {
+        "under_85": "照級別做",
+        "85_to_90": "做最小版：G0 精簡、稿內附範圍表與替代方案、G3；strong 以下",
+        "over_90": "G0 與 G3 寫成卡，下一期先做；審查完成前不施工"
+      },
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "設計 final2 第 12 節",
+      "note": "第 3、4 級不在額度緊時發起"
+    },
+    {
+      "id": "common.council.chief_seat",
+      "name": "Council lead reviewer kept",
+      "kind": "value",
+      "value": "1 席 frontier/high，額度緊也保留",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "維護者 2026-11-21",
+      "note": ""
+    },
+    {
+      "id": "common.council.default_level",
+      "name": "Council default level",
+      "kind": "value",
+      "value": 2,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "10_rulebook/50_settings",
+          "verify": "settings.py get <id>"
+        }
+      ],
+      "source": "設計 final2 第 12 節",
+      "note": "1 小事｜2 一般設計｜3 難回復｜4 系統等級或使用者點名"
+    }
+  ]
+}

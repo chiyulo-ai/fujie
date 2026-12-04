@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>全站 UI 示範</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* 示範頁專屬：只排版 token 色票 */
+.sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--s3); }
+.sw { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.sw i { width: 32px; height: 32px; border-radius: var(--r); border: 1px solid var(--line-strong); flex: none; }
+.sw div { min-width: 0; font-size: var(--fs-xs); line-height: 1.4; }
+.sw b { display: block; font: var(--fs-xs) var(--mono); color: var(--fg); font-weight: var(--fw-bold); }
+.sw .path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s3); }
+.bar { height: 12px; background: var(--accent); border-radius: 2px; }
+.rad { width: 56px; height: 40px; background: var(--bg-sub); border: 1px solid var(--line-strong); }
+.shd { width: 140px; height: 64px; background: var(--bg-raised); border-radius: var(--r); display: grid; place-items: center; font-size: var(--fs-xs); color: var(--fg-muted); }
+section + section { margin-top: var(--s6); }
+.demo-dialog { position: static; display: block; animation: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#">儀表板</a>
+    <button type="button" class="search" aria-keyshortcuts="Control+K" title="Ctrl+K">搜尋</button>
+    <span class="grow"></span>
+    <div class="seg" role="group" aria-label="配色">
+      <button type="button" data-theme-set="auto" aria-pressed="true">系統</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">淺</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">深</button>
+    </div>
+    <button type="button" class="text hide-narrow">重新整理</button>
+  </header>
+  <nav class="sidenav" aria-label="主導覽">
+    <ol>
+      <li><a href="#tokens" aria-current="page">Token</a></li>
+      <li><a href="#buttons">按鈕與輸入</a></li>
+      <li><a href="#badges">標籤與徽章</a></li>
+      <li><a href="#cards">卡格</a></li>
+      <li><a href="#table">表格</a></li>
+      <li><a href="#notice">提示框</a></li>
+      <li><a href="#dialog">對話框</a></li>
+      <li><a href="#states">3 態</a></li>
+    </ol>
+  </nav>
+  <main id="main" tabindex="-1">
+    <div class="crumbs"><a href="#">20_shared</a><span class="sep">/</span><a href="#">30_tools</a><span class="sep">/</span>components<span class="sep">/</span>ui</div>
+    <div class="page-head">
+      <h1>全站 UI 示範</h1>
+      <span class="sub">tokens.css、base.css、components.css</span>
+      <div class="actions"><button type="button">次要</button><button type="button" class="primary">主要動作</button></div>
+    </div>
+
+    <section id="tokens">
+      <h2>色 token</h2>
+      <div class="sw-grid" id="swatches"></div>
+      <h2>字級</h2>
+      <div style="font-size:var(--fs-xl);font-weight:600">--fs-xl 20px 頁標</div>
+      <div style="font-size:var(--fs-lg)">--fs-lg 16px 區標、文件內文</div>
+      <div style="font-size:var(--fs)">--fs 14px 內文</div>
+      <div style="font-size:var(--fs-sm)">--fs-sm 13px 表格、次要</div>
+      <div style="font-size:var(--fs-xs)">--fs-xs 12px 標籤、註</div>
+      <p class="muted" style="margin-top:var(--s2)">字堆疊 <code>--font</code> 系統字；等寬 <code>--mono</code>；路徑 <span class="path">20_shared\30_tools\components\ui\tokens.css</span></p>
+      <h2>間距</h2>
+      <div id="spacing"></div>
+      <h2>圓角</h2>
+      <div class="row">
+        <div class="rad" style="border-radius:var(--r-sm)"></div><code>--r-sm 4px</code>
+        <div class="rad" style="border-radius:var(--r)"></div><code>--r 6px</code>
+        <div class="rad" style="border-radius:var(--r-lg)"></div><code>--r-lg 10px</code>
+        <div class="rad" style="border-radius:var(--r-pill)"></div><code>--r-pill</code>
+      </div>
+      <h2>陰影（只用於對話框、浮層）</h2>
+      <div class="row">
+        <div class="shd" style="box-shadow:var(--shadow-pop)">--shadow-pop</div>
+        <div class="shd" style="box-shadow:var(--shadow-dialog)">--shadow-dialog</div>
+      </div>
+      <h2>z-index、動效、版面</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">token</th><th scope="col">值</th><th scope="col">用途</th></tr></thead>
+        <tbody id="misc"></tbody>
+      </table></div>
+    </section>
+
+    <section id="buttons">
+      <h2>按鈕</h2>
+      <div class="row">
+        <button type="button" class="primary">主要</button>
+        <button type="button">一般</button>
+        <button type="button" class="text">文字鈕</button>
+        <button type="button" class="danger">刪除</button>
+        <button type="button" disabled>停用</button>
+        <button type="button" class="sm">小</button>
+        <a class="btn" href="#buttons">連結鈕</a>
+      </div>
+      <h2>分段按鈕</h2>
+      <div class="row">
+        <div class="seg" role="group" aria-label="篩選">
+          <button type="button" aria-pressed="true">未完</button>
+          <button type="button" aria-pressed="false">完成</button>
+          <button type="button" aria-pressed="false">全部</button>
+        </div>
+      </div>
+      <h2>輸入框</h2>
+      <div class="cards">
+        <div class="field"><label for="f1">名稱</label><input id="f1" class="input" type="text" placeholder="例：daily-report"><span class="hint">≤20 字</span></div>
+        <div class="field"><label for="f2">搜尋</label><input id="f2" class="input" type="search" value="卡 396"></div>
+        <div class="field"><label for="f3">狀態</label><select id="f3" class="input"><option>全部</option><option>進行中</option></select></div>
+        <div class="field"><label for="f4">錯誤例</label><input id="f4" class="input" type="text" aria-invalid="true" value="??"><span class="err">名稱不得含 ?</span></div>
+        <div class="field"><label for="f5">停用</label><input id="f5" class="input" type="text" disabled value="唯讀"></div>
+        <div class="field"><label for="f6">備註</label><textarea id="f6" class="input">多行文字</textarea></div>
+        <div class="field"><label for="f7">語音輸入</label><div><input id="f7" class="input" type="text" data-mic placeholder="說話即填入"></div></div>
+      </div>
+    </section>
+
+    <section id="badges">
+      <h2>狀態徽章 <span class="count">6 種 state</span></h2>
+      <div class="row">
+        <span class="badge" data-state="todo">待辦</span>
+        <span class="badge" data-state="in_progress">進行中</span>
+        <span class="badge" data-state="blocked">卡住</span>
+      <span class="badge" data-state="review">待審</span>
+        <span class="badge" data-state="done">完成</span>
+        <span class="badge" data-state="failed">失敗</span>
+        <span class="badge" data-state="cancelled">取消</span>
+      </div>
+      <h2>標籤</h2>
+      <div class="row">
+        <span class="tag">一般</span><span class="tag accent">需注意</span><span class="tag solid">強調</span>
+        <span class="tag success">成功</span><span class="tag warning">警示</span><span class="tag danger">錯誤</span><span class="tag info">資訊</span>
+      </div>
+    </section>
+
+    <section id="cards">
+      <h2>卡格</h2>
+      <div class="cards">
+        <div class="card stat-card"><span class="n">128</span><span class="l">card</span></div>
+        <div class="card stat-card"><span class="n">12</span><span class="l">進行中</span></div>
+        <div class="card stat-card"><span class="n">3</span><span class="l">卡住</span></div>
+      </div>
+      <div class="cards" style="margin-top:var(--s4)">
+        <div class="card">
+          <div class="card-head"><h3>卡 396 前端 design system</h3><span class="badge" data-state="in_progress">進行中</span></div>
+          <dl class="kv"><dt>orchestrator</dt><dd>max_645</dd><dt>可寫</dt><dd><span class="path">20_shared\30_tools\30_components</span></dd><dt>預算</dt><dd>90 分鐘</dd></dl>
+        </div>
+        <a class="card accent" href="#cards">
+          <div class="card-head"><h3>可點卡</h3><span class="tag accent">需注意</span></div>
+          <p class="muted" style="margin:0">整張卡可點</p>
+        </a>
+      </div>
+    </section>
+
+    <section id="table">
+      <h2>表格</h2>
+      <div class="toolbar">
+        <input type="search" placeholder="篩選" aria-label="篩選">
+        <div class="seg" role="group" aria-label="狀態"><button type="button" aria-pressed="true">未完</button><button type="button" aria-pressed="false">全部</button></div>
+        <span class="stat">4 / 128 筆</span>
+      </div>
+      <div class="table-wrap"><table class="sticky hover">
+        <thead><tr>
+          <th scope="col" aria-sort="ascending"><button type="button" class="sort">卡號 <span aria-hidden="true">↑</span></button></th>
+          <th scope="col">名稱</th><th scope="col">狀態</th><th scope="col" class="num">分鐘</th><th scope="col">路徑</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="num">376</td><td>全站命名一致化</td><td><span class="badge" data-state="in_progress">進行中</span></td><td class="num">240</td><td class="path">20_shared\20_work\cards</td></tr>
+          <tr class="is-selected"><td class="num">380</td><td>介面與專案套用</td><td><span class="badge" data-state="blocked">卡住</span></td><td class="num">60</td><td class="path">20_shared\30_tools\20_scripts\dashboard</td></tr>
+          <tr><td class="num">395</td><td>規章減量</td><td><span class="badge" data-state="failed">失敗</span></td><td class="num">35</td><td class="path">11_policies</td></tr>
+          <tr class="is-done"><td class="num">390</td><td>daily-report 改版</td><td><span class="badge" data-state="done">完成</span></td><td class="num">1,205</td><td class="path">20_shared\30_tools\20_scripts\daily-report</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="notice">
+      <h2>提示框</h2>
+      <div class="notice info"><span class="label">資訊</span><span>索引建立中，搜尋結果可能不全。</span></div>
+      <div class="notice success"><span class="label">完成</span><span>已存 3 個檔。</span></div>
+      <div class="notice warning"><span class="label">注意</span><span>額度剩 10%。</span></div>
+      <div class="notice danger"><span class="label">錯誤</span><span>連不到後端，請確認儀表板已開。</span></div>
+      <div class="notice"><span class="label">一般</span><span>無色提示。</span></div>
+    </section>
+
+    <section id="dialog">
+      <h2>對話框</h2>
+      <div class="row"><button type="button" id="openDlg">開對話框</button></div>
+      <div class="demo-dialog" style="max-width:480px;border-radius:var(--r-lg);box-shadow:var(--shadow-dialog);background:var(--bg-raised)">
+        <div class="dialog-head"><h2>刪除 3 個檔？</h2><button type="button" class="ghost sm" aria-label="關">✕</button></div>
+        <div class="dialog-body"><p style="margin:0">檔案移入垃圾夾，可還原。</p></div>
+        <div class="dialog-foot"><button type="button">取消</button><button type="button" class="primary">確定</button></div>
+      </div>
+      <dialog id="dlg" aria-labelledby="dlgT">
+        <form method="dialog">
+          <div class="dialog-head"><h2 id="dlgT">確認</h2><button type="submit" class="ghost sm" aria-label="關">✕</button></div>
+          <div class="dialog-body"><p style="margin:0">Esc 或按鈕關閉。</p></div>
+          <div class="dialog-foot"><button type="submit">取消</button><button type="submit" class="primary">確定</button></div>
+        </form>
+      </dialog>
+    </section>
+
+    <section id="states">
+      <h2>3 態</h2>
+      <div class="cards">
+        <div class="state loading" role="status"><span class="spinner" aria-hidden="true"></span><p class="title">載入中</p><p>讀取 card…</p></div>
+        <div class="state empty"><p class="title">沒有進行中的 card</p><p>篩選「全部」可看已完成</p></div>
+        <div class="state error" role="alert"><p class="title">找不到資料</p><p>404：該路徑不存在</p><button type="button" class="sm">重試</button><p class="detail">GET /api/cards 404</p></div>
+      </div>
+    </section>
+  </main>
+<script src="mic.js"></script>
+</div>
+<script>
+(function () {
+  var colors = ['bg','bg-sub','bg-raised','bg-hover','bg-active','fg','fg-muted','fg-subtle','line','line-strong','line-input',
+    'accent','accent-hover','accent-fg','accent-bg','accent-line',
+    'success','success-bg','success-line','warning','warning-bg','warning-line','danger','danger-bg','danger-line','info','info-bg','info-line','backdrop'];
+  var misc = [['z-sticky','頂列、表頭'],['z-skip','跳到內容'],['z-pop','下拉、浮層'],['z-dialog','對話框'],['z-toast','通知'],
+    ['dur-fast','懸停、按下'],['dur','淡入'],['ease','動效曲線'],['top-h','頂列高'],['side-w','左欄寬'],['ctl-h','鈕、輸入框高'],['ctl-h-sm','小鈕高'],
+    ['content-max','內容最寬'],['doc-max','文件最寬'],['lh','行高'],['fw-bold','粗體']];
+  var spaces = ['s1','s2','s3','s4','s5','s6'];
+  function v(n) { return getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function render() {
+    var sw = document.getElementById('swatches'); sw.textContent = '';
+    colors.forEach(function (n) {
+      var d = el('div', 'sw'), i = el('i'), t = el('div');
+      i.style.background = 'var(--' + n + ')';
+      t.appendChild(el('b', null, '--' + n)); t.appendChild(el('span', 'path', v(n)));
+      d.appendChild(i); d.appendChild(t); sw.appendChild(d);
+    });
+    var sp = document.getElementById('spacing'); sp.textContent = '';
+    spaces.forEach(function (n) {
+      var r = el('div', 'row'), b = el('div', 'bar');
+      b.style.width = 'var(--' + n + ')'; r.appendChild(b); r.appendChild(el('code', null, '--' + n + ' ' + v(n))); sp.appendChild(r);
+    });
+    var tb = document.getElementById('misc'); tb.textContent = '';
+    misc.forEach(function (m) {
+      var tr = el('tr'); tr.appendChild(el('td', 'path', '--' + m[0])); tr.appendChild(el('td', null, v(m[0]))); tr.appendChild(el('td', 'muted', m[1])); tb.appendChild(tr);
+    });
+  }
+  document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-theme-set');
+      if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      render();
+    });
+  });
+  document.querySelectorAll('.seg:not([aria-label="配色"])').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  document.getElementById('openDlg').addEventListener('click', function () { document.getElementById('dlg').showModal(); });
+  document.querySelectorAll('.sidenav a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      document.querySelectorAll('.sidenav a').forEach(function (x) { x.removeAttribute('aria-current'); });
+      a.setAttribute('aria-current', 'page');
+    });
+  });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  render();
+})();
+</script>
+</body>
+</html>

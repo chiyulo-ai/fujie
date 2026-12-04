@@ -1,0 +1,26 @@
+{
+  "table": "common.schedule",
+  "title": "排程登記",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.schedule.registered",
+      "name": "Registered schedules",
+      "kind": "map",
+      "value": {
+        "laptop": [],
+        "linux": []
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "Windows 工作排程器",
+          "verify": "Get-ScheduledTask -TaskName 'AI-*' 的名字與本清單相同（check.py#schedule）"
+        }
+      ],
+      "source": "維護者 2026-11-22 准建 1 個；lead 裁決 2026-11-22（W09 第 4 點）",
+      "note": "值是排程名清單。筆電只准 1 個；其他定時工作放 Linux 機（mc-05）。正式看門 AI-watch（machines.laptop.watch_task）2026-11-22 由使用者當次同意、lead 註冊；施工期間的臨時看門 AI-night-watch 2026-11-22 經使用者同意由 lead 移除"
+    }
+  ]
+}

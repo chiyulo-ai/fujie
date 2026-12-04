@@ -1,0 +1,758 @@
+"""card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer. dispatch / accept also log one quota line on the task card (L####).
+Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply]  (--now / --next / --log go to the lead card)
+Exit: 0 OK (dry run included) | 1 pre-check refused, nothing written | 2 failed midway (the FAIL lines say which steps are done and how to resume)
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import card as C
+
+LAUNCHER_REL = Path("20_shared") / "10_agents" / "claude-code" / "launch" / "launch.py"
+SESSION_STOP_REL = Path("20_shared") / "30_tools" / "cli" / "session-stop" / "session_stop.py"
+LAUNCH_TIMEOUT_S = 100  # launcher waits up to 60 s for its receipt + 4 s; stays under the 120 s tool limit
+RESULT_LINES_KEY = "common.reply.report_max_lines"
+RESULT_LINES_DEFAULT = 6
+OPENED_RE = re.compile(r"已開 (\S+?)（")
+GIT_PROC_RE = re.compile(r"""(?:^|[\\/\s"])git(?:\.exe)?(?:["\s]|$)""", re.I)
+RUN_SEP = "；"
+REQUIRED = ("Goal", "Done when", "Scope")
+# card L####: quota reading uses the shared component (was hooks/common.py loaded by path, L####)
+QUOTA_READER_DIR = Path(__file__).resolve().parents[2] / "components" / "quota-reader"
+QUOTA_STALE_KEY = "common.quota.reading_stale_minutes"
+QUOTA_STALE_DEFAULT = 15
+QUOTA_WINDOWS = (("five_hour", "5h"), ("seven_day", "7d"))
+
+
+def add_parser(sub) -> None:
+    s = sub.add_parser("dispatch", help="派工 1 次：取號建卡填 3 段、開 worker、lead 卡寫 Running 與 Log")
+    s.add_argument("--from", dest="from_file", help="Markdown 檔：## Goal、## Done when、## Scope 3 段")
+    s.add_argument("--title")
+    s.add_argument("--tier", default="strong/medium")
+    s.add_argument("--type", dest="wtype", default="builder", help="worker 型（預設 builder）")
+    s.add_argument("--short", "--name", dest="name",
+                   help="卡檔短名，英文 kebab-case；title 含非 ASCII 字時必給（ASCII title 預設由 title 算）")
+    s.add_argument("--rules", default="")
+    s.add_argument("--lead", help="lead 卡號（預設：AI_CARD 指向的未結案 lead 卡，否則唯一一張未結案的 lead 卡）")
+    s.add_argument("--card", help="卡已建、只差開 worker 時給卡號：不再建卡")
+    s.add_argument("--checks", help="這張是檢查卡：原卡號；建卡後原卡 checked_by 改成新卡號（卡 L####；同一問題已有檢查卡就拒）")
+    s.add_argument("--launcher", help=argparse.SUPPRESS)  # tests only
+    lead_state_args(s)
+    s.add_argument("--apply", action="store_true")
+
+    s = sub.add_parser("accept", help="收件 1 次：查該卡 evidence、印 Result、卡改 done、關該卡 session、lead 卡 Running 與 Log")
+    s.add_argument("id")
+    s.add_argument("--verdict", required=True, help="驗收 1 行")
+    lead_state_args(s)
+    s.add_argument("--lines", type=int, help=f"Result 印幾行（預設設定 {RESULT_LINES_KEY}，讀不到 {RESULT_LINES_DEFAULT}）")
+    s.add_argument("--lead", help="lead 卡號（預設：AI_CARD 指向的未結案 lead 卡，否則唯一一張未結案的 lead 卡）")
+    s.add_argument("--as", dest="as_", help="呼叫者 session 名（預設 lead 卡的 owner）")
+    s.add_argument("--add", action="extend", nargs="+", help="一起提交的檔（1 個 --add 可接多個，也可重複）；要配 --commit")
+    s.add_argument("--commit", help="收件後 1 次提交：該卡、lead 卡、reviews/<卡號>.md（有改才帶）與 --add 的檔；首行先檢查格式")
+    s.add_argument("--force", help="卡不是 review（不合 wf-02 轉換表）時的理由；寫進卡 Log（卡 L####）")
+    s.add_argument("--verbose", action="store_true",
+                   help="印全部細節（Result 前幾行、關 session、提交各步）；預設只印 WARN／FAIL／SKIP、收件與提交結果，給 --lines 才印 Result（卡 L####）")
+    s.add_argument("--no-review", help="不審收件的理由（wf-11）：沒有審查結果檔或是佔位時用；Log 記「不審收件」（卡 L####）")
+    s.add_argument("--apply", action="store_true")
+
+    s = sub.add_parser("reject", help="退回 1 次：卡改 doing、Next 寫退回原因、兩張卡各 Log 1 行")
+    s.add_argument("id")
+    s.add_argument("--reason", help="退回原因 1 行（和 --from-review 至少給 1 個）")
+    s.add_argument("--from-review", action="store_true",
+                   help="原因取 cards/reviews/<卡號>.md 首行並附該檔路徑；lead 不必先讀全文（卡 L####）")
+    s.add_argument("--lead", help="lead 卡號（預設：AI_CARD 指向的未結案 lead 卡，否則唯一一張未結案的 lead 卡）")
+    s.add_argument("--new-worker", action="store_true",
+                   help="換人重做：清 owner，印 dispatch --card 指令（a2-F08）；原 session 不關")
+    s.add_argument("--force", help="卡不是 review，或審查結果檔不在、是佔位時的理由；寫進卡 Log（卡 L####）")
+    lead_state_args(s)
+    s.add_argument("--apply", action="store_true")
+
+    s = sub.add_parser("send-review", help="送審 1 行：launch.py reviewer 之後在任務卡 Log 記 reviewer 名與結果檔路徑")
+    s.add_argument("id")
+    s.add_argument("--reviewer", required=True, help="reviewer session 名，例 reviewer-L####")
+    s.add_argument("--apply", action="store_true")
+
+
+def lead_state_args(s) -> None:
+    # card L#### row 2: lead Now / Next ride along with the same lead card edit (lead<N>: 12-27% on separate edits)
+    s.add_argument("--now", help="lead 卡 State 的 Now 一起改")
+    s.add_argument("--next", dest="next_", help="lead 卡 State 的 Next 一起改")
+    # card L#### D1-2: lead<N> still spent 31% on separate lead card edits
+    s.add_argument("--log", dest="lead_log", help="lead 卡 Log 再加 1 行（自動加時刻），接在本指令自己那行後")
+
+
+# ---------------------------------------------------------------- helpers
+
+# wf-11 must-review areas named in a card's Scope; accept --no-review only warns (card L####, C6 G2 decision 1)
+MUST_REVIEW_RE = re.compile(r"10_rulebook/|denylist|launch/|hooks/")
+
+
+def env_lead_card(root: Path) -> Path | None:
+    """The caller's own card from AI_CARD (launch.py sets it) when that is an open lead card under this root.
+    a3-F06: a sub-lead's reject / accept wrote the main lead card unless it remembered --lead."""
+    ref = os.environ.get("AI_CARD", "").strip()
+    if not ref:
+        return None
+    try:
+        p = C.find_card(root, ref)
+        if not p.resolve().is_relative_to(C.cards_dir(root).resolve()):
+            return None
+        h = C.read_card(p)["head"]
+    except (C.CardError, OSError, UnicodeDecodeError):
+        return None
+    return p if h.get("kind") == "lead" and h.get("status") != "done" else None
+
+
+def lead_card(root: Path, ref: str | None) -> Path:
+    if ref:
+        return C.find_card(root, ref)
+    own = env_lead_card(root)
+    if own:
+        C.out("OK", f"lead 卡取呼叫者自己的卡 {card_id(own)}（AI_CARD）")
+        return own
+    hits = []
+    for p in C.all_cards(root):
+        try:
+            h = C.read_card(p)["head"]
+        except (OSError, UnicodeDecodeError):
+            continue
+        if h.get("kind") == "lead" and h.get("status") != "done":
+            hits.append(p)
+    if len(hits) > 1:
+        # sub-lead cards have short name lead-<x> (launch.py sub-lead strips the same prefix); the main lead's is plain "lead"
+        main = [p for p in hits if not p.stem.split("_", 1)[-1].startswith("lead-")]
+        if len(main) == 1:
+            C.out("OK", f"lead 卡預設 {card_id(main[0])}（略過 {len(hits) - 1} 張 sub-lead 卡）")
+            return main[0]
+    if len(hits) != 1:
+        raise C.CardError(f"未結案的 lead 卡有 {len(hits)} 張；給 --lead <卡號>")
+    return hits[0]
+
+
+def card_id(p: Path) -> str:
+    return C.read_card(p)["head"].get("id") or p.stem.split("_")[0]
+
+
+def run_add(cur: str, entry: str, cid: str) -> str:
+    items = [x.strip() for x in (cur or "").split(RUN_SEP) if x.strip() and not x.strip().startswith(cid + " ")]
+    return RUN_SEP.join(items + [entry])
+
+
+def run_drop(cur: str, cid: str) -> str:
+    return RUN_SEP.join(x.strip() for x in (cur or "").split(RUN_SEP)
+                        if x.strip() and x.strip() != cid and not x.strip().startswith(cid + " "))
+
+
+def lead_state(a) -> dict[str, str]:
+    return {k: C.one_line(v) for k, v in (("Now", getattr(a, "now", None)), ("Next", getattr(a, "next_", None)))
+            if v is not None}
+
+
+def lead_state_problems(root: Path, lead: Path, vals: dict[str, str]) -> list[str]:
+    """Lint the lead card with Now / Next applied, before anything is written."""
+    if not vals:
+        return []
+    import card_do
+    ct = C.CardText(lead.read_bytes().decode("utf-8"))
+    for k, v in vals.items():
+        ct.set_state(k, v)
+    return [f"lead 卡改後：{x}" for x in card_do.lint_text(lead, ct.text(), C.state_field_limits(root))]
+
+
+def lead_extra_log(a) -> str:
+    v = getattr(a, "lead_log", None)
+    return C.one_line(v) if v else ""
+
+
+def lead_update(lead: Path, cid: str, log: str, running: str | None, state: dict[str, str] | None = None,
+                extra: str = "") -> None:
+    """running: new Running value; None leaves it. state: other State items (Now, Next) to set. extra: --log line."""
+    def fn(ct: C.CardText):
+        if running is not None:
+            ct.set_state("Running", running)
+        for k, v in (state or {}).items():
+            ct.set_state(k, v)
+        ct.append("Log", f"{C.stamp()} {C.one_line(log)}")
+        if extra:
+            ct.append("Log", f"{C.stamp()} {extra}")
+    C.edit_card(lead, fn, True)
+
+
+CHECK_REL = Path("20_shared") / "30_tools" / "cli" / "check" / "check.py"
+
+
+def load_check(root: Path):
+    path = root / CHECK_REL
+    if not path.is_file():
+        path = Path(__file__).resolve().parents[1] / "check" / "check.py"
+    spec = importlib.util.spec_from_file_location("ai_check", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["ai_check"] = mod  # dataclasses in check.py look their module up here
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def evidence_problems(root: Path, p: Path, text: str | None = None) -> list[str]:
+    """card L#### row 5: the `check.py --only evidence <card>` check before accept (lead<N>, lead<N> accepted cards
+    that failed it). text: unsaved card text checked in place of the file (card L#### D1: do --status review)."""
+    try:
+        chk = load_check(root)
+        rel = p.resolve().relative_to(root.resolve()).as_posix()
+        ctx = chk.Ctx(root, chk.load_config(), [rel])
+        if text is not None:
+            ctx._raw[rel] = text.encode("utf-8")  # Ctx.raw() cache: the check reads this instead of the file
+        r = chk.evidence(ctx)
+    except Exception as e:  # noqa: BLE001  a broken checker refuses rather than lets an unchecked card through
+        return [f"evidence 檢查跑不起來：{type(e).__name__}: {e}"]
+    if r.status != chk.FAIL:
+        return []
+    return ["evidence 檢查不過（check.py --only evidence）"] + list(r.details)
+
+
+def fail_midway(done: list[str], at: str, err: str, resume: str) -> int:
+    C.out("FAIL", f"停在：{at}：{err}")
+    C.out("FAIL", "已做：" + ("、".join(done) if done else "無"))
+    if resume:
+        C.out("FAIL", f"接著做：{resume}")
+    return 2
+
+
+def load_session_stop(root: Path):
+    sys.modules.setdefault("card", C)
+    path = root / SESSION_STOP_REL
+    if not path.is_file():
+        path = Path(__file__).resolve().parents[1] / "session-stop" / "session_stop.py"
+    spec = importlib.util.spec_from_file_location("ai_session_stop", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SS = None  # session_stop module; tests set a stand-in with list_processes / kill_tree
+
+
+def session_stop(root: Path):
+    global SS
+    if SS is None:
+        SS = load_session_stop(root)
+    return SS
+
+
+def load_quota_reader():
+    if str(QUOTA_READER_DIR) not in sys.path:
+        sys.path.insert(0, str(QUOTA_READER_DIR))
+    import quota_reader
+    return quota_reader
+
+
+def quota_log(root: Path, what: str, tier: str) -> str:
+    """One Log body with the 5h / 7d reading (card L####, rs-17); '額度未知' on any problem, never raises (rs-09)."""
+    head = f"{what}額度（{tier or '等級未填'}）"
+    try:
+        qr = load_quota_reader()
+        ref = C.now()
+        q = qr.read_quota(qr.quota_path(root))
+        if not q:
+            return f"{head}：額度未知（讀不到 quota.json）"
+        age = qr.minutes_since(q.get("captured_epoch"), ref)
+        limit = C.load_setting(root, QUOTA_STALE_KEY, QUOTA_STALE_DEFAULT)
+        limit = limit if isinstance(limit, (int, float)) and not isinstance(limit, bool) else QUOTA_STALE_DEFAULT
+        if age is None:
+            return f"{head}：額度未知（沒有讀數時刻）"
+        if age >= limit:
+            return f"{head}：額度未知（讀數 {int(age)} 分前，逾 {limit:g} 分）"
+        parts = []
+        for key, label in QUOTA_WINDOWS:
+            state, pct, _ = qr.quota_window_state(q, key, ref)
+            parts.append(f"{label} ?" if state == "unknown" else f"{label} {pct:g}%")
+        if all(x.endswith("?") for x in parts):
+            return f"{head}：額度未知（5h、7d 都讀不到）"
+        at = datetime.fromtimestamp(float(q["captured_epoch"])).strftime("%H:%M")
+        return f"{head}：{'｜'.join(parts)}｜讀數 {at}"
+    except Exception as e:  # noqa: BLE001  a quota problem never blocks dispatch / accept
+        return f"{head}：額度未知（{type(e).__name__}）"
+
+
+def reviewer_sessions(ss, procs: list[dict], cid: str) -> list[str]:
+    """Live sessions named reviewer-<cid> or reviewer-<cid>-<n> (launch.py reviewer names), in process order."""
+    pat = re.compile(rf"reviewer-{re.escape(cid)}(?:-\d+)?")
+    names = [ss.session_name(p["cmd"]) for p in procs if ss.is_claude(p)]
+    return list(dict.fromkeys(n for n in names if n and pat.fullmatch(n)))
+
+
+def git_children(ss, procs: list[dict], top_pid: int) -> list[dict]:
+    by = {p["pid"]: p for p in procs}
+    return [by[x] for x in ss.descendants(procs, top_pid) if x in by and
+            (by[x]["name"].lower() in ("git", "git.exe") or GIT_PROC_RE.search(by[x]["cmd"] or ""))]
+
+
+# ---------------------------------------------------------------- dispatch
+
+def cmd_dispatch(a, root: Path) -> int:
+    lead = lead_card(root, a.lead)
+    launcher = Path(a.launcher).resolve() if a.launcher else root / LAUNCHER_REL
+    if not launcher.is_file():
+        raise C.CardError(f"找不到啟動器：{launcher}")
+    probs: list[str] = []
+    if a.card:
+        dest = C.find_card(root, a.card)
+        cid, title, text = card_id(dest), C.read_card(dest)["head"].get("title", ""), None
+    else:
+        if not a.from_file or not a.title:
+            raise C.CardError("要給 --from 與 --title（卡已建只差開 worker 時給 --card）")
+        src = Path(a.from_file)
+        if not src.is_absolute():
+            src = (Path.cwd() / src).resolve()
+            C.out("OK", f"--from 轉成絕對路徑：{src}")
+        if not src.is_file():
+            raise C.CardError(f"找不到內容檔：{src}")
+        lines = src.read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n")
+        names = [n for n, _, _ in C.section_spans(lines)]
+        dups = sorted({n for n in names if names.count(n) > 1})
+        if dups:
+            probs.append(f"內容檔段名重複：{'、'.join(dups)}")
+        fill = C.read_fill_file(src)
+        probs += [f"內容檔缺 ## {n} 或是空的" for n in REQUIRED if not (fill.get(n) or "").strip()]
+        t = a.tier.split("/")
+        if len(t) != 2 or t[0] not in C.TIERS or t[1] not in C.EFFORTS:
+            probs.append(f"--tier 應為 <等級>/<effort>：{a.tier}")
+        try:
+            name = C.card_slug(a.name, a.title)
+        except C.CardError as e:
+            probs.append(str(e))
+        title = a.title
+        if not probs:
+            prefix = C.machine_prefix(root)
+            cid = C.take_id(root, prefix, False)
+            dest = C.cards_dir(root) / f"{cid}_{name}.md"
+            rules = [r.strip() for r in a.rules.split(",") if r.strip()]
+            text = C.fill_card(C.render_card(root, cid=cid, title=title, kind="task", drive="auto",
+                                             tier=a.tier, rules=rules), fill)
+            import card_do
+            probs += [f"新卡：{x}" for x in card_do.lint_text(dest, text, C.state_field_limits(root))]
+    lstate = lead_state(a)
+    probs += lead_state_problems(root, lead, lstate)
+    checked, cinfo = None, None
+    if getattr(a, "checks", None):
+        # card L#### D5: one check card per problem
+        CK = C._card_do("card_check")
+        try:
+            checked = C.find_card(root, a.checks)
+            cinfo = CK.need(root, checked)
+        except C.CardError as e:
+            probs.append(f"--checks：{e}")
+        else:
+            if cinfo is None:
+                who = CK.parse_mark(C.read_card(checked)["head"].get(CK.FIELD))[0]
+                probs.append(f"--checks {a.checks}：沒有未檢查的問題" + (f"（已有檢查卡 {who}）" if who else ""))
+    if probs:
+        for x in probs:
+            C.out("FAIL", x)
+        C.out("FAIL", "未動檔")
+        return 1
+    cmd = [sys.executable, str(launcher), "worker", "--card", "<卡號>" if not a.card and not a.apply else cid,
+           "--type", a.wtype]
+    if not a.apply:
+        C.out("OK", f"乾跑：會{'建 ' + C.rel_win(root, dest) + '（' + cid + '，號以實建為準）；' if not a.card else ''}"
+              f"{'把 ' + a.checks + ' 的 checked_by 改成新卡號；' if checked is not None else ''}"
+              f"開 {a.wtype}（{' '.join(cmd[1:])}）；lead 卡 {lead.name} 寫 Running{''.join('、' + k for k in lstate)} 與 Log 1 行；"
+              f"加 --apply 才做")
+        return 0
+
+    done: list[str] = []
+    if not a.card:
+        try:
+            cid = C.take_id(root, C.machine_prefix(root), True)
+            dest = C.cards_dir(root) / f"{cid}_{name}.md"
+            text = C.fill_card(C.render_card(root, cid=cid, title=title, kind="task", drive="auto",
+                                             tier=a.tier, rules=rules), fill)
+            fd = os.open(dest, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
+            C.atomic_write(dest, text)
+        except (OSError, C.CardError) as e:
+            return fail_midway(done, "建卡", str(e), "")
+        done.append(f"建卡 {cid} {C.rel_win(root, dest)}")
+        C.out("OK", done[-1])
+        cmd[cmd.index("--card") + 1] = cid
+    if checked is not None:
+        # before the launch: a launch failure must not leave the problem open for a second check card
+        try:
+            C._card_do("card_check").mark_dispatched(checked, cid, cinfo["key"])
+        except (OSError, C.CardError) as e:
+            return fail_midway(done, f"{a.checks} 寫 checked_by", str(e), f"手改 {a.checks} 檔頭 checked_by: {cid}#{cinfo['key']}，再 card.py dispatch --card {cid} --apply")
+        done.append(f"{a.checks} checked_by {cid}#{cinfo['key']}")
+        C.out("OK", done[-1])
+    resume = f"card.py dispatch --card {cid} --type {a.wtype} --apply"
+    # written before the worker starts so it never races the worker's own card edits
+    try:
+        tier = C.read_card(dest)["head"].get("tier", "") or ""
+        qline = quota_log(root, "開工", str(tier))
+        # a2-F16: the dispatch line was only on the lead card
+        lowner = C.read_card(lead)["head"].get("owner", "") or "lead"
+        dline = f"派工（{card_id(lead)} {lowner}）：開 {a.wtype}"
+
+        def log_start(ct: C.CardText):
+            ct.append("Log", f"{C.stamp()} {dline}")
+            ct.append("Log", f"{C.stamp()} {qline}")
+        C.edit_card(dest, log_start, True)
+    except (OSError, C.CardError) as e:
+        C.out("WARN", f"{cid} Log 沒寫派工與開工額度，不擋派工：{e}")
+    try:
+        r = subprocess.run(cmd, cwd=root, capture_output=True, stdin=subprocess.DEVNULL, timeout=LAUNCH_TIMEOUT_S)
+        lout = (r.stdout + r.stderr).decode("utf-8", "replace")
+    except (OSError, subprocess.SubprocessError) as e:
+        return fail_midway(done, "開 worker", str(e), resume)
+    for ln in lout.splitlines():
+        if ln.strip():
+            print(ln)
+    if r.returncode != 0:
+        return fail_midway(done, "開 worker", f"啟動器結束碼 {r.returncode}", resume)
+    m = OPENED_RE.search(lout)
+    session = m.group(1) if m else f"{a.wtype}-{cid}"
+    done.append(f"開 {session}")
+    try:
+        cur = C.read_card(lead)["state"].get("Running", "")
+        lead_update(lead, cid, f"派 {cid}（{session}）：{title}", run_add(cur, f"{cid} {session}", cid), lstate,
+                    lead_extra_log(a))
+    except (OSError, C.CardError) as e:
+        return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --running \"…\" --log \"派 {cid}\" --apply")
+    C.out("OK", f"已派 {cid}（{session}）；lead 卡 {lead.name} Running、Log 已寫")
+    return 0
+
+
+# ---------------------------------------------------------------- accept / reject
+
+def result_head(p: Path, n: int) -> list[str]:
+    body = C.read_card(p)["sections"].get("Result", "")
+    return [ln for ln in body.split("\n") if ln.strip()][:n]
+
+
+# card L#### T1: lead<N> printed 13 accepts x ~1,387 chars that every later call carried; default keeps only these
+ACCEPT_KEEP_RE = re.compile(r"^\[\S+\] (?:WARN|FAIL|STOP|SKIP) |已收 |已提交 |乾跑：")
+
+
+def cmd_accept(a, root: Path) -> int:
+    if getattr(a, "verbose", False):
+        return _accept(a, root)
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = _accept(a, root)
+    except BaseException:
+        sys.stdout.write(buf.getvalue())
+        raise
+    lines = buf.getvalue().splitlines()
+    if rc == 0:
+        # the Result head (printed first, up to the first tool line) stays when --lines asks for it
+        n = next((i for i, x in enumerate(lines) if x.startswith("[")), len(lines)) if a.lines else 0
+        lines = lines[:n] + [x for x in lines[n:] if ACCEPT_KEEP_RE.search(x)]
+    for ln in lines:
+        print(ln)
+    return rc
+
+
+def _accept(a, root: Path) -> int:
+    p = C.find_card(root, a.id)
+    lead = lead_card(root, a.lead)
+    c = C.read_card(p)
+    cid = card_id(p)
+    n = a.lines or int(C.load_setting(root, RESULT_LINES_KEY, RESULT_LINES_DEFAULT) or RESULT_LINES_DEFAULT)
+    res = result_head(p, n)
+    print(f"--- {cid} Result（前 {n} 行）---")
+    for ln in res or ["（Result 是空的）"]:
+        print(ln)
+    target = c["head"].get("owner", "")
+    lc = C.read_card(lead)
+    caller = a.as_ or lc["head"].get("owner", "")
+
+    # pre-checks: nothing written on refusal
+    probs: list[str] = []
+    D = C._card_do()
+    adds: list[Path] = []
+    if a.add and not a.commit:
+        probs.append("--add 要配 --commit")
+    D.rel_note(a.add)
+    for s in a.add or []:
+        q = Path(s)
+        if not q.is_absolute():
+            q = (Path.cwd() / q).resolve()
+        if not q.resolve().is_relative_to(root.resolve()):
+            probs.append(f"--add 不在根目錄內：{q}")
+        elif q.exists():
+            adds.append(q)
+        else:
+            probs.append(f"--add 找不到：{q}")
+    if a.commit:
+        probs += D.commit_problems(root, a.commit) + D.add_problems(root, adds)
+    if not res:
+        probs.append(f"{cid} 的 Result 是空的")
+    # card L#### #4: done by hand (e.g. a sub-lead closed a check card) -> leave the card, still close its session
+    # and take it off the lead card's Running
+    already = c["head"].get("status") == "done"
+    forced: list[str] = []
+    # card L#### (C6 G4 #2): the card's own session or a worker-side role does not accept
+    selfp = C.self_close_problem(c["head"].get("kind", ""), target, "accept", cid)
+    if selfp:
+        probs.append(selfp)
+    why_nr = C.no_review_reason(a)
+    if already:
+        C.out("SKIP", f"{cid} 已是 done：不改這張卡，只關 session、寫 lead 卡")
+        for x in evidence_problems(root, p) if res else []:  # review L#### nit 3: show, do not refuse
+            C.out("WARN", x)
+    else:
+        # card L####: a2-F01 (accept took todo / doing cards), a2-F03 (accepted before the review file existed)
+        kind, old, why_force = c["head"].get("kind", ""), c["head"].get("status", ""), C.force_reason(a)
+        why = C.move_problem(kind, old, "done", "accept")
+        if why and not why_force:
+            probs.append(f"{why}；{C.FORCE_HINT}")
+        elif why:
+            forced.append(C.force_line(old, "done", "accept", why_force))
+        rv = "" if kind in C.FREE_KINDS else C.review_problem(root, cid)
+        if rv and not why_nr:
+            probs += [rv, C.review_fix(cid)]
+        elif rv:
+            forced.append(f"不審收件（{rv}）：{C.one_line(why_nr)}")
+            if MUST_REVIEW_RE.search(c["sections"].get("Scope", "")):
+                C.out("WARN", "Scope 含 wf-11 必審範圍（10_rulebook/、denylist、launch/、hooks/）；確認不審的理由")
+        elif why_nr:
+            C.out("WARN", "已有審查結果檔，--no-review 不記")
+        if res:
+            probs += evidence_problems(root, p)
+    lstate = lead_state(a)
+    probs += lead_state_problems(root, lead, lstate)
+    ss = session_stop(root)
+    procs, proc = [], None
+    if target:
+        procs = ss.list_processes()
+        proc, err = ss.pick(procs, target, os.getpid())
+        if proc is None:
+            C.out("SKIP", f"不關 session：{err}")
+        else:
+            ok, why = ss.permit(lc, target, caller, root)
+            if not ok:
+                probs.append(f"關 {target} 被拒：{why}")
+            top = ss.launcher_shell(procs, proc, os.getpid()) or proc
+            gits = git_children(ss, procs, top["pid"])
+            if gits:
+                probs.append(f"{target} 有在跑的 git 子行程，不關：pid {', '.join(str(g['pid']) for g in gits)}；稍後重跑")
+    else:
+        C.out("SKIP", f"{cid} 沒有 owner，不關 session")
+    # card L#### D4 (a2-F09): reviewers of this card close with it; a refusal only warns, accept goes on
+    found = []
+    try:
+        procs = procs or ss.list_processes()
+        found = reviewer_sessions(ss, procs, cid)
+    except Exception as e:
+        C.out("WARN", f"列不出行程（{type(e).__name__}），不關 reviewer-{cid}；收件照做")
+    reviewers = []
+    for name in [n for n in found if n != target]:
+        rp, err = ss.pick(procs, name, os.getpid())
+        ok, why = ss.permit(lc, name, caller, root) if rp else (False, err)
+        gits = git_children(ss, procs, (ss.launcher_shell(procs, rp, os.getpid()) or rp)["pid"]) if ok else []
+        if not ok:
+            C.out("WARN", f"不關 {name}：{why}")
+        elif gits:
+            C.out("WARN", f"不關 {name}：有在跑的 git 子行程 pid {', '.join(str(g['pid']) for g in gits)}；稍後另關")
+        else:
+            reviewers.append(name)
+    if probs:
+        for x in probs:
+            C.out("FAIL", x)
+        C.out("FAIL", "未動檔")
+        return 1
+    verdict = C.one_line(a.verdict)
+    # wf-10: verdict plus the review file path go into the task card Log (a2-F16)
+    rv_rel = (D.REVIEW_DIR_REL / f"{cid}.md").as_posix()
+    rv_note = f"；審查 {rv_rel}" if (root / rv_rel).is_file() else ""
+    for x in forced:
+        C.out("WARN", f"{'' if a.apply else '乾跑：'}卡 Log 記 {x}")
+    if not a.apply:
+        C.out("OK", f"乾跑：{'' if already else '會把 ' + cid + ' 改 done、清 Waiting 與 Running、Log 寫收件；'}{'關 ' + target + '；' if proc else ''}"
+              f"{'關 ' + '、'.join(reviewers) + '；' if reviewers else ''}"
+              f"lead 卡 {lead.name} Running 拿掉 {cid}{''.join('、改 ' + k for k in lstate)}、Log 1 行"
+              f"{'；提交兩張卡、審查結果檔與 ' + str(len(adds)) + ' 個 --add 檔' if a.commit else ''}；加 --apply 才做")
+        # card L#### D1: accepting waives the check card, so the dry run has nothing to announce
+        return 0
+
+    done: list[str] = []
+    if not already:
+        qline = quota_log(root, "收工", str(c["head"].get("tier", "") or ""))
+        try:
+            def fn(ct: C.CardText):
+                ct.set_head("status", "done")
+                # a2-F17: done cards kept "交 review" in Now
+                ct.set_state("Now", f"done（收件 {C.now():%H:%M}）")
+                ct.set_state("Next", "")
+                # a2-F16 / D2 of card L####: a done card keeps no stale waits or running sessions
+                ct.set_state("Waiting", "")
+                ct.set_state("Running", "")
+                for x in forced:
+                    ct.append("Log", f"{C.stamp()} {x}")
+                ct.append("Log", f"{C.stamp()} {qline}")
+                ct.append("Log", f"{C.stamp()} 收件（{caller or 'lead'}）：{verdict}{rv_note}")
+            C.edit_card(p, fn, True)
+        except (OSError, C.CardError) as e:
+            return fail_midway(done, f"{cid} 改 done", str(e), "")
+        done.append(f"{cid} 改 done")
+    closed = ""
+    if proc:
+        sub = argparse.Namespace(name=target, card=str(lead), as_=caller, apply=True)
+        rc = ss.stop(sub, root, ss.list_processes, ss.kill_tree, procs=procs, note=False)
+        if rc != 0:
+            return fail_midway(done, f"關 {target}", f"結束碼 {rc}",
+                               f"session_stop --name {target} --card {card_id(lead)} --as {caller} --apply；"
+                               f"再 card.py do {card_id(lead)} --log \"收 {cid}\" --apply")
+        closed = f"；已關 {target}"
+        done.append(f"關 {target}")
+    for name in reviewers:  # one at a time through session_stop's own permit
+        sub = argparse.Namespace(name=name, card=str(lead), as_=caller, apply=True)
+        rc = ss.stop(sub, root, ss.list_processes, ss.kill_tree, procs=procs, note=False)
+        if rc != 0:
+            C.out("WARN", f"{name} 沒關成（結束碼 {rc}）；另跑 session_stop --name {name} --card {card_id(lead)} "
+                          f"--as {caller} --apply")
+            continue
+        closed += f"{'；已關 ' if not closed else '、'}{name}"
+        done.append(f"關 {name}")
+    try:
+        cur = C.read_card(lead)["state"].get("Running", "")
+        lead_update(lead, cid, f"收 {cid}：{verdict}{closed}", run_drop(cur, cid), lstate, lead_extra_log(a))
+    except (OSError, C.CardError) as e:
+        return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --log \"收 {cid}\" --apply")
+    C.out("OK", f"已收 {cid}{closed}；lead 卡 {lead.name} Running、Log 已寫")
+    C._card_do("card_check").trigger(root, p, True)  # card L#### C3: partial / blocked / failed -> check card draft
+    if not a.commit:
+        return 0
+    # L####: lead<N> accepted 10 cards without committing them; 22 files went in only at handoff
+    review = (root / D.REVIEW_DIR_REL / f"{cid}.md").resolve()
+    own = [p] if not already or not D.add_problems(root, [p]) else []  # a hand-done card may already be committed
+    files = own + [lead] + ([review] if review.is_file() and (not D.has_header(review) or not D.add_problems(root, [review]))
+                         else []) + adds
+    files = list(dict.fromkeys(files))
+    # the task card rides as --add-card: do skips other cards given by --add (a2-F18)
+    cards = [q for q in files if D.other_card(root, q, lead)]
+    ns = argparse.Namespace(id=str(lead), status=None, owner=None, log=None, decision=None, body=None, by=None,
+                            add=[str(q) for q in files if q not in cards], add_card=[str(q) for q in cards],
+                            commit=a.commit, apply=True,
+                            **{i.lower(): None for i in C.STATE_ITEMS})
+    rc = D.cmd_do(ns, root)
+    if rc != 0:
+        C.out("FAIL", f"收件已寫入、提交未完成（結束碼 {rc}）；照上一行補提交")
+        return 2
+    return 0
+
+
+def review_reason(root: Path, cid: str) -> str:
+    """First body line of the review file plus its path (card L####: lead<N> read 4 reviews in full before reject)."""
+    rel = (C._card_do().REVIEW_DIR_REL / f"{cid}.md").as_posix()
+    f = root / rel
+    try:
+        _, body = C.split_front(f.read_text(encoding="utf-8-sig"))
+    except OSError as e:
+        raise C.CardError(f"讀不到審查結果檔 {rel}：{e}") from e
+    first = next((ln.strip() for ln in body.splitlines() if ln.strip()), "")
+    return f"{first}（見 {rel}）" if first else f"見 {rel}"
+
+
+def cmd_reject(a, root: Path) -> int:
+    p = C.find_card(root, a.id)
+    lead = lead_card(root, a.lead)
+    cid = card_id(p)
+    h = C.read_card(p)["head"]
+    kind, old, why_force = h.get("kind", ""), h.get("status", ""), C.force_reason(a)
+    old_owner = h.get("owner", "")
+    probs: list[str] = []
+    forced: list[str] = []
+    selfp = C.self_close_problem(kind, old_owner, "reject", cid)  # card L####
+    if selfp:
+        probs.append(selfp)
+    # card L####: a2-F02 (reject reopened done cards); D3 (reject --from-review on a missing or stub review file)
+    why = C.move_problem(kind, old, "doing", "reject")
+    if why and not why_force:
+        probs.append(f"{why}；{C.FORCE_HINT}")
+    elif why:
+        forced.append(C.force_line(old, "doing", "reject", why_force))
+    reason = C.one_line(a.reason or "")
+    if getattr(a, "from_review", False):
+        rv = "" if kind in C.FREE_KINDS else C.review_problem(root, cid)
+        if rv and not why_force:
+            probs += [rv, f"補救：等 reviewer 寫完再重跑；不經審查就改用 --reason \"<原因>\"，或{C.FORCE_HINT}"]
+        elif rv:
+            forced.append(f"退回未附審查（{rv}）：{C.one_line(why_force)}")
+        else:
+            reason = "；".join(x for x in (reason, review_reason(root, cid)) if x)
+    if not reason and not probs:
+        raise C.CardError("--reason 是空的")
+    lstate, extra = lead_state(a), lead_extra_log(a)
+    probs += lead_state_problems(root, lead, lstate)
+    if probs:
+        for x in probs:
+            C.out("FAIL", x)
+        C.out("FAIL", "未動檔")
+        return 1
+    new_worker = getattr(a, "new_worker", False)
+    for x in forced:
+        C.out("WARN", f"{'' if a.apply else '乾跑：'}卡 Log 記 {x}")
+    if not a.apply:
+        C.out("OK", f"乾跑：會把 {cid} 改 doing{'、清 owner' if new_worker else ''}、Next 寫退回原因、Log 1 行；lead 卡 {lead.name}"
+              f"{''.join(' 改 ' + k + '、' for k in lstate)} Log {2 if extra else 1} 行；加 --apply 才做")
+        return 0
+    done: list[str] = []
+    try:
+        def fn(ct: C.CardText):
+            ct.set_head("status", "doing")
+            if new_worker:
+                ct.set_head("owner", "")
+            ct.set_state("Next", f"退回：{reason}；改完再交 review")
+            for x in forced:
+                ct.append("Log", f"{C.stamp()} {x}")
+            ct.append("Log", f"{C.stamp()} 退回{'（換人）' if new_worker else ''}：{reason}")
+        C.edit_card(p, fn, True)
+    except (OSError, C.CardError) as e:
+        return fail_midway(done, f"{cid} 改 doing", str(e), "")
+    done.append(f"{cid} 改 doing")
+    try:
+        lead_update(lead, cid, f"退回 {cid}：{reason}", None, lstate, extra)
+    except (OSError, C.CardError) as e:
+        return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --log \"退回 {cid}\" --apply")
+    C.out("OK", f"已退回 {cid}")
+    if new_worker:
+        C.out("OK", f"換人：開新 worker 用 card.py dispatch --card {cid} --lead {card_id(lead)} --apply")
+        if old_owner:
+            C.out("WARN", f"原 session {old_owner} 未關：session_stop.py --name {old_owner} --card {card_id(lead)} --apply")
+        return 0
+    # no program route reaches a live session: SendMessage is a session tool, the launcher only opens new ones (L####)
+    msg, owner = f"{cid} 退回，見卡 Next", C.read_card(p)["head"].get("owner", "")
+    C.out("WARN", f"通知未送（card.py 沒有送訊管道）；照貼：{send_line(owner or '<session>', msg)}" if owner
+          else f"通知未送：卡的 owner 是空的；查 lead 卡 Running 找 session，換掉 <session> 照貼：{send_line('<session>', msg)}")
+    return 0
+
+
+def send_line(to: str, msg: str) -> str:
+    """One SendMessage call the caller pastes as is (card L#### D4)."""
+    return f"SendMessage({json.dumps({'to': to, 'message': msg}, ensure_ascii=False)})"
+
+
+# ---------------------------------------------------------------- send-review
+
+def cmd_send_review(a, root: Path) -> int:
+    """Task card Log 1 line after launch.py reviewer (a2-F16: the 送審 line was only on the lead card)."""
+    p = C.find_card(root, a.id)
+    cid = card_id(p)
+    name = C.one_line(a.reviewer)
+    if not name or re.search(r"\s", a.reviewer.strip()):
+        raise C.CardError("--reviewer 要給 session 名，不可含空白")
+    rv_rel = (C._card_do().REVIEW_DIR_REL / f"{cid}.md").as_posix()
+    line = f"{C.stamp()} 送審（{name}）：結果檔 {rv_rel}"
+    C.edit_card(p, lambda ct: ct.append("Log", line), a.apply)
+    C.out("OK", f"{'已加' if a.apply else '乾跑：會加'} {p.name} Log：{line}" + ("" if a.apply else "；加 --apply 才做"))
+    return 0

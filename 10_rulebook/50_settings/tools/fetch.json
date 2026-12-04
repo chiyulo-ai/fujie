@@ -1,0 +1,23 @@
+{
+  "table": "tools.fetch",
+  "title": "抓外部資料",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.fetch.min_interval_sec",
+      "name": "External data fetch interval",
+      "kind": "value",
+      "value": 1.0,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools",
+          "verify": "抓取程式以 load_value 讀"
+        }
+      ],
+      "source": "sr-14",
+      "note": "單位秒；單執行緒"
+    }
+  ]
+}

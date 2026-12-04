@@ -1,0 +1,39 @@
+{
+  "table": "tools.session-stop",
+  "title": "工具 session-stop：關 session",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.session-stop.image_name",
+      "name": "Recognized executables",
+      "kind": "value",
+      "value": "claude.exe",
+      "status": "retired",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/session-stop/session_stop.py",
+          "verify": "行程名或命令列是 claude"
+        }
+      ],
+      "source": "新夾現況",
+      "note": "Stop-Session.ps1 已不用；現行 session_stop.py 以寫死的 CLAUDE_RE 認行程，不讀本筆（2026-11-22）"
+    },
+    {
+      "id": "tools.session-stop.dry_run_default",
+      "name": "Dry run by default",
+      "kind": "value",
+      "value": true,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/session-stop/session_stop.py",
+          "verify": "--apply 才關"
+        }
+      ],
+      "source": "contract 第 3 節",
+      "note": ""
+    }
+  ]
+}

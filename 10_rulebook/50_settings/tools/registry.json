@@ -1,0 +1,340 @@
+{
+  "table": "tools",
+  "title": "跨工具的登記表：埠、外部套件",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.ports",
+      "name": "Local service ports",
+      "kind": "map",
+      "value": {
+        "dashboard": {
+          "port": "47880-47889",
+          "use": "儀表板（只聽 127.0.0.1）；已在跑就沿用"
+        },
+        "language_learner": {
+          "port": "8765",
+          "use": "sample-learner 本機 server（code/server.py 預設埠）"
+        },
+        "language_learner_e2e": {
+          "port": "8797",
+          "use": "sample-learner 端到端測試（code/10_測試/v2_scenarios，可用 E2E_PORT 改）"
+        },
+        "chrome_profile": {
+          "port": "9230",
+          "use": "chrome-profile 開 chrome-4 設定檔的遠端偵錯埠（CDP，127.0.0.1）；避開 sample-learner 的 9222-9226"
+        }
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/dashboard/app/core/server.py",
+          "verify": "PORTS = range(47880, 47890)"
+        },
+        {
+          "at": "30_workspace/30_projects/10_learning/sample-learner/code/server.py",
+          "verify": "預設 8765"
+        },
+        {
+          "at": "20_shared/30_tools/cli/chrome-profile/chrome_profile.py",
+          "verify": "DEBUG_PORT = 9230"
+        }
+      ],
+      "source": "be-05；新夾現況",
+      "note": "新服務先登記再用"
+    },
+    {
+      "id": "tools.external",
+      "name": "External tools and packages",
+      "kind": "list",
+      "value": [
+        {
+          "name": "python",
+          "url": "https://www.python.org/",
+          "license": "PSF-2.0",
+          "version": "3.14.5",
+          "use": "工具與 hook 的執行環境",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "pytest",
+          "url": "https://pytest.org/",
+          "license": "MIT",
+          "version": "9.1.0",
+          "use": "Python 測試",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "pre-commit",
+          "url": "https://pre-commit.com/",
+          "license": "MIT",
+          "version": "4.6.0",
+          "use": "提交前檢查框架",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "gitleaks",
+          "url": "https://github.com/gitleaks/gitleaks",
+          "license": "MIT",
+          "version": "8.30.1",
+          "use": "機密掃描",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "Python-Markdown",
+          "url": "https://python-markdown.github.io/",
+          "license": "BSD-3-Clause",
+          "version": "3.10.3",
+          "use": "Markdown 轉 HTML",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "pywinpty",
+          "url": "https://github.com/andfoy/pywinpty",
+          "license": "MIT",
+          "version": "3.1.2",
+          "use": "usage-screen 開互動 claude 讀 /usage 畫面（ConPTY）",
+          "mode": "external",
+          "added": "2026-11-28",
+          "owner": "lead"
+        },
+        {
+          "name": "node",
+          "url": "https://nodejs.org/",
+          "license": "MIT",
+          "version": "24.18.0",
+          "use": "瀏覽器驅動與 .mjs 工具的執行環境",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "playwright",
+          "url": "https://playwright.dev/",
+          "license": "Apache-2.0",
+          "version": "1.61.1",
+          "use": "browser-driver 驅動瀏覽器",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "pywinpty",
+          "url": "https://github.com/andfoy/pywinpty",
+          "license": "MIT",
+          "version": "3.1.2",
+          "use": "儀表板終端機（放在 vendor_py）",
+          "mode": "copy",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "xterm.js",
+          "url": "https://xtermjs.org/",
+          "license": "MIT",
+          "version": "unknown",
+          "use": "儀表板終端機畫面（放在 web/vendor，含 addon-fit）",
+          "mode": "copy",
+          "added": "2026-11-22",
+          "owner": "lead"
+        },
+        {
+          "name": "beautifulsoup4",
+          "url": "https://www.crummy.com/software/BeautifulSoup/",
+          "license": "MIT",
+          "version": "4.15.0",
+          "use": "travel 專案（30_workspace/30_projects/30_travel/sample-trip）",
+          "mode": "external",
+          "added": "2026-11-22",
+          "owner": "lead",
+          "source": "W13 交件 2026-11-22"
+        },
+        {
+          "name": "Anthropic Messages API",
+          "url": "https://platform.claude.com/docs/en/api/messages",
+          "license": "vendor-terms",
+          "version": "2026-10-21",
+          "use": "clean_review.py 乾淨審查（每次上限 1 美元；卡 L####）",
+          "mode": "external",
+          "added": "2026-11-24",
+          "owner": "lead"
+        },
+        {
+          "name": "anthropics/skills docx scripts",
+          "url": "10_rulebook/80_library/external/anthropics-skills/source.md",
+          "license": "Apache-2.0",
+          "version": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+          "use": "docx skill 的 validate.py、merge_runs.py、comment.py（放 20_shared/30_tools/skills/docx/third_party；卡 L####）",
+          "mode": "copy",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "Microsoft 365 Apps（Excel、Word）",
+          "url": "https://www.microsoft.com/microsoft-365",
+          "license": "vendor-terms",
+          "version": "16.0.20625.20108",
+          "use": "office-com 以 COM 重算 xlsx、改 docx 留修訂（卡 L####、L####）；使用者既有訂閱，不另付費",
+          "mode": "external",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "openpyxl",
+          "url": "https://foss.heptapod.net/openpyxl/openpyxl",
+          "license": "MIT",
+          "version": "3.1.5",
+          "use": "xlsx skill 寫試算表；office-com 掃公式",
+          "mode": "external",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "python-docx",
+          "url": "https://github.com/python-openxml/python-docx",
+          "license": "MIT",
+          "version": "1.2.0",
+          "use": "office-com 測試自建 docx fixture",
+          "mode": "external",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "pywin32",
+          "url": "https://github.com/mhammond/pywin32",
+          "license": "PSF-2.0",
+          "version": "312",
+          "use": "office-com 呼叫 Excel、Word COM",
+          "mode": "external",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "lxml",
+          "url": "https://lxml.de/",
+          "license": "BSD-3-Clause",
+          "version": "6.1.1",
+          "use": "docx third_party validate.py 的 XSD 驗證",
+          "mode": "external",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "defusedxml",
+          "url": "https://github.com/tiran/defusedxml",
+          "license": "PSF-2.0",
+          "version": "0.7.1",
+          "use": "docx third_party 腳本解析 XML",
+          "mode": "external",
+          "added": "2026-11-25",
+          "owner": "lead"
+        },
+        {
+          "name": "pypdf",
+          "url": "https://github.com/py-pdf/pypdf",
+          "license": "BSD-3-Clause",
+          "version": "6.15.0",
+          "use": "pdf-kit 讀頁數、取字、合併、分割、填表單（卡 L####）",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "pypdfium2",
+          "url": "https://github.com/pypdfium2-team/pypdfium2",
+          "license": "BSD-3-Clause, Apache-2.0",
+          "version": "5.10.1",
+          "use": "pdf-kit to-images 把頁轉成 PNG 給 AI 讀圖（卡 L####）",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "Pillow",
+          "url": "https://github.com/python-pillow/Pillow",
+          "license": "MIT-CMU",
+          "version": "12.3.0",
+          "use": "pdf-kit 縮圖、切段；測試自建掃描型 fixture（卡 L####）",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "Android SDK",
+          "url": "https://developer.android.com/studio",
+          "license": "vendor-terms",
+          "version": "build-tools 37.0.0、platform-tools 37.0.0、platforms android-36.1",
+          "use": "android-release 建置 APK（%LOCALAPPDATA%\\Android\\Sdk；卡 L#### 審查）",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "JetBrains Runtime（Android Studio 內附 JDK）",
+          "url": "https://github.com/JetBrains/JetBrainsRuntime",
+          "license": "GPL-2.0-with-classpath-exception",
+          "version": "21.0.10（Android Studio 2025.3.4，build 253.32098.37.2534.15336583）",
+          "use": "android-release 的 JAVA_HOME（C:\\Program Files\\Android\\Android Studio\\jbr；ad-02）；外部呼叫，不複製進夾",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "adb",
+          "url": "https://developer.android.com/tools/adb",
+          "license": "vendor-terms",
+          "version": "1.0.41（platform-tools 37.0.0-14910828）",
+          "use": "android-release 裝機；問過使用者才裝（Android SDK platform-tools）",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "aapt2",
+          "url": "https://developer.android.com/tools/aapt2",
+          "license": "vendor-terms",
+          "version": "2.20-15087165（build-tools 37.0.0）",
+          "use": "android-release 核 APK 版號（Android SDK build-tools 最新版）",
+          "mode": "external",
+          "added": "2026-11-26",
+          "owner": "lead"
+        },
+        {
+          "name": "Google Chrome",
+          "url": "https://www.google.com/chrome/",
+          "license": "vendor-terms",
+          "version": "158.0.8127.37",
+          "use": "chrome-profile 以 chrome-4 設定檔啟動（卡 L####）。自動更新，版號為 2026-12-01 實機讀數",
+          "mode": "external",
+          "added": "2026-12-01",
+          "owner": "lead"
+        }
+      ],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "python、node、pip、npm",
+          "verify": "實機版本 2026-11-22 查"
+        },
+        {
+          "at": "10_rulebook/20_engineering/architecture.md",
+          "verify": "ar-16 欄位"
+        }
+      ],
+      "source": "ar-16；lead 2026-11-22",
+      "note": "xterm.js 版本未查到，ar-external-registry 會判 FAIL；補版本後改 applied。check-jsonschema 引進時另登記"
+    }
+  ]
+}

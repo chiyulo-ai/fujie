@@ -1,0 +1,632 @@
+{
+  "_note": "guard 與 check 的登記表。條文的〔guard: 名〕〔check: 名〕都要在這裡有 1 筆。rules 由 check.py --sync-registry --apply 從條文標記回填；impl、test 是相對根的路徑，# 後面是檔內的位置。由 check.py 的 enforcement-registry 項驗證。",
+  "version": 1,
+  "entries": [
+    {
+      "name": "root-allowlist",
+      "kind": "check",
+      "rules": [
+        "pl-02"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#root-allowlist",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "根目錄只有白名單內的夾與檔（設定 common.layout.root_allowlist）。"
+    },
+    {
+      "name": "autoload-files",
+      "kind": "guard",
+      "rules": [
+        "pl-06"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#autoload-files",
+        "20_shared/30_tools/cli/check/git-hooks/pre-commit"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "夾內沒有會自動載入的指示檔與 .claude/skills、.claude/agents（封存、垃圾夾、第三方套件除外）。"
+    },
+    {
+      "name": "filename-chars",
+      "kind": "check",
+      "rules": [
+        "nm-02"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#filename-chars",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "檔名與夾名只用 ASCII 英數字與 - _ .（例外：設定 common.layout.naming_exempt_paths）。"
+    },
+    {
+      "name": "text-encoding",
+      "kind": "check",
+      "rules": [
+        "co-08",
+        "fm-05"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#text-encoding",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "文字檔是 UTF-8 無 BOM。"
+    },
+    {
+      "name": "md-frontmatter",
+      "kind": "check",
+      "rules": [
+        "fm-02",
+        "fm-04"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#md-frontmatter",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "每個 .md 有可解析的檔頭；type、title、status 有值；status 在值域；deprecated 要有 superseded_by。"
+    },
+    {
+      "name": "git-forbidden-files",
+      "kind": "guard",
+      "rules": [
+        "lc-10"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#git-forbidden-files",
+        "20_shared/30_tools/cli/check/git-hooks/pre-commit"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "機密、帳密夾等不進 git 的樣式（設定 common.git.untracked_patterns）與超過 common.git.max_file_mb 的檔不在 git 追蹤範圍內。"
+    },
+    {
+      "name": "rule-format",
+      "kind": "check",
+      "rules": [
+        "gv-05"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#rule-format",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "規章檔：檔頭、3 段標題、條號字首與不重複、Brief 與 Core 的字數與條數、Reference 小標對得到條號。"
+    },
+    {
+      "name": "rule-xref",
+      "kind": "check",
+      "rules": [
+        "gv-02"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#rule-xref",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "規章與卡裡出現的條號與 <卷>/<份> 都存在。"
+    },
+    {
+      "name": "settings-ref",
+      "kind": "check",
+      "rules": [
+        "gv-04"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#settings-ref",
+        "20_shared/30_tools/cli/settings/settings.py"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "規章寫的「照設定 `<id>`」都查得到；並呼叫 settings.py check 驗子表。"
+    },
+    {
+      "name": "settings-planned-used",
+      "kind": "check",
+      "rules": [
+        "gv-04"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#settings-planned-used",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "設定 status 是 planned，但 where.at 指的程式（tests 除外）已寫到該 id，列 WARN：多半已落實，status 要改 applied（卡 L####）。"
+    },
+    {
+      "name": "origins",
+      "kind": "check",
+      "rules": [
+        "gv-07"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#origins",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "每個條號在 origins/<卷>.md 第 1 表恰有 1 列。"
+    },
+    {
+      "name": "verified-stale",
+      "kind": "check",
+      "rules": [
+        "gv-19"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#verified-stale",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "列出未審與審後又改過的規章（只列不算錯）。"
+    },
+    {
+      "name": "enforcement-registry",
+      "kind": "check",
+      "rules": [
+        "gv-10"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#enforcement-registry",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "規章的 guard、check 標記都有登記；登記的實作與測試存在；沒有條文引用的登記列 WARN。"
+    },
+    {
+      "name": "no-model-names",
+      "kind": "check",
+      "rules": [
+        "rs-01"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#no-model-names",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "規章、角色檔、卡裡不出現具體型號。"
+    },
+    {
+      "name": "banned-words",
+      "kind": "check",
+      "rules": [
+        "ex-05"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#banned-words",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "10_rulebook 的 Markdown 禁用詞（設定 common.reply.banned_words）：列出全部命中與統計，只報告不擋。"
+    },
+    {
+      "name": "stale-paths",
+      "kind": "check",
+      "rules": [
+        "pl-16"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#stale-paths",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "非封存、非垃圾夾、非底稿、非 build 的文字檔裡不出現舊路徑。"
+    },
+    {
+      "name": "role-file",
+      "kind": "check",
+      "rules": [
+        "ro-08"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#role-file",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "60_roles 的角色檔：檔頭（type、tier、rules）與用在、不用在、做事步驟 3 段；tier 只用 4 個等級名。"
+    },
+    {
+      "name": "role-registry",
+      "kind": "check",
+      "rules": [
+        "ro-12"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#role-registry",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "imported 底下每個角色在來源名冊有 1 列；網址、commit、授權、狀態不空。"
+    },
+    {
+      "name": "card-schema",
+      "kind": "check",
+      "rules": [
+        "ct-02",
+        "wf-02"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#card-schema",
+        "20_shared/30_tools/cli/card/card.py"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "卡照共同約定第 7 節：有 cli/card/card.py 就用它的 lint，否則用內建規則。"
+    },
+    {
+      "name": "report-format",
+      "kind": "check",
+      "rules": [
+        "ex-18"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#report-format",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "卡的 Result 段第 1 行照回報首行格式（不合 FAIL）；首行 done 時證據行、審查結果檔的「過」行要含指令、路徑或 commit hash（不合 WARN）。"
+    },
+    {
+      "name": "must-list",
+      "kind": "check",
+      "rules": [
+        "an-07"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#must-list",
+      "test": "20_shared/30_tools/cli/check/tests/test_must_list.py",
+      "how": "lead 卡起始日後的使用者 Log 行要標 M 號或〔無交辦〕；Must 段格式不合、done 無證據、有 target 未達 target × common.must.target_ratio 列 FAIL。"
+    },
+    {
+      "name": "scope-write",
+      "kind": "check",
+      "rules": [
+        "wf-08"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#scope-write",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "status 是 review 的卡：提交訊息含卡號、或改到該卡檔的提交，改到的檔要在 Scope「可寫」內（卡夾不判）；不合 WARN。"
+    },
+    {
+      "name": "card-moves",
+      "kind": "check",
+      "rules": [
+        "wf-02"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#card-moves",
+      "test": "20_shared/30_tools/cli/check/tests/test_card_moves.py",
+      "how": "事後找閘門擋不到的卡狀態轉換：(a) 卡 owner 自己收件或退回，(b) 收件的 lead 卡不是派工的 lead 卡，(c) 轉換表走不到的轉換（→done 多於收件行、離開 done 沒強制轉換）；WARN。"
+    },
+    {
+      "name": "evidence",
+      "kind": "check",
+      "rules": [
+        "wf-09"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#evidence",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "status 是 review 或 done 的卡：Result 不空，且含提交 hash、測試結果或存在的路徑。"
+    },
+    {
+      "name": "handoff",
+      "kind": "check",
+      "rules": [
+        "ct-07"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#handoff",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "previous 有值的卡：owner 有值且和 previous 不同。"
+    },
+    {
+      "name": "decisions-append",
+      "kind": "check",
+      "rules": [
+        "ct-02"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#decisions-append",
+      "test": "20_shared/30_tools/cli/check/tests/test_decisions_append.py",
+      "how": "卡的 Decisions 只加不改：暫存區對 HEAD，舊行不見了列 WARN；card.py trim 搬進 cards/history/_<卡檔名> 的新增行不算。"
+    },
+    {
+      "name": "reply-shape",
+      "kind": "check",
+      "rules": [
+        "ex-06"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#reply-shape",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "存下的最後回覆：首行 HH:mm、行數（設定 common.reply.max_lines）；只統計。"
+    },
+    {
+      "name": "launch-settings",
+      "kind": "check",
+      "rules": [
+        "an-04"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#launch-settings",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "每個角色設定檔 JSON 可解析，有不停頓那組鍵值與開、關 session 的 3 種放行規則。"
+    },
+    {
+      "name": "schedule",
+      "kind": "check",
+      "rules": [
+        "an-13",
+        "mc-05"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#schedule",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "這台機器上本系統建的排程（名字以 AI- 開頭）和設定 common.schedule.registered 一致；筆電最多 1 個。"
+    },
+    {
+      "name": "machine-rules",
+      "kind": "check",
+      "rules": [
+        "mc-01"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#machine-rules",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "50_machines 底下每個機器夾有 rules.md，且含用途、shell、路徑、電源、更新 5 個小節。"
+    },
+    {
+      "name": "ar-dep-direction",
+      "kind": "check",
+      "rules": [
+        "ar-05"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#ar-dep-direction",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "components 底下的程式不引用 30_workspace、30_projects。"
+    },
+    {
+      "name": "co-header",
+      "kind": "check",
+      "rules": [
+        "co-01"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#co-header",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "程式檔前 10 行有用途、用法、結束碼（Purpose:、Usage:、Exit codes: 或 用途、用法、結束碼）。"
+    },
+    {
+      "name": "co-no-abs-path",
+      "kind": "check",
+      "rules": [
+        "co-07"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#co-no-abs-path",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "程式檔（tests 除外）的字串不以磁碟代號、/home/、/Users/ 開頭。"
+    },
+    {
+      "name": "co-bat-ascii",
+      "kind": "check",
+      "rules": [
+        "co-09"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#co-bat-ascii",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": ".bat、.cmd 只用 ASCII。"
+    },
+    {
+      "name": "te-no-real-path",
+      "kind": "check",
+      "rules": [
+        "te-02"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#te-no-real-path",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "tests 的程式不用真路徑：磁碟代號開頭的字串、/home/、/Users/、Path.home()、expanduser(、40_identity。"
+    },
+    {
+      "name": "fe-no-external",
+      "kind": "check",
+      "rules": [
+        "fe-08"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#fe-no-external",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": ".html、.css 不載入外部的 script、link、iframe、@import、url()。"
+    },
+    {
+      "name": "be-loopback-only",
+      "kind": "check",
+      "rules": [
+        "be-03"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#be-loopback-only",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "程式不綁 0.0.0.0，也不用空字串當主機。"
+    },
+    {
+      "name": "dl-pinned-deps",
+      "kind": "check",
+      "rules": [
+        "dl-03"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#dl-pinned-deps",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "requirements*.txt 每行有 ==；package.json 的版本不用 ^ ~ * > < latest。"
+    },
+    {
+      "name": "dl-commit-msg",
+      "kind": "check",
+      "rules": [
+        "dl-07"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#dl-commit-msg",
+        "20_shared/30_tools/cli/check/git-hooks/commit-msg"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "提交訊息首行 <類型>:<範圍>-<改了什麼>（commit-msg 階段查訊息檔；平時查最後 1 筆提交）。"
+    },
+    {
+      "name": "denylist",
+      "kind": "check",
+      "rules": [
+        "gv-16"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#denylist",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "呼叫 cli/denylist/denylist.py check：禁止清單與各家權限設定一致。"
+    },
+    {
+      "name": "bundles",
+      "kind": "check",
+      "rules": [
+        "gv-09"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#bundles",
+        "20_shared/30_tools/cli/bundle/bundle.py"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "呼叫 cli/bundle/bundle.py <組合> --check：6 種組合的字數不超過上限。"
+    },
+    {
+      "name": "source-card",
+      "kind": "check",
+      "rules": [
+        "sr-06",
+        "sr-10"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#source-card",
+        "20_shared/30_tools/cli/library/library.py"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "呼叫 cli/library/library.py check：來源卡必填欄、原檔雜湊、檢查期。"
+    },
+    {
+      "name": "library-index",
+      "kind": "check",
+      "rules": [
+        "sr-09"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/check.py#library-index",
+        "20_shared/30_tools/cli/library/library.py"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "呼叫 cli/library/library.py index（乾跑）：index.md 是程式產生的最新版。"
+    },
+    {
+      "name": "secret-scan",
+      "kind": "guard",
+      "rules": [
+        "sc-10"
+      ],
+      "impl": [
+        "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+        ".gitleaks.toml"
+      ],
+      "test": "20_shared/30_tools/cli/check/tests/test_precommit.py",
+      "how": "提交前 gitleaks 掃暫存區（gitleaks git --pre-commit --staged），找到機密就擋下提交"
+    },
+    {
+      "name": "pre-commit-check",
+      "kind": "guard",
+      "rules": [
+        "dl-09"
+      ],
+      "impl": "20_shared/30_tools/cli/check/git-hooks/pre-commit",
+      "test": "20_shared/30_tools/cli/check/tests/test_precommit.py",
+      "how": "提交前跑 check.py --precommit --strict 與提交訊息格式，有 FAIL 就擋下提交"
+    },
+    {
+      "name": "identity-read",
+      "kind": "guard",
+      "rules": [
+        "au-08",
+        "sc-03"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#identity-read",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist",
+      "how": "禁止清單產生的權限規則擋下讀取帳密夾與機密檔"
+    },
+    {
+      "name": "no-direct-delete",
+      "kind": "guard",
+      "rules": [
+        "lc-01"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#no-direct-delete",
+        "20_shared/30_tools/cli/denylist/denylist.py",
+        "20_shared/30_tools/cli/safe-delete/safe_delete.py"
+      ],
+      "test": "20_shared/30_tools/cli/safe-delete/tests/test_safe_delete.py",
+      "how": "禁止清單擋下 Remove-Item、rm、del 等直接刪除；刪除改用 safe-delete 搬進垃圾夾"
+    },
+    {
+      "name": "push",
+      "kind": "guard",
+      "rules": [
+        "au-04",
+        "dl-08"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#push",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist",
+      "how": "禁止清單產生的權限規則擋下 git push"
+    },
+    {
+      "name": "project-exceptions-edit",
+      "kind": "guard",
+      "rules": [
+        "au-05"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#project-exceptions-edit",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist/tests/test_project_exceptions.py",
+      "how": "sub-lead、worker、reviewer、baseline 的 permissions.deny 擋 Edit(**/exceptions.json)；hook 擋寫登記的例外檔，lead 要授權"
+    },
+    {
+      "name": "protected-shell-write",
+      "kind": "guard",
+      "rules": [
+        "au-06"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#protected-shell-write",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist/tests/test_project_exceptions.py",
+      "how": "sub-lead、worker 用 Bash、PowerShell 的寫入動詞或轉向寫 10_rulebook、exceptions.json、cli/denylist、10_agents 時 hook 擋；只比對指令文字，半擋"
+    },
+    {
+      "name": "project-exceptions",
+      "kind": "check",
+      "rules": [
+        "au-05"
+      ],
+      "impl": "20_shared/30_tools/cli/denylist/denylist.py#active_exceptions",
+      "test": "20_shared/30_tools/cli/denylist/tests/test_project_exceptions.py",
+      "how": "denylist.py check、exceptions：project_exceptions 結構；hash 不符、hold、consent 找不到、釘點或驗證檔未提交＝不生效並 WARN；共用 allow 與角色檔 allow 含專案或 scratch 卡號路徑＝FAIL"
+    },
+    {
+      "name": "no-skip-hooks",
+      "kind": "guard",
+      "rules": [
+        "dl-09"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#no-skip-hooks",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist",
+      "how": "禁止清單擋下帶 --no-verify 的 git 指令；git commit -n、core.hooksPath 不擋，靠 AI 審查"
+    },
+    {
+      "name": "schedule-deny",
+      "kind": "guard",
+      "rules": [
+        "au-04"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#schedule-deny",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist",
+      "how": "禁止清單擋下建排程、服務、開機啟動項；執行登記過的註冊腳本也擋，只有 lead 卡 Decisions 有使用者當次同意行、排程名在 common.schedule.registered 時放行 1 次"
+    },
+    {
+      "name": "paid-guard",
+      "kind": "guard",
+      "rules": [
+        "au-04"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#paid-guard",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/10_agents/claude-code/hooks/tests/test_pay_guard.py",
+      "how": "禁止清單與 pay_guard hook 擋下花錢的動作"
+    },
+    {
+      "name": "stop-gate",
+      "kind": "guard",
+      "rules": [
+        "an-01",
+        "wf-20"
+      ],
+      "impl": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
+      "test": "20_shared/10_agents/claude-code/hooks/tests/test_stop_gate.py",
+      "how": "收工閘門 hook：卡上還有 Next 就擋下回合結束；worker、reviewer 寫過卡而之後沒用 SendMessage 回報，擋 1 次"
+    },
+    {
+      "name": "outside-root-write",
+      "kind": "guard",
+      "rules": [
+        "au-09"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#outside-root-write",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/10_agents/claude-code/hooks/tests/test_pay_guard.py",
+      "how": "pay_guard hook 只擋 Write、Edit、NotebookEdit 寫根目錄外；shell 指令與夾內公司、個人、封存區不擋；暫存夾與 except 列的夾放行（出廠空清單）"
+    }
+  ]
+}

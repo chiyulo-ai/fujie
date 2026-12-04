@@ -1,0 +1,14 @@
+{
+  "commands": {
+    "build": null,
+    "run": null,
+    "test": null
+  },
+  "checks": [
+    {
+      "id": "S1",
+      "what": "<程式能判真假的規定>",
+      "verify": "<查法：指令或程式>"
+    }
+  ]
+}

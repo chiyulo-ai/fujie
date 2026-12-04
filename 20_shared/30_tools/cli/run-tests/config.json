@@ -1,0 +1,17 @@
+{
+  "_note": "run_tests.py 的清單。路徑相對根、posix 寫法。",
+  "skip_dir_names": [".git", "node_modules", ".venv", "venv", "vendor", "vendor_py", "__pycache__", ".pytest_cache", ".gradle", "build", "probe"],
+  "skip_dir_prefixes": ["90_archive", "20_shared/90_trash", "20_shared/20_work/scratch", "20_shared/40_identity", "20_shared/60_review/history"],
+  "projects_prefix": "30_workspace",
+  "extra_test_dirs": [],
+  "skip_marker": "DO-NOT-RUN|不得納入回歸",
+  "default_timeout_sec": 900,
+  "exclude": {
+    "20_shared/30_tools/components/ui/tests/mic.test.mjs": "需要 Edge headless 與 CDP（瀏覽器）"
+  },
+  "env_tmp": {
+    "20_shared/30_tools/cli/cred/tests/cred.test.mjs": "CRED_FAKE_TMP",
+    "20_shared/30_tools/cli/cred/tests/store.test.mjs": "CRED_TEST_TMP"
+  },
+  "pwsh_tmp_params": ["Tmp", "TempDir", "Scratch", "WorkDir"]
+}

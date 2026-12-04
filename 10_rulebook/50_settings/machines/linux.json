@@ -1,0 +1,103 @@
+{
+  "table": "machines.linux",
+  "title": "Linux／macOS 機：通用樣本（照你的機器改）",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "machines.linux.shell",
+      "name": "shell",
+      "kind": "value",
+      "value": "Bash",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/linux/rules.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "通用樣本",
+      "note": "macOS 預設是 zsh"
+    },
+    {
+      "id": "machines.linux.state",
+      "name": "State",
+      "kind": "value",
+      "value": "樣本：還沒接進來",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/linux/rules.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "通用樣本",
+      "note": "接進來後改成使用中，並在 20_shared/50_machines/linux/ 建 README.md、rules.md（mc-01）"
+    },
+    {
+      "id": "machines.linux.schedule_host",
+      "name": "Runs scheduled jobs",
+      "kind": "value",
+      "value": false,
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/50_machines/linux/rules.md",
+          "verify": "規則文字"
+        }
+      ],
+      "source": "通用樣本",
+      "note": "要這台跑排程才改 true（mc-05）"
+    },
+    {
+      "id": "machines.linux.card_prefix",
+      "name": "Card ID prefix",
+      "kind": "value",
+      "value": "X",
+      "status": "applied",
+      "implements": "common.card.id_prefix",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "字首"
+        }
+      ],
+      "source": "通用樣本",
+      "note": "card.py 在非 Windows 機器找不到對應 hostname 時套用本表"
+    },
+    {
+      "id": "machines.linux.hostname",
+      "name": "Hostname",
+      "kind": "value",
+      "value": "",
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "依主機名稱判定是哪一台"
+        }
+      ],
+      "source": "通用樣本",
+      "note": "值未填：在該台跑 hostname 後補"
+    },
+    {
+      "id": "machines.linux.timers",
+      "name": "Scheduled jobs on this machine",
+      "kind": "list",
+      "value": [],
+      "status": "planned",
+      "implements": "",
+      "where": [
+        {
+          "at": "systemctl --user list-timers",
+          "verify": "只有登記的"
+        }
+      ],
+      "source": "通用樣本；au-04",
+      "note": "每建 1 個要使用者當次同意"
+    }
+  ]
+}

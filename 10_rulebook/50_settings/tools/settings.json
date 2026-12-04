@@ -1,0 +1,98 @@
+{
+  "table": "tools.settings",
+  "title": "工具 settings：設定子表查詢",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "tools.settings.table_max_entries",
+      "name": "Max entries per table",
+      "kind": "value",
+      "value": 40,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/settings/settings.py",
+          "verify": "check 讀本筆"
+        }
+      ],
+      "source": "設計 final2 第 8 節",
+      "note": ""
+    },
+    {
+      "id": "tools.settings.summary_max_lines",
+      "name": "Role summary max lines",
+      "kind": "value",
+      "value": 10,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/settings/settings.py",
+          "verify": "summary 讀本筆"
+        }
+      ],
+      "source": "設計 final2 第 8 節",
+      "note": ""
+    },
+    {
+      "id": "tools.settings.index_max_lines",
+      "name": "Index max lines",
+      "kind": "value",
+      "value": 60,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/settings/settings.py",
+          "verify": "check 讀本筆"
+        }
+      ],
+      "source": "設計 final2 第 8 節",
+      "note": ""
+    },
+    {
+      "id": "tools.settings.roles",
+      "name": "Summary roles",
+      "kind": "list",
+      "value": [
+        "lead",
+        "sub-lead",
+        "worker",
+        "reviewer"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/settings/settings.py",
+          "verify": "summary 讀本筆"
+        }
+      ],
+      "source": "W06 任務",
+      "note": ""
+    },
+    {
+      "id": "tools.settings.rule_volumes",
+      "name": "Volumes scanned by settings-ref",
+      "kind": "list",
+      "value": [
+        "00_general",
+        "10_collaboration",
+        "20_engineering",
+        "30_data",
+        "40_domains"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/settings/settings.py",
+          "verify": "check 的 settings-ref 讀本筆"
+        }
+      ],
+      "source": "contract 第 5 節；lead 2026-11-22",
+      "note": ""
+    }
+  ]
+}
