@@ -50,7 +50,7 @@ Without the third pack, `check.py` always reports 3 FAILs (`enforcement-registry
 位階：Charter ＞ 規章 ＞ 區規則（`rules.md`）＞ 專案定義（`definition.md`）＞ 卡。先讀：`10_rulebook/charter.md`、`10_rulebook/README.md`、`10_rulebook/glossary.md`。
 
 ## 需要哪些能力 What you need
-- 不必寫程式，但要會開終端機、看懂 AI 回報；要讀得懂 Markdown、JSON 與終端機輸出。
+- 不必寫程式，但要看懂 AI 回報；要讀得懂 Markdown、JSON 與終端機輸出。
 - 會開終端機、裝軟體：Python 3.11 以上、git、gitleaks、pre-commit（見「安裝細節」第 1 步）。
 - 會基本 git：clone、看狀態、commit。
 - 會改 JSON 設定檔：模型等級、額度、機器規則（見「原作者的個人設定」）。
