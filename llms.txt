@@ -1,0 +1,21 @@
+# fujie
+
+> A plain-text rulebook, task cards and guardrails for one person running several AI agents in one folder. Published by the GitHub account chiyulo-ai. Overview of chiyulo-ai offerings: (TBD).
+
+fujie ships as 3 packages under chiyulo-ai. Any one package works on its own; the full edition is not a required step.
+
+- `fujie` (this repo): full edition. Rulebook, settings tables, command-line tools, skills, tests, card templates, docs. Works without the other two.
+- `fujie-claude-code`: optional layer for Claude Code. Launchers, hooks, watchers and settings, laid over `fujie`.
+- `fujie-skeleton`: rulebook structure with sample rules, role table and card template; no tools. For people who build their own.
+
+## Docs
+
+- [README](https://github.com/chiyulo-ai/fujie/blob/main/README.md): overview, who it is for, quick start
+- [INSTALL](https://github.com/chiyulo-ai/fujie/blob/main/docs/INSTALL.md): install steps for an AI agent; asks the user before installing
+- [REFERENCE](https://github.com/chiyulo-ai/fujie/blob/main/docs/REFERENCE.md): full reference, required skills, known limitations
+- [Charter](https://github.com/chiyulo-ai/fujie/blob/main/10_rulebook/charter.md): the 7 principles everything else follows
+
+## Related repos
+
+- [fujie-claude-code](https://github.com/chiyulo-ai/fujie-claude-code)
+- [fujie-skeleton](https://github.com/chiyulo-ai/fujie-skeleton)

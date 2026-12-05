@@ -50,7 +50,7 @@ Without the third pack, `check.py` always reports 3 FAILs (`enforcement-registry
 位階：Charter ＞ 規章 ＞ 區規則（`rules.md`）＞ 專案定義（`definition.md`）＞ 卡。先讀：`10_rulebook/charter.md`、`10_rulebook/README.md`、`10_rulebook/glossary.md`。
 
 ## 需要哪些能力 What you need
-- 不必寫程式；要讀得懂 Markdown、JSON 與終端機輸出。
+- 不必寫程式，但要會開終端機、看懂 AI 回報；要讀得懂 Markdown、JSON 與終端機輸出。
 - 會開終端機、裝軟體：Python 3.11 以上、git、gitleaks、pre-commit（見「安裝細節」第 1 步）。
 - 會基本 git：clone、看狀態、commit。
 - 會改 JSON 設定檔：模型等級、額度、機器規則（見「原作者的個人設定」）。
@@ -129,6 +129,8 @@ macOS、Linux 在第 1 次用前先看 `PORTING.md`：權限規則、刪除防�
 - `.pre-commit-config.yaml` 的本機 hook 呼叫 `python`；macOS、Linux 只有 `python3` 時先建別名或改這行（見 `PORTING.md`）。
 - 在 Windows 建的 commit 不一定帶執行權限位元；macOS、Linux clone 後若 `pre-commit`、`commit-msg`、`launch.sh` 不能執行，跑 `chmod +x`（見 `PORTING.md`）。
 - 外部文件摘要（`10_rulebook/80_library/notes/claude-kb/` 等）因授權未明不附；cc-update、whats-new 工具會在本機重建。
+- 跨家派工未支援：lead 只能派同一家 AI 的 worker，不能把卡派給別家 AI。
+- 20 個以上 session 並行未實測。
 
 **English.**
 - Several sessions in one working folder: `card.py do` commits only the named files and retries on `index.lock`; a session running plain `git commit` can still hit the lock or commit another session's unstaged edits. Commit through `card.py do` when running several sessions.
@@ -144,6 +146,8 @@ macOS、Linux 在第 1 次用前先看 `PORTING.md`：權限規則、刪除防�
 - The local hooks in `.pre-commit-config.yaml` call `python`; on macOS or Linux with only `python3`, add an alias or edit that line (see `PORTING.md`).
 - Commits made on Windows may lack the executable bit; if `pre-commit`, `commit-msg` or `launch.sh` will not run after cloning on macOS or Linux, run `chmod +x` (see `PORTING.md`).
 - Summaries of external docs (`10_rulebook/80_library/notes/claude-kb/` etc.) are not shipped because their licence is unclear; the cc-update and whats-new tools rebuild them locally.
+- Cross-vendor dispatch is not supported: a lead can dispatch only workers from the same AI vendor, not hand a card to another vendor's AI.
+- Running 20 or more sessions in parallel is untested.
 
 ## 關鍵字 Keywords
 Repo：`fujie`。description 與 topics 見 `repo-meta.md`、`docs/github-topics.txt`。

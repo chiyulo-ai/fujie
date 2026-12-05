@@ -8,6 +8,16 @@ status: stable
 
 fujie 的核心是一套「規章」：一份寫給 AI 看的完整工作規範，分章節講清楚怎麼分工、怎麼回報、哪些事不能做。它放在你自己的資料夾，不寫在各家 AI 自己的指示檔（AGENTS.md 這類）裡，所以資料夾裡每一個 AI agent 都照同一份規範做事。
 
+本 repo 在 GitHub 帳號 chiyulo-ai 下；chiyulo-ai 下的方案一覽：（待定）。fujie 分 3 包，選 1 包就能用，完整版不是必經的路：
+
+| 包 | 內容 | 誰需要 |
+|---|---|---|
+| `fujie`（本包） | 規章、設定表、命令列工具、skill、測試、卡範本、說明頁 | 想照現成做法直接用 |
+| [`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code) | Claude Code 的啟動器、hooks、看門、設定表，疊在本包上 | 用 Claude Code |
+| [`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton) | 規章架構與示範條、角色表、卡範本；沒有工具 | 想自己填內容 |
+
+宗旨：[`10_rulebook/charter.md`](10_rulebook/charter.md)。
+
 你定方向、看成果；AI 照任務卡分工、互審、交接。
 
 全是純文字：換 AI、換廠商照樣用；哪天沒有 AI，資料夾也還看得懂、接得下去。
@@ -24,18 +34,19 @@ It is all plain text: switch agents or vendors and keep going. Even with no AI a
 
 The rulebook in the full package is the author's suggestion, not a requirement. Edit or swap any chapter: if you dislike how the AI replies, change that chapter.
 
-MIT 授權，免費。不必會寫程式：安裝交給你慣用的 AI。
+MIT 授權，免費。不必寫程式，但要會開終端機、看懂 AI 回報；安裝交給你慣用的 AI。
 
-MIT licensed, free. No coding needed: your usual AI does the install.
+MIT licensed, free. No programming, but you need to open a terminal and read the AI's reports; your usual AI does the install.
 
 說明頁（流程圖、3 包比較、同類比較）：[`docs/index.zh-TW.html`](docs/index.zh-TW.html)｜English [`docs/index.html`](docs/index.html)。下載後用瀏覽器直接開。
 
 ## 適合誰 Who it is for
+- 作者本人，以及已在用 CLI 型 AI agent（Claude Code、Codex CLI 等）的台灣進階使用者。
 - 1 個人同時用多個 AI agent，要長期可交接、做和審分開、紅線有程式擋。
 - 資料要留很久，想用純文字、不綁廠牌。
 - 不適合：要雲端託管、多人權限分級，或只想補 1 項能力（裝單一 skill 較輕）。
 
-Fits one person running several AI agents who wants handoffs, separate review and guarded red lines; not for cloud hosting or multi-user teams.
+Fits the author and advanced users in Taiwan who already use a CLI AI agent: one person running several AI agents who wants handoffs, separate review and guarded red lines; not for cloud hosting or multi-user teams.
 
 ## 快速開始 Quick start
 把這行貼給你電腦上能讀寫檔、執行指令的 AI agent（Claude Code、Codex CLI、Gemini CLI 等）：
@@ -53,23 +64,20 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
 全過或每個 SKIP 有原因就能用。選配套件、已知例外、要改的個人設定見 [`docs/REFERENCE.md`](docs/REFERENCE.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 [`PORTING.md`](PORTING.md)。
 
-## 3 包 Packages
-| 包 | 內容 | 誰需要 |
-|---|---|---|
-| `fujie`（本包） | 規章、設定表、命令列工具、skill、測試、卡範本、說明頁 | 想照現成做法直接用 |
-| [`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code) | Claude Code 的啟動器、hooks、看門、設定表，疊在本包上 | 用 Claude Code |
-| [`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton) | 規章架構與示範條、角色表、卡範本；沒有工具 | 想自己填內容 |
-
 ## 文件 Docs
 - [`docs/INSTALL.md`](docs/INSTALL.md)：給 AI 的安裝步驟 / install steps for an AI agent
 - [`docs/REFERENCE.md`](docs/REFERENCE.md)：完整說明、個人設定、別家 AI、已知限制 / full reference
 - [`PORTING.md`](PORTING.md)：macOS、Linux 移植 / porting notes
 - [`docs/claude-projects.zh-TW.html`](docs/claude-projects.zh-TW.html)：和 Claude Code Projects（beta）的差別
+- [`CHANGELOG.md`](CHANGELOG.md)：變更紀錄與遷移步驟 / changes and migration steps
+- [`CONTRIBUTING.md`](CONTRIBUTING.md)：參與方式 / how to contribute
+- [`docs/misconceptions.md`](docs/misconceptions.md)：常見誤解 / common misconceptions
+- [`docs/rule-change-checklist.md`](docs/rule-change-checklist.md)：改規章自檢清單 / rule change checklist
 - 先讀規章：`10_rulebook/charter.md`、`10_rulebook/README.md`、`10_rulebook/glossary.md`
 
 ## 維護 Maintenance
-會持續修 bug、同步工作流更新；補丁與配套 skill 另外發布，變更見 GitHub Releases。不承諾時程。
-Bug fixes and workflow updates continue; patches and companion skills ship separately. No schedule promised.
+會持續修 bug、同步工作流更新；補丁與配套 skill 另外發布，變更見 GitHub Releases。每週投入約（待定）小時；issue 在（待定）內回應。
+Bug fixes and workflow updates continue; patches and companion skills ship separately. About (TBD) hours a week; issues get a reply within (TBD).
 
 ## 授權 License
 MIT © 2026 CHIYULO（`LICENSE`）。`NOTICE.md` 列出的外部來源依各自授權。
