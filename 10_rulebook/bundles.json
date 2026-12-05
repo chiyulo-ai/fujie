@@ -172,7 +172,7 @@
       "on_demand": [
         "- Before the first dispatch, intake, or handoff｜sections \"Writing cards\", \"Acceptance\", \"Saving quota\", \"Handoff\" of `10_rulebook\\60_roles\\lead.md`, and `## Core` of `10_rulebook\\10_collaboration\\workflow.md`, read once in full; handoff replacements are in the \"Handoff\" section of `10_rulebook\\60_roles\\sub-lead.md`",
         "- Council, user leaving or returning, closing a scope｜the same-named section of `10_rulebook\\60_roles\\sub-lead.md`",
-        "- Dispatching engineering, data, or domain cards｜that file's `## Brief`; put it in the card's `rules`, the worker gets Core",
+        "- Dispatching engineering, data, or domain cards｜`## Brief` of the matching file in `10_rulebook\\20_engineering\\`, `10_rulebook\\30_data\\`, `10_rulebook\\40_domains\\`; put it in the card's `rules`, the worker gets Core",
         "- Unsure whether an action is allowed｜`10_rulebook\\00_general\\authority.md` `### au-01`",
         "- Deciding how many to open and at what tier from quota｜`## Core` of `10_rulebook\\10_collaboration\\resources.md`"
       ],
@@ -195,7 +195,7 @@
         {"rule": "general/expression", "ids": ["ex-18"], "ref_lines": 9, "ref_match": "cross-session message is 1 line|messages downward"},
         {"rule": "collaboration/resources", "ids": ["rs-14"], "ref_match": "^  - |^- Tool calls"}
       ],
-      "brief": ["general/*", "collaboration/*", "engineering/*", "data/*", "domains/*"],
+      "brief": ["general/*", "collaboration/*", "data/placement", "data/secrets"],
       "role_file": true,
       "role_sections": ["Does", "Does not", "With the user", "First at opening", "Writing cards", "Acceptance", "Saving quota"],
       "role_rules": "brief",
@@ -204,7 +204,7 @@
         "- Expression rules not given above (ex-01, ex-02, ex-05 to ex-11, ex-20 to ex-22)｜`## Core` of `10_rulebook\\00_general\\expression.md`",
         "- Handoff, opening a sub-lead, council, user leaving or returning, archiving｜the same-named section of `10_rulebook\\60_roles\\lead.md`",
         "- Deciding how many to open and at what tier from quota｜`## Core` of `10_rulebook\\10_collaboration\\resources.md`",
-        "- Dispatching engineering, data, or domain cards｜that file's `## Brief`; put it in the card's `rules`, the worker gets Core",
+        "- Dispatching engineering, data, or domain cards｜`## Brief` of the matching file in `10_rulebook\\20_engineering\\`, `10_rulebook\\30_data\\`, `10_rulebook\\40_domains\\`; put it in the card's `rules`, the worker gets Core",
         "- Changing rules, settings, or the pending-merge list｜`## Core` of `10_rulebook\\00_general\\governance.md`",
         "- Unsure whether an action is allowed｜`10_rulebook\\00_general\\authority.md` `### au-01`",
         "- The card shows only the last 5 Decisions lines and the last 15 Log lines; before asking the user or changing rules or settings, Grep the card file's Decisions and 「使用者授權」 lines (cd-11); older lines are in `20_shared\\20_work\\cards\\history\\_<card file name>`｜that section of the card file"
