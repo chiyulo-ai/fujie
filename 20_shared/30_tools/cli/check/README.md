@@ -32,7 +32,7 @@ status: draft
 - 提交紀錄：`readme-drift`（最近 20 個提交、`--precommit` 時看暫存區；同一提交改了 `cli\<工具>\` 的 `.py`、`.mjs`、`.js`、`.ps1`（`tests\` 除外），同夾 `README.md` 沒改，列 WARN；夾內沒有 README 不判；BE5）。
 - 啟動與機器：`launch-settings`、`schedule`（Windows 上 `AI-` 開頭的排程對設定；筆電最多 1 個）、`machine-rules`。
 - 工程（regex 掃檔，列 WARN）：`ar-dep-direction`、`co-header`、`co-no-abs-path`、`co-bat-ascii`、`te-no-real-path`、`fe-no-external`、`be-loopback-only`（只看 bind、listen、serve、run、*Server 類呼叫與 host=、--host）、`dl-pinned-deps`、`dl-commit-msg`。
-- 呼叫別的工具（檔不存在報 SKIP）：`denylist`（denylist.py check）、`bundles`（bundle.py <6 種組合> --check）、`source-card`（library.py check）、`library-index`（library.py index 乾跑，會更新就 FAIL）、`settings-ref` 也跑 settings.py check。
+- 呼叫別的工具（檔不存在報 SKIP）：`denylist`（denylist.py check）、`bundles`（bundle.py <6 種組合> --check）、`bundle-triggers`（config.json `bundle_triggers.groups` 的組合（預設 lead、sub-lead）：每份規章不是開場就給（core、partial、brief、type_core），就是 on_demand 寫到該檔或該卷資料夾，否則列 WARN；不呼叫 bundle.py；卡 L0699）、`source-card`（library.py check）、`library-index`（library.py index 乾跑，會更新就 FAIL）、`settings-ref` 也跑 settings.py check。
 
 ## 提交前
 `git-hooks/pre-commit`：gitleaks 掃暫存區（`gitleaks git --pre-commit --staged`，`.gitleaks.toml`），過了跑 `check.py --precommit --strict`。`git-hooks/commit-msg`：`check.py --commit-msg`。git 直接跑，不經 pre-commit 框架：框架提交前把未暫存的改動收成 patch 並 `git checkout -- .`，別的 session 這段時間讀到 HEAD 內容（卡 L####、L####）。

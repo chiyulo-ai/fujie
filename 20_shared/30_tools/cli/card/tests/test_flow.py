@@ -589,3 +589,25 @@ def test_quota_does_not_load_agent_hooks(root):
     out = json.loads(r.stdout.decode("utf-8"))
     assert "5h 72%" in out["line"], out["line"]
     assert out["bad"] == []
+
+
+def test_parallel_dispatch_keeps_both_running(root, lead):
+    """#4: two dispatches writing the lead card at once both stay on Running (read-modify-write inside the lock)."""
+    import threading
+    import time
+
+    def add(item, cid):
+        def fn(cur):
+            time.sleep(0.3)  # widen the window: the other writer starts while this one holds the read value
+            return card_flow.run_add(cur, item, cid)
+        return fn
+
+    ts = [threading.Thread(target=card_flow.lead_update, args=(lead, cid, f"派 {cid}", add(f"{cid} builder-{cid}", cid)))
+          for cid in ("L0901", "L0902")]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    running = card.read_card(lead)["state"]["Running"]
+    assert "L0901 builder-L0901" in running and "L0902 builder-L0902" in running
+    assert [x[1] for x in card.log_lines(card.read_card(lead))][-2:] in (["派 L0901", "派 L0902"], ["派 L0902", "派 L0901"])

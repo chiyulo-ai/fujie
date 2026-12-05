@@ -772,6 +772,14 @@
     "commits": 20
   },
   "_readme_drift_note": "BE5（卡 L####）：同一提交改了 <前綴><工具>/ 的程式（tests/ 除外），同夾 README.md 沒改，列 WARN；只看最近 commits 個提交，--precommit 看暫存區",
+  "bundle_triggers": {
+    "table": "10_rulebook/bundles.json",
+    "rule_root": "10_rulebook",
+    "groups": [
+      "lead",
+      "sub-lead"
+    ]
+  },
   "recheck_due": {
     "pattern": "(\\d{4}-\\d{2}-\\d{2}) ?(?:回查|recheck)",
     "skip_sections": [

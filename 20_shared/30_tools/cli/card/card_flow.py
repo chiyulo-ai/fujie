@@ -174,12 +174,15 @@ def lead_extra_log(a) -> str:
     return C.one_line(v) if v else ""
 
 
-def lead_update(lead: Path, cid: str, log: str, running: str | None, state: dict[str, str] | None = None,
+def lead_update(lead: Path, cid: str, log: str, running, state: dict[str, str] | None = None,
                 extra: str = "") -> None:
-    """running: new Running value; None leaves it. state: other State items (Now, Next) to set. extra: --log line."""
+    """running: fn(current Running) -> new value, called inside the card lock so parallel dispatches
+    do not overwrite each other (#4); None leaves it. state: other State items (Now, Next). extra: --log line."""
     def fn(ct: C.CardText):
         if running is not None:
-            ct.set_state("Running", running)
+            i, end = ct._span("State")
+            cur = C.parse_state("\n".join(ct.lines[i + 1:end])).get("Running", "")
+            ct.set_state("Running", running(cur))
         for k, v in (state or {}).items():
             ct.set_state(k, v)
         ct.append("Log", f"{C.stamp()} {C.one_line(log)}")
@@ -421,8 +424,7 @@ def cmd_dispatch(a, root: Path) -> int:
     session = m.group(1) if m else f"{a.wtype}-{cid}"
     done.append(f"開 {session}")
     try:
-        cur = C.read_card(lead)["state"].get("Running", "")
-        lead_update(lead, cid, f"派 {cid}（{session}）：{title}", run_add(cur, f"{cid} {session}", cid), lstate,
+        lead_update(lead, cid, f"派 {cid}（{session}）：{title}", lambda cur: run_add(cur, f"{cid} {session}", cid), lstate,
                     lead_extra_log(a))
     except (OSError, C.CardError) as e:
         return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --running \"…\" --log \"派 {cid}\" --apply")
@@ -624,8 +626,7 @@ def _accept(a, root: Path) -> int:
         closed += f"{'；已關 ' if not closed else '、'}{name}"
         done.append(f"關 {name}")
     try:
-        cur = C.read_card(lead)["state"].get("Running", "")
-        lead_update(lead, cid, f"收 {cid}：{verdict}{closed}", run_drop(cur, cid), lstate, lead_extra_log(a))
+        lead_update(lead, cid, f"收 {cid}：{verdict}{closed}", lambda cur: run_drop(cur, cid), lstate, lead_extra_log(a))
     except (OSError, C.CardError) as e:
         return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --log \"收 {cid}\" --apply")
     C.out("OK", f"已收 {cid}{closed}；lead 卡 {lead.name} Running、Log 已寫")

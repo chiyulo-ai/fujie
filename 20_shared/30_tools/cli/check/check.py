@@ -2353,6 +2353,48 @@ def bundles(ctx: Ctx) -> Result:
 
 
 @check
+def bundle_triggers(ctx: Ctx) -> Result:
+    """派卡角色的開場包（config bundle_triggers.groups）：每份規章不是開場就給（core、partial、brief、type_core），就是 on_demand 有觸發點（寫到該檔或該卷資料夾）。"""
+    c = ctx.cfg["bundle_triggers"]
+    text = ctx.text(c["table"])
+    if text is None:
+        return Result("bundle-triggers", SKIP, f"沒有 {c['table']}")
+    try:
+        table = json.loads(text)
+    except ValueError as e:
+        return Result("bundle-triggers", FAIL, f"{c['table']} 不是合法 JSON：{e}")
+    vols = table.get("volumes", {})
+    rules: list[tuple[str, str, str]] = []  # (vol, folder, stem)
+    for vol, folder in vols.items():
+        d = ctx.root / c["rule_root"] / folder
+        if d.is_dir():
+            rules += [(vol, folder, f.stem) for f in sorted(d.glob("*.md")) if f.stem.lower() != "readme"]
+    hits, n = [], 0
+    for g in c["groups"]:
+        b = table.get("combos", {}).get(g)
+        if not isinstance(b, dict):
+            hits.append(f"{g}：bundles.json 沒有這組")
+            continue
+        refs = [*b.get("core", []), *b.get("brief", []), *(x.get("rule", "") for x in b.get("partial", []))]
+        refs += [r for v in (b.get("type_core") or {}).values() for r in v]
+        given = set()
+        for r in refs:
+            vol, _, name = str(r).partition("/")
+            given |= {(vol, s) for v2, _, s in rules if v2 == vol and name in ("*", s)}
+        od = "\n".join(b.get("on_demand", [])).replace("\\\\", "/").replace("\\", "/")
+        for vol, folder, stem in rules:
+            n += 1
+            if (vol, stem) in given:
+                continue
+            # the file itself, or the whole volume folder (path ending right after the folder)
+            if f"{folder}/{stem}.md" in od or re.search(rf"{re.escape(c['rule_root'])}/{re.escape(folder)}/(?![\w.-])", od):
+                continue
+            hits.append(f"{g}：{vol}/{stem} 開場沒給，on_demand 也沒觸發點")
+    return result("bundle-triggers", hits, f"{len(c['groups'])} 組 {n} 份規章都有給或有觸發點",
+                  f"{len(hits)} 份規章沒有觸發點：加進 brief，或在 on_demand 寫到該檔／該卷資料夾", status=WARN)
+
+
+@check
 def source_card(ctx: Ctx) -> Result:
     """呼叫 cli/library/library.py check：來源卡必填欄、原檔雜湊、檢查期。"""
     return run_tool(ctx, "source-card")
