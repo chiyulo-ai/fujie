@@ -1049,13 +1049,15 @@ def enforcement_registry(ctx: Ctx) -> Result:
             warns.append(f"{name}：沒有條文引用")
     n = len(data["entries"])
     if skipped:
-        n = f"{n}（{skipped} 個路徑在未裝的 Claude Code 層，略過）"
+        n = f"{n} 筆（{skipped} 個路徑在未裝的 Claude Code 層，略過）"
+    else:
+        n = f"{n} 筆"
     if fails:
         return Result("enforcement-registry", FAIL,
-                      f"登記 {n} 筆、標記 {len(marks)} 個；{len(fails)} 處錯、{len(warns)} 處提醒", fails + warns)
+                      f"登記 {n}、標記 {len(marks)} 個；{len(fails)} 處錯、{len(warns)} 處提醒", fails + warns)
     if warns:
-        return Result("enforcement-registry", WARN, f"登記 {n} 筆；{len(warns)} 處提醒", warns)
-    return Result("enforcement-registry", OK, f"登記 {n} 筆、標記 {len(marks)} 個都對得上")
+        return Result("enforcement-registry", WARN, f"登記 {n}；{len(warns)} 處提醒", warns)
+    return Result("enforcement-registry", OK, f"登記 {n}、標記 {len(marks)} 個都對得上")
 
 
 def collect_strings(node, keys: set[str], under_key: bool = False) -> list[str]:
