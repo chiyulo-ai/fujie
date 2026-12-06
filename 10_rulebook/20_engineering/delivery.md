@@ -90,7 +90,7 @@ Every project has fixed build, run, and test commands, written in `spec.json`; d
 ```
 fix:dashboard-來源夾不在時回空清單
 
-原本回 500；規章 backend be-11 要求回空狀態。卡 L####。
+原本回 500；規章 backend be-11 要求回空狀態。
 ```
 - Messages contain no credential values or personal data.
 - Enforcement `dl-commit-msg`: at the `commit-msg` stage, regex scans the message file; a start not matching `\A(feat|fix|docs|chore|refactor|test):[^\s-][^\n]*-[^\n]+` is a hit. Messages starting with `Merge ` or `Revert "` are not checked.

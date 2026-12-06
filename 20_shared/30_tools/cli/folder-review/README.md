@@ -8,7 +8,6 @@ status: draft
 ## 用途
 用 API 額度審全夾的流程與狀態：照 `manifest.json` 組輸入包、過遮罩、試算花費；帶 `--apply` 才送。
 大量輸入、少輪次：1 份輸入包 × `prompt.md` 的 3 個角度（conflict、gap、waste）。
-建立：卡 L####。
 
 ## 檔
 | 檔 | 是什麼 |

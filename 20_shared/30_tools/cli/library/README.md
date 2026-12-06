@@ -37,7 +37,7 @@ python library.py add <代號> [--file 路徑 ...] [--access open|personal-copy|
 | `original\`、`private\` 裡有檔沒登記在 `files`；`kind` 不在清單 | WARN |
 | 規章連結指到不存在的路徑或來源 | WARN |
 | `index.md` 不是最新 | WARN |
-| 加 `--orphans`：來源卡沒有任何規章（專案模式：專案檔）引用（孤兒，BE12、卡 L####）。預設不列：2026-11-28 33 張中 32 張沒有規章引用，常駐列出會蓋掉其他 WARN | WARN |
+| 加 `--orphans`：來源卡沒有任何規章（專案模式：專案檔）引用（孤兒，BE12）。預設不列：2026-11-28 33 張中 32 張沒有規章引用，常駐列出會蓋掉其他 WARN | WARN |
 
 ## add
 - 預設乾跑，印出來源卡骨架；`--apply` 才建 `external\<代號>\source.md`。

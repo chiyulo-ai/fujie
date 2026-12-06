@@ -13,7 +13,7 @@ status: draft
   - `index`：llms.txt 頁面行 `- [標題](網址): 描述`，列新增、改描述、移除。
   - `page`：單頁逐行比對，列 `+`／`-` 行（每頁最多 200 行）。
 - `workflow_keywords`：「影響使用者工作流」段的關鍵字（不分大小寫）。
-- 現有 8 筆：Claude Code changelog、Claude Code llms.txt、Platform llms.txt（API 全部頁面）、Platform release notes、Models overview、Model deprecations、Pricing、claude.dev llms.txt（官方部落格與工程文章清單，卡 L####）。
+- 現有 8 筆：Claude Code changelog、Claude Code llms.txt、Platform llms.txt（API 全部頁面）、Platform release notes、Models overview、Model deprecations、Pricing、claude.dev llms.txt（官方部落格與工程文章清單）。
 - 單線、每個網址 1 次、間隔 2 秒。不抓 `llms-full.txt`（11 MB）。
 
 ## 用法

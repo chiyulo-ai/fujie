@@ -9,7 +9,7 @@ status: draft
 
 `--apply` 只能在 Windows 跑：開終端用 pywinpty（只有 Windows wheel）；Linux、macOS 未支援（unverified，F164 L####）。
 
-statusline 的 `rate_limits` 只有 5 小時與 7 天；frontier 型號的週用量只出現在 `/usage` 畫面（卡 L####、L####）。
+statusline 的 `rate_limits` 只有 5 小時與 7 天；frontier 型號的週用量只出現在 `/usage` 畫面。
 
 ## 用法
 
@@ -29,7 +29,7 @@ python 20_shared/30_tools/cli/usage/usage_screen.py --from-file <檔> --apply  #
 
 worker、reviewer 帶 `--apply` 會開 session，屬 session-open 範圍（`10_rulebook/denylist.json`），由 lead 執行。
 
-lead 上任時 `20_shared/30_tools/cli/handoff/handoff.py takeover <lead 卡> --apply` 自動跑 1 次 `--apply`，失敗只印 WARN（卡 L####）。
+lead 上任時 `20_shared/30_tools/cli/handoff/handoff.py takeover <lead 卡> --apply` 自動跑 1 次 `--apply`，失敗只印 WARN。
 
 ## 需要
 

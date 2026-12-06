@@ -1260,7 +1260,7 @@ REVIEW_MARKS = ("審查：", "Review:")
 BRIEF_ISSUE_RE = re.compile(r"^\d+\.\s")
 # after a Pass review a lead re-read the diff and the review file several times
 BRIEF_PASS_RE = re.compile(r"(?:Review:|審查：)\s*(?:Pass|通過)\b")
-BRIEF_PASS_HINT = "→ 審查 Pass、無待修：照 Evidence 的驗證指令 && accept 1 次；不讀 diff、不讀審查全文（卡 L####）"
+BRIEF_PASS_HINT = "→ 審查 Pass、無待修：照 Evidence 的驗證指令 && accept 1 次；不讀 diff、不讀審查全文"
 
 
 def brief_lines(c: dict, review: Path | None) -> list[str]:

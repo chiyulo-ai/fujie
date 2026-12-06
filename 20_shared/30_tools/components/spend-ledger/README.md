@@ -6,7 +6,7 @@ status: draft
 # spend-ledger
 
 ## 用途
-跨工具的 API 花費帳與送出前檢查（卡 L####）。
+跨工具的 API 花費帳與送出前檢查。
 帳：`20_shared/20_work/usage/api-spend.jsonl`，只加不改；每行 1 筆 `reserve`（送出前的最壞值）或 `settle`（實花）。
 本月已花＝每個 id 有 `settle` 取最後一筆，沒有取 `reserve`；月份看 `reserve` 的時刻（本機時間）。
 本月已花＋本次最壞值超過 `common.quota.api_month_cap_usd`（`10_rulebook/50_settings/common/quota.json`）就拒送。

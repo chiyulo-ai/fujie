@@ -211,7 +211,7 @@
       "implements": "",
       "where": [
         {
-          "at": "20_shared/30_tools/cli/card/card_flow.py（card.py dispatch、accept；卡 L####）",
+          "at": "20_shared/30_tools/cli/card/card_flow.py（card.py dispatch、accept）",
           "verify": "卡的 Log 有「開工額度（等級）」「收工額度（等級）」各 1 行；python -m pytest -p no:cacheprovider -q 20_shared/30_tools/cli/card/tests -k quota"
         }
       ],
@@ -278,7 +278,7 @@
       "where": [
         {
           "at": "20_shared/30_tools/components/spend-ledger",
-          "verify": "spend_ledger.py 的 CAP_ID 讀本筆；本月已花＋本次最壞值超過就拒送（卡 L####）"
+          "verify": "spend_ledger.py 的 CAP_ID 讀本筆；本月已花＋本次最壞值超過就拒送"
         }
       ],
       "source": "舊夾 capi.py（legacy.autonomy.api_month_cap）；95 改 100：維護者 2026-12-03（內部卡）",

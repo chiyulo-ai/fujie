@@ -5,7 +5,7 @@ status: draft
 ---
 # pdf-kit
 
-PDF 判型（文字型或掃描型）、取字、合併、分割、列與填表單、頁轉圖。只用 pypdf（BSD-3-Clause）、pypdfium2（BSD-3-Clause、Apache-2.0）、Pillow（MIT-CMU）；不用 pymupdf（AGPL-3.0）、pdf2image（要 poppler）。掃描型的字由 AI 讀 `to-images` 出的圖辨識。來源：卡 L####、L####。skill：`20_shared\30_tools\skills\pdf\SKILL.md`。
+PDF 判型（文字型或掃描型）、取字、合併、分割、列與填表單、頁轉圖。只用 pypdf（BSD-3-Clause）、pypdfium2（BSD-3-Clause、Apache-2.0）、Pillow（MIT-CMU）；不用 pymupdf（AGPL-3.0）、pdf2image（要 poppler）。掃描型的字由 AI 讀 `to-images` 出的圖辨識。skill：`20_shared\30_tools\skills\pdf\SKILL.md`。
 
 ## 用法
 - `python 20_shared\30_tools\cli\pdf-kit\pdf_kit.py info <檔.pdf>`：頁數、`kind`（text｜scanned｜mixed｜empty）、每頁抽字數與有無圖、表單欄位數、是否加密。

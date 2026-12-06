@@ -131,7 +131,7 @@
       ],
       "impl": "20_shared/30_tools/cli/check/check.py#settings-planned-used",
       "test": "20_shared/30_tools/cli/check/tests/test_check.py",
-      "how": "設定 status 是 planned，但 where.at 指的程式（tests 除外）已寫到該 id，列 WARN：多半已落實，status 要改 applied（卡 L####）。"
+      "how": "設定 status 是 planned，但 where.at 指的程式（tests 除外）已寫到該 id，列 WARN：多半已落實，status 要改 applied。"
     },
     {
       "name": "origins",

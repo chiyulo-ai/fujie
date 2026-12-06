@@ -57,9 +57,9 @@ def add_parser(sub) -> None:
     s.add_argument("--rules", default="")
     s.add_argument("--lead", help="lead 卡號（預設：AI_CARD 指向的未結案 lead 卡，否則唯一一張未結案的 lead 卡）")
     s.add_argument("--card", help="卡已建、只差開 worker 時給卡號：不再建卡")
-    s.add_argument("--checks", help="這張是檢查卡：原卡號；建卡後原卡 checked_by 改成新卡號（卡 L####；同一問題已有檢查卡就拒）")
+    s.add_argument("--checks", help="這張是檢查卡：原卡號；建卡後原卡 checked_by 改成新卡號（同一問題已有檢查卡就拒）")
     s.add_argument("--launcher", help=f"啟動器檔（預設讀設定 {LAUNCHERS_KEY}：AI_AGENT 那家，否則第 1 個存在的；都沒有就只建卡、印手動開 worker 步驟）")
-    s.add_argument("--force-quota", help=f"5 小時額度或 CPU 過門檻仍要派的理由；寫進 lead 卡 Log（卡 L####）")
+    s.add_argument("--force-quota", help=f"5 小時額度或 CPU 過門檻仍要派的理由；寫進 lead 卡 Log")
     lead_state_args(s)
     s.add_argument("--apply", action="store_true")
 
@@ -72,21 +72,21 @@ def add_parser(sub) -> None:
     s.add_argument("--as", dest="as_", help="呼叫者 session 名（預設 lead 卡的 owner）")
     s.add_argument("--add", action="extend", nargs="+", help="一起提交的檔（1 個 --add 可接多個，也可重複）；要配 --commit")
     s.add_argument("--commit", help="收件後 1 次提交：該卡、lead 卡、reviews/<卡號>.md（有改才帶）與 --add 的檔；首行先檢查格式")
-    s.add_argument("--force", help="卡不是 review（不合 wf-02 轉換表）時的理由；寫進卡 Log（卡 L####）")
+    s.add_argument("--force", help="卡不是 review（不合 wf-02 轉換表）時的理由；寫進卡 Log")
     s.add_argument("--verbose", action="store_true",
-                   help="印全部細節（Result 前幾行、關 session、提交各步）；預設只印 WARN／FAIL／SKIP、收件與提交結果，給 --lines 才印 Result（卡 L####）")
-    s.add_argument("--no-review", help="不審收件的理由（wf-11）：沒有審查結果檔或是佔位時用；Log 記「不審收件」（卡 L####）")
+                   help="印全部細節（Result 前幾行、關 session、提交各步）；預設只印 WARN／FAIL／SKIP、收件與提交結果，給 --lines 才印 Result")
+    s.add_argument("--no-review", help="不審收件的理由（wf-11）：沒有審查結果檔或是佔位時用；Log 記「不審收件」")
     s.add_argument("--apply", action="store_true")
 
     s = sub.add_parser("reject", help="退回 1 次：卡改 doing、Next 寫退回原因、兩張卡各 Log 1 行")
     s.add_argument("id")
     s.add_argument("--reason", help="退回原因 1 行（和 --from-review 至少給 1 個）")
     s.add_argument("--from-review", action="store_true",
-                   help="原因取 cards/reviews/<卡號>.md 首行並附該檔路徑；lead 不必先讀全文（卡 L####）")
+                   help="原因取 cards/reviews/<卡號>.md 首行並附該檔路徑；lead 不必先讀全文")
     s.add_argument("--lead", help="lead 卡號（預設：AI_CARD 指向的未結案 lead 卡，否則唯一一張未結案的 lead 卡）")
     s.add_argument("--new-worker", action="store_true",
                    help="換人重做：清 owner，印 dispatch --card 指令（a2-F08）；原 session 不關")
-    s.add_argument("--force", help="卡不是 review，或審查結果檔不在、是佔位時的理由；寫進卡 Log（卡 L####）")
+    s.add_argument("--force", help="卡不是 review，或審查結果檔不在、是佔位時的理由；寫進卡 Log")
     s.add_argument("--sender", help=argparse.SUPPRESS)  # tests only; else env AI_SEND_CMD
     lead_state_args(s)
     s.add_argument("--apply", action="store_true")

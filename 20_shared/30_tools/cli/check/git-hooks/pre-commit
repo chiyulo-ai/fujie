@@ -1,5 +1,5 @@
 #!/bin/sh
-# 用途：提交前檢查，不暫存工作樹（卡 L####）：gitleaks 掃暫存區，check.py --precommit 讀暫存區內容。
+# 用途：提交前檢查，不暫存工作樹：gitleaks 掃暫存區，check.py --precommit 讀暫存區內容。
 # 用法：根目錄跑 git config core.hooksPath 20_shared/30_tools/cli/check/git-hooks 後，git commit 時自動跑；手動：sh 20_shared/30_tools/cli/check/git-hooks/pre-commit
 # 結束碼：0 過｜1 查到問題或缺 gitleaks、python，擋下提交｜2 找不到根
 cd "$(git rev-parse --show-toplevel)" || exit 2

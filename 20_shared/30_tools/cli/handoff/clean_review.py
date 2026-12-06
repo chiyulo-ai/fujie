@@ -905,7 +905,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prev", help="前任 session 名，例 lead9")
     ap.add_argument("--fetch-workers", action="store_true", help="只取回待取的 worker 抽查批次結果，不送新的")
     ap.add_argument("--apply", action="store_true", help="真的送（仍受設定啟用與 1 美元上限限制）")
-    ap.add_argument("--since", help="抽查窗起點 'YYYY-MM-DD HH:MM'；預設 Log 最後 1 行「接手：<前任> 上任」（卡 L#### 補跑用）")
+    ap.add_argument("--since", help="抽查窗起點 'YYYY-MM-DD HH:MM'；預設 Log 最後 1 行「接手：<前任> 上任」（補跑用）")
     ap.add_argument("--until", help="抽查窗終點 'YYYY-MM-DD HH:MM'；預設現在")
     try:
         a = ap.parse_args(argv)

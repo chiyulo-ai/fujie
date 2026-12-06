@@ -1,5 +1,5 @@
 """test_worker_sample
-用途：worker_sample（乾淨審查抽查 worker，卡 L####）的回歸測試；假 Batches API（127.0.0.1 本機假伺服器）、假金鑰、自建假紀錄檔，不碰真金鑰與真網路。
+用途：worker_sample（乾淨審查抽查 worker）的回歸測試；假 Batches API（127.0.0.1 本機假伺服器）、假金鑰、自建假紀錄檔，不碰真金鑰與真網路。
 用法：python -m pytest -p no:cacheprovider 20_shared/30_tools/cli/handoff/tests/test_worker_sample.py
 結束碼：0 全過｜1 有失敗
 """

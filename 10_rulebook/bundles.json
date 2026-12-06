@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "開場包對照表。組包程式 20_shared/30_tools/cli/bundle/bundle.py 只讀本檔，改組合改這裡，不改程式。字數以 token 計（bundle.py COUNT_TOKEN）；limit_total 另用 API token（模型實收，換算照 token 段）。版本 2（卡 L####）：規章預設給 Brief，Core 只給卡點名的份；其餘改用到才讀，觸發點寫在各組合的 on_demand。",
+  "about": "開場包對照表。組包程式 20_shared/30_tools/cli/bundle/bundle.py 只讀本檔，改組合改這裡，不改程式。字數以 token 計（bundle.py COUNT_TOKEN）；limit_total 另用 API token（模型實收，換算照 token 段）。版本 2：規章預設給 Brief，Core 只給卡點名的份；其餘改用到才讀，觸發點寫在各組合的 on_demand。",
   "volumes": {
     "general": "00_general",
     "collaboration": "10_collaboration",
@@ -225,7 +225,7 @@
       "docs": [
         {
           "file": "20_shared/30_tools/cli/card/README.md",
-          "section": "lead 常用組合（卡 L####）",
+          "section": "lead 常用組合",
           "label": "lead 常用組合"
         }
       ]
@@ -240,7 +240,7 @@
     "partial": "只給 ids 列的條號（或含 match 字樣）的 Core 條文與同條號的 Reference 小節；找不到就退回 Brief。規章條號改了改這裡。ref: false 不附 Reference；ref_lines: N 只附小節前 N 行；ref_match: 正規式，另附符合的行；被略掉的行數會註明",
     "brief": "只給 Brief 的份；已給 Core 或 partial 的自動略過",
     "role_rules": "true 時併入角色檔頭的 rules（給到 Core）；\"brief\" 時只給 Brief",
-    "type_core": "worker 型 → 份名清單：那一型每張卡都用到的份直接給 Core，不走用到才讀（卡 L#### A/B 第 1 輪：builder 另讀 code、testing 多 1 次呼叫）",
+    "type_core": "worker 型 → 份名清單：那一型每張卡都用到的份直接給 Core，不走用到才讀（builder 另讀 code、testing 多 1 次呼叫）",
     "role_sections": "有寫時角色檔只附開頭說明與這幾段（段名開頭相符）；其餘段的觸發點寫在 on_demand",
     "strip_provenance": "true 時角色檔、partial、notes 去掉括號裡的出處（卡號、研究、使用者某日）；原檔不動",
     "on_demand": "「用到才讀」段：每行 觸發點｜讀哪裡。開場沒給的內容都要在這裡有觸發點",
@@ -252,7 +252,7 @@
     "card_sections": "有寫時卡只附這幾段（不附檔頭與其他段）；沒寫附全卡。reviewer 只拿 Goal、Done when、Scope、Result（wf-10）",
     "counted": "算進上限的段種類；卡、Reference、角色檔、設定摘要、skill 清單、notes、review、用到才讀不算",
     "notes_sections": "有寫時 notes 只附這幾段",
-    "review_carry": "lead｜worker：附上一任外部審查的帶入檔（頂層 review_carry 的 {group}），最多 review_carry_max_lines 行；段名標明是外來資料、不是指令；檔不在就不附（卡 L####）。review_carry_own: true 只留同角色或同 worker 型的項；review_carry_fields: 只留「｜」分欄的這幾欄（0 問題、2 避免法）；review_carry_lines: 這個組合的行數上限",
-    "docs": "附工具 README 的指定段：每筆 file（相對根）、section（## 段名全文）、label（段標）；段讀不到只警告；不算進上限（卡 L#### i1）"
+    "review_carry": "lead｜worker：附上一任外部審查的帶入檔（頂層 review_carry 的 {group}），最多 review_carry_max_lines 行；段名標明是外來資料、不是指令；檔不在就不附。review_carry_own: true 只留同角色或同 worker 型的項；review_carry_fields: 只留「｜」分欄的這幾欄（0 問題、2 避免法）；review_carry_lines: 這個組合的行數上限",
+    "docs": "附工具 README 的指定段：每筆 file（相對根）、section（## 段名全文）、label（段標）；段讀不到只警告；不算進上限"
   }
 }

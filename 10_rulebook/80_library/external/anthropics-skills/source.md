@@ -24,4 +24,4 @@ tags: [skill, role]
 
 ## 取用
 - link-only：不存原檔，用時照網址讀現行版。
-- 例外：`skills/docx` 的 `validate.py` 系列、`merge_runs.py`、`comment.py` 原檔複製到 `20_shared/30_tools/skills/docx/third_party/`（commit e4bb5d960d87126ff3b3a8af1a104b7db67560ba，2026-11-25，卡 L####），來源與取捨見該夾 `README.md`。xlsx 只改寫守則，不存原檔。
+- 例外：`skills/docx` 的 `validate.py` 系列、`merge_runs.py`、`comment.py` 原檔複製到 `20_shared/30_tools/skills/docx/third_party/`（commit e4bb5d960d87126ff3b3a8af1a104b7db67560ba，2026-11-25），來源與取捨見該夾 `README.md`。xlsx 只改寫守則，不存原檔。

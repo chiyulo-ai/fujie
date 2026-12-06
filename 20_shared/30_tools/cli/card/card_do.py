@@ -56,7 +56,7 @@ def add_parser(sub) -> None:
     for i in C.STATE_ITEMS:
         s.add_argument(f"--{i.lower()}")
     s.add_argument("--status")
-    s.add_argument("--force", help="--status 不合 wf-02 轉換表時的例外理由；寫進卡 Log（卡 L####）")
+    s.add_argument("--force", help="--status 不合 wf-02 轉換表時的例外理由；寫進卡 Log")
     s.add_argument("--owner")
     s.add_argument("--log", help="Log 加 1 行（自動加時刻）")
     s.add_argument("--decision", action="append", help="Decisions 加 1 行（自動加時刻；可重複，每個 1 行）")
@@ -449,7 +449,7 @@ def cmd_do(a, root: Path) -> int:
                      *([result] if result is not None else [])]
         hits = C._card_do("card_flow").model_name_hits(root, new_texts)
         if hits:
-            probs.append(f"寫了型號 {'、'.join(hits)}：{dict(FIX_HINTS)['no-model-names']}（提交前檢查 no-model-names 會擋，卡 L####）")
+            probs.append(f"寫了型號 {'、'.join(hits)}：{dict(FIX_HINTS)['no-model-names']}（提交前檢查 no-model-names 會擋）")
     rdir = (root / REVIEW_DIR_REL).resolve()
     reviews = [q for q in adds if q.is_file() and q.suffix == ".md" and q.resolve().parent == rdir
                and not has_header(q)]

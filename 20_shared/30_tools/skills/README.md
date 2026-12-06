@@ -44,5 +44,5 @@ status: draft
 - `council\templates.md`：各關派工提示
 - `cleanup\pitfalls.md`：坑表
 - `docx\third_party\`：anthropics/skills 的 validate.py、merge_runs.py、comment.py 原檔（Apache-2.0，來源見同夾 `README.md`）
-- `deliverable-methods\examples\budget_flow.py`：標準庫手排座標的流程圖 SVG 範例（卡 L####）
+- `deliverable-methods\examples\budget_flow.py`：標準庫手排座標的流程圖 SVG 範例
 - `origins.md`：舊夾 skill 與舊規章細則的處置表

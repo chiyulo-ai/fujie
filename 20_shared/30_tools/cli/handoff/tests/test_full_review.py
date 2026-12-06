@@ -1,5 +1,5 @@
 """test_full_review
-用途：clean_review 完整對話模式（mode=full，卡 L####）的回歸測試：分段與合併、花費上限、失敗寫卡、帶入檔、指標；假 API（127.0.0.1 本機假伺服器）、假金鑰、自建假紀錄檔。
+用途：clean_review 完整對話模式（mode=full）的回歸測試：分段與合併、花費上限、失敗寫卡、帶入檔、指標；假 API（127.0.0.1 本機假伺服器）、假金鑰、自建假紀錄檔。
 用法：python -m pytest -p no:cacheprovider 20_shared/30_tools/cli/handoff/tests/test_full_review.py
 結束碼：0 全過｜1 有失敗
 """

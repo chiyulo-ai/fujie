@@ -1,5 +1,5 @@
 """test_full_transcript
-用途：full_transcript（完整對話抽取、遮罩、分段、指標，卡 L####）的回歸測試；只用自建的假紀錄檔與假機密，不碰真紀錄、真金鑰、真網路。
+用途：full_transcript（完整對話抽取、遮罩、分段、指標）的回歸測試；只用自建的假紀錄檔與假機密，不碰真紀錄、真金鑰、真網路。
 用法：python -m pytest -p no:cacheprovider 20_shared/30_tools/cli/handoff/tests/test_full_transcript.py
 結束碼：0 全過｜1 有失敗
 """

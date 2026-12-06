@@ -87,5 +87,5 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py
 ## 6. 回報與下一步
 - [ ] 用幾行告訴使用者：裝了哪些包、放在哪、驗證結果（含預期的例外）。
 - [ ] 提醒個人設定要自己改：模型等級、額度門檻、機器規則等，見 `docs/REFERENCE.md`「原作者的個人設定」表。
-- [ ] 提醒怎麼開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 `20_shared/30_tools/skills/add-agent/SKILL.md` 接上。第 1 張卡是 `20_shared/20_work/cards/L0001_lead.md`，內容全空；開口第一句可照這樣說：「你是 lead，卡 L0001；我要做 ＿＿」，lead 會接著問清楚、填卡。
+- [ ] 提醒怎麼開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 `20_shared/30_tools/skills/add-agent/SKILL.md` 接上。第 1 張卡是 `20_shared/20_work/cards/L0001_lead.md`，內容全空；開口第一句可照這樣說：「你是 lead，卡號 L0001；我要做 ＿＿」，lead 會接著問清楚、填卡。
 - [ ] 提醒說明頁：`docs/index.zh-TW.html`，用瀏覽器開；常見誤解見 `docs/misconceptions.md`。

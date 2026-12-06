@@ -1,5 +1,5 @@
 """quota_reader
-用途：讀狀態列寫的額度讀數 20_shared/20_work/usage/quota.json，判定 5h／7d 視窗狀態（ok、reset、unknown）；hooks 與 card 共用（卡 L####）。
+用途：讀狀態列寫的額度讀數 20_shared/20_work/usage/quota.json，判定 5h／7d 視窗狀態（ok、reset、unknown）；hooks 與 card 共用。
 用法：import quota_reader as QR; q = QR.read_quota(QR.quota_path(root)); state, pct, reset = QR.quota_window_state(q, "five_hour", ref)
 結束碼：零件，不單獨執行（無 CLI）
 """

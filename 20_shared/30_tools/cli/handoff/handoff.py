@@ -765,7 +765,7 @@ def cmd_takeover(a, root: Path) -> int:
         read_usage(root, a.apply)
     if prev != "無" and c["head"].get("kind") == "lead":
         # maintainer 2026-11-23 and 2026-11-24: every lead term reviews the predecessor's usage
-        out("OK", f"Next 加 1 項：建卡派 strong/medium worker 檢討 {prev} 的對話用量（照卡 L####、L####）")
+        out("OK", f"Next 加 1 項：建卡派 strong/medium worker 檢討 {prev} 的對話用量")
         try:  # a failed clean review never blocks the handoff
             rc = load_review().run(root, p, prev, a.apply, PROJECTS)
             why = f"結束碼 {rc}" if rc else ""
@@ -892,16 +892,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--as", dest="as_")
     s.add_argument("--reply", metavar="檔",
                    help="最後回覆檔（預設 records/raw/<session>.last.md，hook 寫）；"
-                        "寫不進 records/raw 時先寫 20_shared/20_work/scratch/<卡號>/last-reply.md 再指過來（卡 L####）")
+                        "寫不進 records/raw 時先寫 20_shared/20_work/scratch/<卡號>/last-reply.md 再指過來")
     s.add_argument("--role")
     s.add_argument("--release-prev", action="store_true",
-                   help="已是預設（卡 L####）：卡上有待命前任時，先照 release 條件放行、關前任，再交棒；留著相容舊指令")
+                   help="已是預設：卡上有待命前任時，先照 release 條件放行、關前任，再交棒；留著相容舊指令")
     s.add_argument("--next-from", metavar="檔",
-                   help="讀 UTF-8 檔當 State 的 Next；先算字數，超上限 FAIL 不動檔（卡 L####）")
+                   help="讀 UTF-8 檔當 State 的 Next；先算字數，超上限 FAIL 不動檔")
     s.add_argument("--reason", metavar="理由",
-                   help="context 未到交棒門檻仍交棒的理由；寫進 Log（卡 L####）")
+                   help="context 未到交棒門檻仍交棒的理由；寫進 Log")
     s.add_argument("--force", metavar="理由",
-                   help="交棒前檢查不過仍交棒；理由寫進卡 Log（卡 L####）")
+                   help="交棒前檢查不過仍交棒；理由寫進卡 Log")
     s.add_argument("--user-order", metavar="HH:mm 原話摘要",
                    help="使用者下令立即交棒：含 --release-prev，略過「上任滿 N 分」「有證據行」2 項")
     s.add_argument("--apply", action="store_true")

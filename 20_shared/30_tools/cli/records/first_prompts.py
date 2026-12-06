@@ -1,4 +1,4 @@
-"""用途：啟動器首句範本（zh、en）的唯一定義處；launch.py 送出、records.py 比對都讀這裡（卡 L####）。
+"""用途：啟動器首句範本（zh、en）的唯一定義處；launch.py 送出、records.py 比對都讀這裡。
 用法：import 或 importlib 載入；ZH、EN 各為 {鍵: 範本}，範本內 {card}、{out} 由呼叫端填入。
 結束碼：無（模組，不單獨執行）。
 """

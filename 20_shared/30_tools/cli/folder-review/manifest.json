@@ -1,5 +1,5 @@
 {
-  "title": "folder-review 輸入包清單（卡 L#### D2）",
+  "title": "folder-review 輸入包清單",
   "note": "groups 照重要度排；超過上限時切法 B 從最後一組往前拿掉。glob 相對根目錄；程式內的硬排除清單永遠先套用，這裡改不掉。不送：80_library（參考資料）、origins（規章出處，含本夾既有結論）、50_settings/legacy、check.py（檢查程式，74 KB）。",
   "suffixes": [".md", ".json", ".py", ".mjs", ".js", ".ps1", ".sh", ".bat", ".cmd", ".toml", ".yaml", ".yml", ".txt", ".gitignore", ".gitattributes"],
   "max_file_chars": 200000,

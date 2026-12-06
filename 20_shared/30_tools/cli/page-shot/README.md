@@ -29,7 +29,7 @@ description: headless Edge 截頁面 PNG（視窗 1 張或整頁切段），供 
 - `-WaitSelector`：CSS 選擇器；頁面 load 後等它出現才截。不得含雙引號
 - `-WaitGone`：CSS 選擇器；等它消失才截（例 `.state.loading`）。不得含雙引號
 - `-WaitMs`：0–60000，預設 0，且須小於 `-TimeoutSec`×1000；前 2 項等完後再固定等的毫秒數
-- 等待順序：`-WaitSelector` → `-WaitGone` → `-WaitMs`；3 項都不帶＝load 後立刻截（原行為）。等不到回 `FAIL 等待逾時：<參數> <選擇器> …`、結束碼 2、不產檔；等待上限＝`-TimeoutSec` 扣 3 秒，從啟動 Edge 前起算（卡 L####）；測試用環境變數 `PAGE_SHOT_TEST_LAUNCH_DELAY_MS` 模擬啟動慢
+- 等待順序：`-WaitSelector` → `-WaitGone` → `-WaitMs`；3 項都不帶＝load 後立刻截（原行為）。等不到回 `FAIL 等待逾時：<參數> <選擇器> …`、結束碼 2、不產檔；等待上限＝`-TimeoutSec` 扣 3 秒，從啟動 Edge 前起算；測試用環境變數 `PAGE_SHOT_TEST_LAUNCH_DELAY_MS` 模擬啟動慢
 - `-TimeoutSec`：5–600，預設 60；逾時只收本次設定夾的 Edge 行程
 - `-Force`：`-Out` 已存在時覆寫
 - `-EdgePath`：預設依平台：Windows `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`、macOS `/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge`、Linux `/usr/bin/microsoft-edge`（macOS、Linux unverified：未實機跑過；結束時以 `pkill -f <設定夾>` 收 Edge；像素測試在非 Windows 印 SKIP）

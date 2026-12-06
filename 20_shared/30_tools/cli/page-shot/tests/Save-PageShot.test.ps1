@@ -128,7 +128,7 @@ if ($ls.Count -eq 4) {
     CheckPx '長頁末段底紅帶' ((Test-Red $ls[3].FullName ($l4.H - 1)) -and -not (Test-Red $ls[3].FullName ($l4.H - 51)))
 }
 
-# 等資料載入（卡 L####）：頁面 1500ms 後移除 #ld、加 #done、底色轉紅；不等時截到白底
+# 等資料載入：頁面 1500ms 後移除 #ld、加 #done、底色轉紅；不等時截到白底
 $late = Join-Path $Tmp 'late.html'
 [IO.File]::WriteAllText($late, '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff"><div id="ld">loading</div><script>setTimeout(()=>{document.getElementById("ld").remove();const d=document.createElement("div");d.id="done";document.body.appendChild(d);document.body.style.background="#f00"},1500)</script>', [Text.UTF8Encoding]::new($false))
 $r = Run @('-Page', $late, '-Out', (Join-Path $Tmp 'w.png'), '-WaitMs', '-1');      Check 'WaitMs 負數拒 1' ($r.Code -eq 1 -and $r.Text -match 'WaitMs')
@@ -148,12 +148,12 @@ $w4 = Join-Path $Tmp 'w4.png'
 $r = Run @('-Page', $late, '-Out', $w4, '-WaitSelector', '#never', '-TimeoutSec', '8')
 Check '等不到 2 且報條件' ($r.Code -eq 2 -and $r.Text -match '等待逾時' -and $r.Text -match '#never')
 Check '等不到未產檔' (-not (Test-Path -LiteralPath $w4))
-# 卡 L####：Edge 啟動慢 3.5 秒時，等待期限須扣掉啟動時間，仍報等待條件而非總逾時
+# Edge 啟動慢 3.5 秒時，等待期限須扣掉啟動時間，仍報等待條件而非總逾時
 $env:PAGE_SHOT_TEST_LAUNCH_DELAY_MS = '3500'
 try { $r = Run @('-Page', $late, '-Out', (Join-Path $Tmp 'w5.png'), '-WaitSelector', '#never', '-TimeoutSec', '8') }
 finally { Remove-Item Env:PAGE_SHOT_TEST_LAUNCH_DELAY_MS }
 Check '啟動慢仍報等待條件' ($r.Code -eq 2 -and $r.Text -match '等待逾時' -and $r.Text -match '#never')
-# 卡 L####：主控台 code page 非 UTF-8（例 950）時，node 的 UTF-8 輸出仍須正確解碼
+# 主控台 code page 非 UTF-8（例 950）時，node 的 UTF-8 輸出仍須正確解碼
 if ($IsLinux -or $IsMacOS) {
     Write-Output '[page-shot.test] SKIP 950 主控台仍報中文等待條件（code page 只有 Windows）'
 } else {

@@ -5,7 +5,7 @@ status: draft
 ---
 # lessons
 
-教訓統計：讀分類後的教訓表 `classified.tsv`，依 key 計次數、再犯、角色，產出 `report.md`（結論前 20 項、全表、lead 卡教訓）。規定：`general/governance` gv-11 定期統計。來源：卡 L#### 的 `20_shared/20_work/scratch/research-202611/lessons/report.py`，卡 L#### 搬來；卡 L#### 把寫死的資料與固定文字移到 meta JSON，程式只留邏輯。
+教訓統計：讀分類後的教訓表 `classified.tsv`，依 key 計次數、再犯、角色，產出 `report.md`（結論前 20 項、全表、lead 卡教訓）。規定：`general/governance` gv-11 定期統計。寫死的資料與固定文字放在 meta JSON，程式只留邏輯。
 
 ## 用法
 - `python 20_shared/30_tools/cli/lessons/report.py <classified.tsv> <out report.md> --meta <meta.json>`

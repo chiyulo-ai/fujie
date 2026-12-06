@@ -165,7 +165,7 @@
           "url": "https://platform.claude.com/docs/en/api/messages",
           "license": "vendor-terms",
           "version": "2026-10-21",
-          "use": "clean_review.py 乾淨審查（每次上限 1 美元；卡 L####）",
+          "use": "clean_review.py 乾淨審查（每次上限 1 美元）",
           "mode": "external",
           "added": "2026-11-24",
           "owner": "lead"
@@ -175,7 +175,7 @@
           "url": "10_rulebook/80_library/external/anthropics-skills/source.md",
           "license": "Apache-2.0",
           "version": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-          "use": "docx skill 的 validate.py、merge_runs.py、comment.py（放 20_shared/30_tools/skills/docx/third_party；卡 L####）",
+          "use": "docx skill 的 validate.py、merge_runs.py、comment.py（放 20_shared/30_tools/skills/docx/third_party）",
           "mode": "copy",
           "added": "2026-11-25",
           "owner": "lead"
@@ -185,7 +185,7 @@
           "url": "https://www.microsoft.com/microsoft-365",
           "license": "vendor-terms",
           "version": "16.0.20625.20108",
-          "use": "office-com 以 COM 重算 xlsx、改 docx 留修訂（卡 L####、L####）；使用者既有訂閱，不另付費",
+          "use": "office-com 以 COM 重算 xlsx、改 docx 留修訂；使用者既有訂閱，不另付費",
           "mode": "external",
           "added": "2026-11-25",
           "owner": "lead"
@@ -245,7 +245,7 @@
           "url": "https://github.com/py-pdf/pypdf",
           "license": "BSD-3-Clause",
           "version": "6.15.0",
-          "use": "pdf-kit 讀頁數、取字、合併、分割、填表單（卡 L####）",
+          "use": "pdf-kit 讀頁數、取字、合併、分割、填表單",
           "mode": "external",
           "added": "2026-11-26",
           "owner": "lead"
@@ -255,7 +255,7 @@
           "url": "https://github.com/pypdfium2-team/pypdfium2",
           "license": "BSD-3-Clause, Apache-2.0",
           "version": "5.10.1",
-          "use": "pdf-kit to-images 把頁轉成 PNG 給 AI 讀圖（卡 L####）",
+          "use": "pdf-kit to-images 把頁轉成 PNG 給 AI 讀圖",
           "mode": "external",
           "added": "2026-11-26",
           "owner": "lead"
@@ -265,7 +265,7 @@
           "url": "https://github.com/python-pillow/Pillow",
           "license": "MIT-CMU",
           "version": "12.3.0",
-          "use": "pdf-kit 縮圖、切段；測試自建掃描型 fixture（卡 L####）",
+          "use": "pdf-kit 縮圖、切段；測試自建掃描型 fixture",
           "mode": "external",
           "added": "2026-11-26",
           "owner": "lead"
@@ -275,7 +275,7 @@
           "url": "https://developer.android.com/studio",
           "license": "vendor-terms",
           "version": "build-tools 37.0.0、platform-tools 37.0.0、platforms android-36.1",
-          "use": "android-release 建置 APK（%LOCALAPPDATA%\\Android\\Sdk；卡 L#### 審查）",
+          "use": "android-release 建置 APK（%LOCALAPPDATA%\\Android\\Sdk）",
           "mode": "external",
           "added": "2026-11-26",
           "owner": "lead"
@@ -315,7 +315,7 @@
           "url": "https://www.google.com/chrome/",
           "license": "vendor-terms",
           "version": "158.0.8127.37",
-          "use": "chrome-profile 以 chrome-4 設定檔啟動（卡 L####）。自動更新，版號為 2026-12-01 實機讀數",
+          "use": "chrome-profile 以 chrome-4 設定檔啟動。自動更新，版號為 2026-12-01 實機讀數",
           "mode": "external",
           "added": "2026-12-01",
           "owner": "lead"

@@ -735,7 +735,7 @@
           ],
           "field": "command",
           "regex": "(?im)(?:^|[;&]|\\|(?=\\s)|\\$\\(|\\{(?=\\s))\\s*(?:\\w+=\\S*\\s+)*(?:(?:cmd(?:\\.exe)?\\s+/[ck]|start(?:-process)?(?:\\s+-\\w+)*|(?:pwsh|powershell)(?:\\.exe)?(?:\\s+-\\w+(?:\\s+(?![-\"'])\\w+(?=\\s))?)*|(?:bash|sh)(?:\\.exe)?(?:\\s+-c)?|(?:python[0-9.]*|py)(?:\\.exe)?(?:\\s+-X\\s+\\S+|\\s+-[A-Za-z0-9.]+)*|uv\\s+run)\\s+[\"']?){0,3}(?:\"[^\"\\n]*[\\\\/]|'[^'\\n]*[\\\\/]|[^\\s\"';|&(){}]*[\\\\/]|[\"'])?(?:launch\\.(?:py|ps1|sh)|lead\\.bat|worker\\.bat|session_stop\\.py|claude(?:\\.exe|\\.cmd)?)(?=[\\s\"']|$)",
-          "hint": "只擋實際開、關 session 的指令（命令位置的 launch.py、launch.ps1、launch.sh、lead.bat、worker.bat、session_stop.py、claude）；只提到字串的指令不擋（卡 L####）。"
+          "hint": "只擋實際開、關 session 的指令（命令位置的 launch.py、launch.ps1、launch.sh、lead.bat、worker.bat、session_stop.py、claude）；只提到字串的指令不擋。"
         }
       ]
     },
@@ -870,7 +870,7 @@
     },
     {
       "id": "notify-schedule-tools",
-      "name": "規章禁止的通知與排程工具：裸工具名 deny 會移出 context（卡 L####、L####）",
+      "name": "規章禁止的通知與排程工具：裸工具名 deny 會移出 context",
       "rules": [
         "ex-14",
         "au-04"
@@ -889,7 +889,7 @@
     },
     {
       "id": "unused-tools",
-      "name": "lead 用不到的工具：裸工具名 deny 會移出 context，省開場 token（卡 L####、L####）",
+      "name": "lead 用不到的工具：裸工具名 deny 會移出 context，省開場 token",
       "rules": [
         "rs-14"
       ],

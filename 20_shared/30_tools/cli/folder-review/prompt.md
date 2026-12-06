@@ -2,7 +2,6 @@
 type: Prompt
 title: folder-review 審查題目
 status: draft
-source: 卡 L#### D3
 ---
 # folder-review 審查題目
 

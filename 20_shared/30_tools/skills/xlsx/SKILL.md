@@ -31,14 +31,14 @@ source: 守則改寫自 https://github.com/anthropics/skills skills/xlsx/SKILL.m
 - 合併儲存格只寫左上格。
 - 每個新公式格設 `number_format`（金額 `#,##0`、百分比 `0.0%`）。
 - 假設、單價、稅率放獨立的格，公式引用該格，不把數字寫進公式。
-- 驗算格寫成公式（`=IF(D18=B3,"相符","不符")`），配條件格式標紅；預算類表格另比「實際總計」與上限（卡 L#### 看圖測驗補）。
+- 驗算格寫成公式（`=IF(D18=B3,"相符","不符")`），配條件格式標紅；預算類表格另比「實際總計」與上限（看圖測驗補）。
 
 ## 條件格式與圖表
-- 範例：`examples\budget_example.py`（公式、`CellIsRule`、`FormulaRule`、`BarChart`；月預算表，卡 L####）。
-- 條件格式與圖表經 `xlsx-recalc --apply` 重存後保留（卡 L#### 實測：1 張圖、4 條規則）。
+- 範例：`examples\budget_example.py`（公式、`CellIsRule`、`FormulaRule`、`BarChart`；月預算表）。
+- 條件格式與圖表經 `xlsx-recalc --apply` 重存後保留（實測：1 張圖、4 條規則）。
 - 圖表軸：設 `chart.x_axis.delete = False`、`chart.y_axis.delete = False`，否則 Excel 不顯示類別名稱與刻度。
 - 圖表標題、圖例：設 `chart.title.overlay = False`、`chart.legend.overlay = False`，圖例放 `position = "b"`，否則格線穿過標題與圖例。
-- 圖表 `y_axis.title` 可省：卡 L#### 第 2 輪設了它，看圖測驗報刻度字疊字；拿掉並改上一條後第 3 輪正常（兩者哪個是主因未拆開驗）。
+- 圖表 `y_axis.title` 可省：先前實測第 2 輪設了它，看圖測驗報刻度字疊字；拿掉並改上一條後第 3 輪正常（兩者哪個是主因未拆開驗）。
 - 驗版面：`--pdf` 匯出後用 `python 20_shared/30_tools/cli/pdf-kit/pdf_kit.py to-images <檔.pdf> <夾> --apply` 轉 PNG（pypdfium2；不用 PyMuPDF，AGPL-3.0），只裁圖表區用 Read 看。
 
 ## 已知陷阱

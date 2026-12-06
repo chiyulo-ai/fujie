@@ -1,5 +1,5 @@
 """worker_sample
-用途：乾淨審查的 worker 抽查（卡 L####）：lead 上任時從前任 lead 任內結案的 worker 挑上下文總和最大的幾個，用 Message Batches API（半價）送 1 批；之後的 takeover 或 --fetch 取回結果，寫進 lead 卡 Log 與 20_shared/20_work/usage/clean-review/workers/<session>.md。
+用途：乾淨審查的 worker 抽查：lead 上任時從前任 lead 任內結案的 worker 挑上下文總和最大的幾個，用 Message Batches API（半價）送 1 批；之後的 takeover 或 --fetch 取回結果，寫進 lead 卡 Log 與 20_shared/20_work/usage/clean-review/workers/<session>.md。
 用法：由 clean_review.run() 呼叫 WS.fetch()、WS.submit()；手動取結果：python clean_review.py --card <lead 卡> --fetch-workers [--apply]
 結束碼：零件，不單獨執行；回傳值同 clean_review（0 成、乾跑、未到期、未啟用｜1 拒絕且未動檔｜2 中途失敗）
 """

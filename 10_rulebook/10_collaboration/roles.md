@@ -76,7 +76,7 @@ Ready-made roles: register the source, review, trial, adopt only if they make a 
 
 ### ro-08
 - Role file location: `10_rulebook/60_roles/`. 1 file each for lead and sub-lead; worker types in `functional\`; external ones in `imported\`.
-- Sections lead and sub-lead share (dispatch, acceptance, quota saving, handoff) have their master in `lead.md`; `sub-lead.md` states only differences (會診 C2，卡 L####).
+- Sections lead and sub-lead share (dispatch, acceptance, quota saving, handoff) have their master in `lead.md`; `sub-lead.md` states only differences (會診 C2).
 - Starting 6 types: `builder`, `researcher`, `designer`, `writer`, `reviewer`, `operator`.
 - 7 front-matter fields: `type`, `title`, `layer`, `tier` (tier/effort), `bundle`, `rules` (rules read by default), `status`.
 - Required sections: worker types (incl. external roles) `## Use for`, `## Not for`, `## Steps`; lead, sub-lead, assistant `## Does`, `## Does not`, `## First at opening`. Checks also accept the earlier Chinese names. Other sections are free.

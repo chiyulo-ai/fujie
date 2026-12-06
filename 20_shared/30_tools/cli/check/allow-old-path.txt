@@ -32,7 +32,7 @@
 20_shared/20_work/cards/L0001_lead.md
 20_shared/20_work/cards/L####_*.md
 20_shared/20_work/cards/L####_*.md
-# L#### 的根目錄絕對路徑只在 Decisions、Log 既有行（ct-02 只加不改），卡 L####
+# L#### 的根目錄絕對路徑只在 Decisions、Log 既有行（ct-02 只加不改）
 20_shared/20_work/cards/L####_*.md
 # archive 工具說明：記舊夾做法的出處
 20_shared/30_tools/cli/archive/README.md
@@ -66,14 +66,14 @@
 30_workspace/30_projects/10_learning/sample-learner/spec.json
 # 重建紀錄：前後對照、重建流程、錯誤紀錄要寫出舊夾與新夾的實際路徑
 20_shared/70_rebuild/**
-# 原樣紀錄：工具輸出與當時實跑指令、log 原文引用，含根目錄絕對路徑，改了就不是原文（卡 L####）
+# 原樣紀錄：工具輸出與當時實跑指令、log 原文引用，含根目錄絕對路徑，改了就不是原文
 20_shared/20_work/cards/L####_check-n07-96427578.md
 20_shared/20_work/cards/reviews/L####.md
 30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-check-assets.txt
 30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-gradlew-test-full.txt
 30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-result.md
 30_workspace/30_projects/10_learning/sample-scroll/docs/evidence/L####-check-assets.txt
-# 舊夾對調卡與審查原文：舊夾、新夾路徑是卡的主題（盤點、對調、改名、清理排除區），Log、Result、審查原文只加不改（ct-02）（卡 L####）
+# 舊夾對調卡與審查原文：舊夾、新夾路徑是卡的主題（盤點、對調、改名、清理排除區），Log、Result、審查原文只加不改（ct-02）
 20_shared/20_work/cards/L####_*.md
 20_shared/20_work/cards/L####_*.md
 20_shared/20_work/cards/L####_*.md
@@ -92,14 +92,14 @@
 20_shared/20_work/cards/reviews/L####.md
 20_shared/20_work/cards/reviews/L####-verify.md
 20_shared/20_work/cards/reviews/L####.md
-# 手機觸控紀錄：寫明舊夾原檔位置與「封存後失效」（卡 L####）
+# 手機觸控紀錄：寫明舊夾原檔位置與「封存後失效」
 30_workspace/20_personal/sample-area/phone-touch-failure.md
-# 個人待辦：自舊夾原樣複製的需求書與產品書（使用者成品，L####），內文指舊夾儀表板（卡 L####）
+# 個人待辦：自舊夾原樣複製的需求書與產品書（使用者成品，L####），內文指舊夾儀表板
 30_workspace/30_projects/90_lab/sample-todo/書/**
 30_workspace/30_projects/90_lab/sample-todo/輸出/**
-# 守門 hook 測試：fixture 是實際遭擋的指令原文，要寫出根目錄路徑才測得到擋法（同 test_pay_guard.py；卡 L####）
+# 守門 hook 測試：fixture 是實際遭擋的指令原文，要寫出根目錄路徑才測得到擋法（同 test_pay_guard.py）
 20_shared/10_agents/claude-code/hooks/tests/test_pay_guard_shell.py
-# 12-02～12-03 卡與審查原文：Result、Log、審查原文只加不改（ct-02），指令與證據路徑照原樣（卡 L####，同 L#### 做法）
+# 12-02～12-03 卡與審查原文：Result、Log、審查原文只加不改（ct-02），指令與證據路徑照原樣
 20_shared/20_work/cards/L####_*.md
 20_shared/20_work/cards/L####_*.md
 20_shared/20_work/cards/L####_*.md
@@ -122,5 +122,5 @@
 20_shared/20_work/cards/reviews/L####.md
 20_shared/20_work/cards/reviews/L####.md
 20_shared/20_work/cards/reviews/L####.md
-# 官方文件摘錄：內文的 .claude/skills 是 Claude Code 官方路徑，不是本庫舊路徑（卡 L####）
+# 官方文件摘錄：內文的 .claude/skills 是 Claude Code 官方路徑，不是本庫舊路徑
 10_rulebook/80_library/notes/claude-kb/cc-more.md

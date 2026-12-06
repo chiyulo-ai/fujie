@@ -1,4 +1,4 @@
-"""卡 L####：啟動器首句範本 zh/en 與舊版都能被 records 認出；多字不算。"""
+"""啟動器首句範本 zh/en 與舊版都能被 records 認出；多字不算。"""
 import sys
 from pathlib import Path
 

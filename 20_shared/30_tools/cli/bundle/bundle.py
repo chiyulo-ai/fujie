@@ -110,7 +110,7 @@ PROVENANCE = re.compile(r'（[^（）]*(?:卡 L\d{4}|研究 \d{4}-\d{2}|使用�
 
 
 def strip_provenance(text):
-    """Drop '（卡 L####…）' style source notes; the source file keeps them."""
+    """Drop full-width-paren card-number source notes; the source file keeps them."""
     return PROVENANCE.sub('', text or '')
 
 

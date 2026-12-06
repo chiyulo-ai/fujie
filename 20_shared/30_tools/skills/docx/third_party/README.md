@@ -5,7 +5,7 @@ status: draft
 ---
 # docx third_party
 
-- 來源：https://github.com/anthropics/skills 的 `skills/docx/`，commit `e4bb5d960d87126ff3b3a8af1a104b7db67560ba`（2026-11-16），取得日 2026-11-25（卡 L#### sparse clone）。
+- 來源：https://github.com/anthropics/skills 的 `skills/docx/`，commit `e4bb5d960d87126ff3b3a8af1a104b7db67560ba`（2026-11-16），取得日 2026-11-25（sparse clone）。
 - 授權：Apache-2.0，見同夾 `LICENSE.txt`。上游根目錄 `THIRD_PARTY_NOTICES.md` 列的是 imageio、FFmpeg、Pillow、字型，收的檔沒用到，不放。
 - 改了什麼：檔案內容一律沒改（ro-13）。只挑檔，相對路徑照上游 `skills/docx/` 保留。
 - 留：`scripts/office/validate.py`、`scripts/office/validators/`、`scripts/office/helpers/`、`scripts/office/schemas/`（validate 依賴；`validators/__init__.py` 會載入 pptx 驗證，所以 `helpers/pptx_*.py` 一起留）、`scripts/merge_runs.py`、`scripts/comment.py`、`scripts/templates/`（comment.py 依賴）、`scripts/__init__.py`。

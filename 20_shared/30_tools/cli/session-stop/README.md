@@ -9,7 +9,7 @@ status: draft
 
 ## 用法
 `python session_stop.py --name <要關的 session> --card <卡號或路徑> --as <自己的 session 名> [--apply]`
-- `--as` 沒給：`--card` 是有 owner 的 lead 卡時取它的 owner，印 `OK --as 沒給，取 lead 卡 owner：<名>`；其餘卡 STOP、回 1（卡 L####）。
+- `--as` 沒給：`--card` 是有 owner 的 lead 卡時取它的 owner，印 `OK --as 沒給，取 lead 卡 owner：<名>`；其餘卡 STOP、回 1。
 - 預設乾跑：印會關哪個 pid、子行程數、外層殼。`--apply` 才關。
 - 准許條件（讀卡）：
   - `owner`＝呼叫者，且 `previous`＝對象（接手者關前任；舊的 reclaim 之後關新的）
@@ -22,14 +22,14 @@ status: draft
 - 找法：行程名或命令列是 claude，命令列帶 `-n <名>` 或 `--name <名>`。Windows 讀 `Win32_Process`（經 pwsh），Linux 讀 `/proc`，沒有 `/proc` 的 macOS 改用 `ps -axo`（unverified：未在 Mac 實機跑過）。
 - 關法：父行程是命令列含 `launch` 的殼（pwsh、cmd、bash）時連殼一起關，終端機窗跟著關；Windows `taskkill /T /F`，Linux、macOS 先 SIGTERM 再 SIGKILL（含子行程）。關完重查，仍在＝結束碼 2。
 - 關成功後在卡的 Log 加「已關 session <名>（pid …，由 <呼叫者>）」；對象是 `previous` 就清空。
-- `--card` 是 lead 卡（`kind: lead`）時，關成功或行程已不在而 SKIP（帶 `--apply`）後，同步清該卡 State：Running 拿掉第 2 欄是對象名的項（`<卡號> <名>`，以「；」分）；Waiting 在「｜until:」前以「、」分項，拿掉含對象名（整個詞）的項，全拿光就清空含 until（卡 L####，a2-F19）。批次、`card.py accept` 呼叫也照做。乾跑不寫。回復：從 git 還原卡的 State 行。
+- `--card` 是 lead 卡（`kind: lead`）時，關成功或行程已不在而 SKIP（帶 `--apply`）後，同步清該卡 State：Running 拿掉第 2 欄是對象名的項（`<卡號> <名>`，以「；」分）；Waiting 在「｜until:」前以「、」分項，拿掉含對象名（整個詞）的項，全拿光就清空含 until（a2-F19）。批次、`card.py accept` 呼叫也照做。乾跑不寫。回復：從 git 還原卡的 State 行。
 - 權限過、而目標行程已不在：一律印 `SKIP <名> 的行程已不在或不是 Claude 行程（<卡 <卡檔> 已 done｜權限理由>）；Claude 不用關，非 Claude agent 請手動關`（只認 Claude Code 行程），結束碼 0；帶 `--apply` 時照上條清 lead 卡 State。權限不過照拒（結束碼 1）。
 - 結束碼：0 成（含乾跑、上一條的 SKIP）｜1 拒（權限不過、對到多個行程、是呼叫者自己）｜2 停後仍在。
 - lead 關自己派的 worker、reviewer：`--card` 給 lead 卡（例 `L0001`），不是 worker 的卡；`--as` 給 lead 自己的 session 名。
-- 總 lead 關 sub-lead（卡 L####）：`python session_stop.py --name sub-lead-<範圍> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
-- 總 lead 關已交棒的舊 lead（卡 L####）：`python session_stop.py --name lead<N> ----as <lead 名> [--apply]`；要 `--card` 是總 lead 卡且 owner＝呼叫者、啟動紀錄 `role: lead` 且 `card` 指向同一張卡、對象不是任何總 lead 卡的 owner 或 previous（現任與待命中的前任走 `handoff.py release`）、對象不在卡的 Running、對象啟動紀錄的 `started_epoch` 早於呼叫者的。行程已不在時印 `SKIP`、結束碼 0、不動卡。
+- 總 lead 關 sub-lead：`python session_stop.py --name sub-lead-<範圍> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
+- 總 lead 關已交棒的舊 lead：`python session_stop.py --name lead<N> ----as <lead 名> [--apply]`；要 `--card` 是總 lead 卡且 owner＝呼叫者、啟動紀錄 `role: lead` 且 `card` 指向同一張卡、對象不是任何總 lead 卡的 owner 或 previous（現任與待命中的前任走 `handoff.py release`）、對象不在卡的 Running、對象啟動紀錄的 `started_epoch` 早於呼叫者的。行程已不在時印 `SKIP`、結束碼 0、不動卡。
 
-## 批次（卡 L####）
+## 批次
 `python session_stop.py --name <a> --name <b> … --card <lead 卡> --as <自己> [--apply]`
 `python session_stop.py --all-closed-cards --card <lead 卡> --as <自己> [--apply]`
 - `--name` 可重複；重複的名字只算 1 次。`--all-closed-cards`：`usage/launch/*.json` 中 `role` 是 worker、reviewer，紀錄的卡 `status: done`，行程還在的全部。兩者擇一。

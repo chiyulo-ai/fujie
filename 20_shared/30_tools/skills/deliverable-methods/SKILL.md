@@ -17,8 +17,8 @@ source: 內部卡（方案表）、內部卡（實做與看圖測驗）、內部
 - 要安裝套件、註冊服務、呼叫付費 API 的做法：本表不涵蓋，開卡由使用者決定（`general/authority`）。
 
 ## 共通
-- 本機現成：openpyxl、python-pptx、pypdfium2（不用 PyMuPDF，AGPL-3.0）、pywin32、Excel、PowerPoint、Edge、node、ffmpeg 8.1.1。沒有 Mermaid、Graphviz、Marp（卡 L####，2026-11-30）。
-- 品質驗法：產 PNG，交 `page-check\SKILL.md` 的測驗者；卡 L#### 用 3 題：內容對不對、看不看得懂、有沒有破版。每輪新開子代理，最多改 2 輪。
+- 本機現成：openpyxl、python-pptx、pypdfium2（不用 PyMuPDF，AGPL-3.0）、pywin32、Excel、PowerPoint、Edge、node、ffmpeg 8.1.1。沒有 Mermaid、Graphviz、Marp（2026-11-30）。
+- 品質驗法：產 PNG，交 `page-check\SKILL.md` 的測驗者；用 3 題：內容對不對、看不看得懂、有沒有破版。每輪新開子代理，最多改 2 輪。
 - 額度：5h 讀數取 `20_shared\20_work\usage\quota.json`（整帳號共用，單項點數是估算）。最貴的是自己 Read 整張 PNG（每張 2.7 萬–10.8 萬字）：裁圖或交子代理看。
 
 ## 簡報（#24）
@@ -54,7 +54,7 @@ source: 內部卡（方案表）、內部卡（實做與看圖測驗）、內部
   - 何時值得研究：節點多到手排要重排 2 次以上、流程圖變成常態產出，或要從資料自動產圖。到時開 researcher 卡，裝不裝由使用者決定。
 
 ## 只研究、未施工
-依據卡 L#### 的調查（查證日 2026-11-30）；要點已抄在下列各條，不必另讀。
+依據先前的調查（查證日 2026-11-30）；要點已抄在下列各條，不必另讀。
 - 生圖（#28）：圖表、示意圖用 SVG、HTML 加 page-shot 可做（同流程圖做法）。插畫：使用者手動用外部生圖服務生成後放進夾內。本機 FLUX.1-schnell＋ComfyUI 要安裝、註冊，VRAM 與本機 GPU 未查證。
 - 影音（#33）：HTML/CSS 動畫加 ffmpeg 合成、Windows 內建 zh-TW 語音（Hanhan；Yating、Zhiwei 只在 OneCore）可做，未試跑。更自然的中文 TTS 要裝 sherpa-onnx（Apache-2.0，中文模型未查到）或 Piper（GPL-3.0，只有 zh_CN）。Playwright 錄影、OneCore 呼叫法未查證。
 - 側欄分組（#26）：專案類別夾、儀表板資料表排序篩選、`card.py list --status --owner --kind` 可做。自訂區段要卡檔頭加欄並改 card.py、check、儀表板（改卡格式屬 au-06，要使用者同意）。

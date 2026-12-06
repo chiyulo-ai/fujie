@@ -5,7 +5,7 @@ status: draft
 ---
 # office-com
 
-用本機 Microsoft 365（Excel、Word）以 COM 無視窗跑：試算表重算、Word 檢查、Word 追蹤修訂。取代上游 anthropics/skills 的 `recalc.py`、`soffice.py`，不裝 LibreOffice。只限 Windows 有 Office 的機器。來源：卡 L####、L####。skill：`20_shared\30_tools\skills\xlsx\SKILL.md`、`20_shared\30_tools\skills\docx\SKILL.md`。
+用本機 Microsoft 365（Excel、Word）以 COM 無視窗跑：試算表重算、Word 檢查、Word 追蹤修訂。取代上游 anthropics/skills 的 `recalc.py`、`soffice.py`，不裝 LibreOffice。只限 Windows 有 Office 的機器。skill：`20_shared\30_tools\skills\xlsx\SKILL.md`、`20_shared\30_tools\skills\docx\SKILL.md`。
 
 ## 用法
 - `python 20_shared\30_tools\cli\office-com\office_com.py xlsx-recalc <檔.xlsx> [--apply] [--pdf <檔.pdf>]`

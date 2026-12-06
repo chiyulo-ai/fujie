@@ -1,5 +1,5 @@
 """test_clean_review_n10
-用途：卡 L#### 回歸測試：stop_reason max_tokens 判 FAIL 並以 2 倍上限重送 1 次、空內文判 FAIL 不重送、carry 來源不符清舊項；假 API（127.0.0.1 本機假伺服器）、假金鑰、自建假紀錄檔。
+用途：回歸測試：stop_reason max_tokens 判 FAIL 並以 2 倍上限重送 1 次、空內文判 FAIL 不重送、carry 來源不符清舊項；假 API（127.0.0.1 本機假伺服器）、假金鑰、自建假紀錄檔。
 用法：python -m pytest -p no:cacheprovider 20_shared/30_tools/cli/handoff/tests/test_clean_review_n10.py
 結束碼：0 全過｜1 有失敗
 """

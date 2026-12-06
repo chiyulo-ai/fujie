@@ -1,5 +1,5 @@
 #!/bin/sh
-# 用途：提交訊息首行檢查（dl-commit-msg），不經 pre-commit 框架，不暫存工作樹（卡 L####）。
+# 用途：提交訊息首行檢查（dl-commit-msg），不經 pre-commit 框架，不暫存工作樹。
 # 用法：根目錄跑 git config core.hooksPath 20_shared/30_tools/cli/check/git-hooks 後，git commit 時自動跑，$1＝訊息檔
 # 結束碼：0 過｜1 首行不合格式或缺 python，擋下提交｜2 找不到根
 msg="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"

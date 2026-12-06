@@ -1603,7 +1603,7 @@ def must_path_hit(ctx: Ctx, evidence: str) -> bool:
 
 @check
 def must_list(ctx: Ctx) -> Result:
-    """lead 卡的 Must 段（卡 L####，A1）：起始日後的使用者 Log 行要標 M 號或〔無交辦〕；done 項要有證據；有 target 的 done 項要達 target × 比例（common.must.target_ratio）。"""
+    """lead 卡的 Must 段（A1）：起始日後的使用者 Log 行要標 M 號或〔無交辦〕；done 項要有證據；有 target 的 done 項要達 target × 比例（common.must.target_ratio）。"""
     c = ctx.cfg["must_list"]
     ratio = ctx.setting(c["target_ratio_setting"], c["target_ratio"])
     if not isinstance(ratio, (int, float)) or isinstance(ratio, bool) or not 0 < ratio <= 1:
