@@ -245,6 +245,24 @@ def evidence_problems(root: Path, p: Path, text: str | None = None) -> list[str]
     return ["evidence 檢查不過（check.py --only evidence）"] + list(r.details)
 
 
+def model_name_hits(root: Path, texts: list[str]) -> list[str]:
+    """card L####: `do` wrote model names into a card without --commit; pre-commit no-model-names failed 27 min later
+    (one fix took 4 edits and 1 resend). Same patterns, on the new text only (old lines are not re-flagged)."""
+    try:
+        chk = load_check(root)
+        pats, _ = chk.model_patterns(chk.Ctx(root, chk.load_config()))
+    except (Exception, SystemExit):  # noqa: BLE001  stub check.py in tests exits; pre-commit still gates the commit
+        return []
+    hits: list[str] = []
+    for t in texts:
+        for pat in pats:
+            m = pat.search(t)
+            if m:
+                hits.append(m.group(0))
+                break
+    return hits
+
+
 def accept_gate_problems(root: Path, p: Path, scan: list[Path]) -> tuple[list[str], list[str]]:
     """(fails, warns) before accept writes anything (card L#### D1): card.py lint, check.py card-schema and
     report-format on this card (FAIL only; their WARN lines are printed), gitleaks over the files the accept commits

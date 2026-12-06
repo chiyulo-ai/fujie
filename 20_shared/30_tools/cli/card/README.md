@@ -11,7 +11,7 @@ status: draft
 | 指令 | 做什麼 |
 |---|---|
 | `card.py new --kind lead\|project\|task --title <字> [--project <專案夾>] [--short <短名>] [--rules a,b] [--tier strong/medium] [--drive auto\|wait] [--from <檔>] [--goal …] [--done …] [--scope …] [--now …] [--next …] [--waiting …] [--open …] [--running …] [--notes …] [--apply]` | 取號建卡。task、lead 寫到 `20_work\cards\<id>_<短名>.md`；短名只收英文 kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`（nm-02、nm-10；舊名 `--name` 仍可用）：title 含非 ASCII 字時必給 `--short`，沒給印 FAIL、回 1、不建卡、不取號；ASCII title 沒給時轉小寫、非英數換 `-` 算出；`--short` 不合樣式同樣回 1（卡 L####）；project 寫到 `<專案夾>\card.md`。可一次寫入 Goal、Done when、Scope、State：`--from` 讀 Markdown 檔的 `## Goal`、`## Done when`、`## Scope`、`## State` 段（其他段拒收）；同名參數蓋過檔內內容。建好後跑 lint，不合格回 1 |
-| `card.py lint [路徑…]` | 查格式；沒給路徑就查全部卡（含 `30_workspace` 底下各專案的 `card.md`） |
+| `card.py lint [卡號或路徑…]` | 查格式（卡號同 show，卡 L####）；沒給就查全部卡（含 `30_workspace` 底下各專案的 `card.md`） |
 | `card.py show <id>` | 印檔頭與 State |
 | `card.py show <id> --brief` | 只印 Now、Result 首行與「證據：」「沒做或做不到：」「待使用者定：」行；`cards\reviews\<id>.md` 存在時加印含「審查：」的行與編號問題行（卡 L####） |
 | `card.py list [--status doing] [--owner x] [--kind task]` | 列卡：`id｜kind｜status｜owner｜title｜路徑` |
@@ -43,11 +43,12 @@ card.py do L0001 --now "…" --next "…" --log "…" --apply                   
 card.py do L#### --status review --log "…" --add 20_shared/30_tools/cli/x/x.py --commit "feat:x-…" --apply
 card.py do L0001 --decision "使用者 HH:mm：原話" --commit "chore:cards-L0001 記決定" --apply   # 卡有改才帶進提交
 card.py do L0001 --decision "使用者 HH:mm：原話" --log "…" --now "…" --apply                      # 決定、Log、Now 一次寫（卡 L####）
-card.py state L0001 --field Notes --from 20_shared/20_work/scratch/notes.md --apply              # 長文或含 \ $ 的欄
+card.py state L0001 --field Notes --from 20_shared/20_work/scratch/notes.md --apply              # 長文或含 \ $ 的欄；短句用 --text（--value 同義，卡 L####）
+card.py do L0001 --log "…" --add-card 20_shared/20_work/cards/L####_x.md --commit "chore:cards-L#### …" --apply   # 一起提交別張卡用 --add-card；--add 指到別張卡 FAIL
 card.py trim L0001 --log-before "YYYY-MM-DD HH:mm" --decisions-before "…" --apply              # lint 提醒清理時
 card.py dispatch --from 20_shared/20_work/scratch/x/content.md --title "…" --short card-slug-ascii --tier strong/medium --type builder   # 不加 --apply＝乾跑，跑新卡 lint；同批多張先過 1 檔再複製
 card.py dispatch --from 20_shared/20_work/scratch/x/content.md --title "…" --short card-slug-ascii --tier strong/medium --type builder --apply   # 派工 1 次（卡 L####）；--short 英文 kebab-case（卡 L####）；額度或 CPU 過門檻 STOP，越過加 --force-quota "<理由>"（卡 L####）
-card.py show L#### --brief                                                                     # 驗收先讀首行、證據行、審查結論；細節要用才讀（卡 L####）
+card.py show L#### --brief                                                                     # 驗收先讀首行、證據行、審查結論；細節要用才讀（卡 L####）；印「審查 Pass、無待修」時照 Evidence 驗證 && accept，不讀 diff（卡 L####）
 card.py accept L#### --verdict "D1–D5 過" --now "收完 L####" --next "派 L####" --apply           # 收件 1 次，lead 卡 Now、Next 一起改；退回：card.py reject L#### --reason "…" --apply
 card.py send-review L#### --reviewer reviewer-L#### --apply                                    # launch.py reviewer 之後：任務卡 Log 記送審（卡 L####）
 card.py scope L#### --add-path 20_shared/30_tools/cli/x/ --reason "漏列" --apply           # 補別張卡的可寫路徑，卡 Log 記 1 行

@@ -445,6 +445,11 @@ def cmd_do(a, root: Path) -> int:
                 keep_long.append(x)
         if to_review:
             probs += review_evidence_problems(root, p, ct.text())
+        new_texts = [*state_vals.values(), *(a.decision or []), *([a.log] if a.log else []),
+                     *([result] if result is not None else [])]
+        hits = C._card_do("card_flow").model_name_hits(root, new_texts)
+        if hits:
+            probs.append(f"寫了型號 {'、'.join(hits)}：{dict(FIX_HINTS)['no-model-names']}（提交前檢查 no-model-names 會擋，卡 L####）")
     rdir = (root / REVIEW_DIR_REL).resolve()
     reviews = [q for q in adds if q.is_file() and q.suffix == ".md" and q.resolve().parent == rdir
                and not has_header(q)]

@@ -1210,7 +1210,8 @@ def cmd_new(a, root: Path) -> int:
 
 
 def cmd_lint(a, root: Path) -> int:
-    paths = [Path(p) for p in a.paths] if a.paths else all_cards(root)
+    # card L####: card IDs too, like show and accept (a bare id used to be unreadable)
+    paths = [find_card(root, p) for p in a.paths] if a.paths else all_cards(root)
     bad = warned = 0
     limits = state_field_limits(root)
     every = load_setting(root, CLEANUP_EVERY_KEY, CLEANUP_EVERY_DEFAULT)
@@ -1233,6 +1234,9 @@ def cmd_lint(a, root: Path) -> int:
 BRIEF_RESULT_PREFIXES = ("證據：", "沒做或做不到：", "待使用者定：", "Evidence:", "Not done:", "User to decide:")
 REVIEW_MARKS = ("審查：", "Review:")
 BRIEF_ISSUE_RE = re.compile(r"^\d+\.\s")
+# card L####: after a Pass review a lead re-read the diff and the review file several times
+BRIEF_PASS_RE = re.compile(r"(?:Review:|審查：)\s*(?:Pass|通過)\b")
+BRIEF_PASS_HINT = "→ 審查 Pass、無待修：照 Evidence 的驗證指令 && accept 1 次；不讀 diff、不讀審查全文（卡 L####）"
 
 
 def brief_lines(c: dict, review: Path | None) -> list[str]:
@@ -1243,7 +1247,10 @@ def brief_lines(c: dict, review: Path | None) -> list[str]:
     if review and review.is_file():
         _, body = split_front(review.read_text(encoding="utf-8"))
         res.append(f"## reviews/{review.name}")
-        res += [ln for ln in body.split("\n") if any(k in ln for k in REVIEW_MARKS) or BRIEF_ISSUE_RE.match(ln)]
+        got = [ln for ln in body.split("\n") if any(k in ln for k in REVIEW_MARKS) or BRIEF_ISSUE_RE.match(ln)]
+        res += got
+        if any(BRIEF_PASS_RE.search(ln) for ln in got) and not any(BRIEF_ISSUE_RE.match(ln) for ln in got):
+            res.append(BRIEF_PASS_HINT)
     return res
 
 
@@ -1593,7 +1600,8 @@ def build_parser() -> argparse.ArgumentParser:
     for i in STATE_ITEMS:
         s.add_argument(f"--{i.lower()}")
     s.add_argument("--field", help=f"要換的 1 欄：{'|'.join(STATE_ITEMS)}（不分大小寫）；配 --text 或 --from")
-    s.add_argument("--text", help="配 --field：新內容")
+    # card L####: --value is the same as --text (leads resent after 'unrecognized arguments: --value')
+    s.add_argument("--text", "--value", dest="text", help="配 --field：新內容（--value 同義）")
     s.add_argument("--from", dest="from_file", help="配 --field：從 UTF-8 檔讀新內容（不經 shell，\\ $ ` 照原樣）")
     s.add_argument("--apply", action="store_true")
 
