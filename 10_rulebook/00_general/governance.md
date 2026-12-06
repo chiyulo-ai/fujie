@@ -136,17 +136,17 @@ verified: {by: none, at: none}
 ### gv-11
 - Merge-back list: `20_shared/20_work/inbox.md`. 1 entry per line: date｜lesson or decision｜source｜suggested target rule.
 - When recording in the merge-back list and Notes (gv-13), write the avoidance as a checkable action (command, check name, rule ID) if possible; record one-off cases that cannot yet be an action as they are.
-- When merging into the rulebook, the avoidance must be a checkable action; entries with only actionless verbs like "improve", "strengthen", "pay attention" are not merged. Before merging, check for conflicts with existing rules; on conflict, state which rule it replaces, or do not merge (research 2026-11 BE11).
+- When merging into the rulebook, the avoidance must be a checkable action; entries with only actionless verbs like "improve", "strengthen", "pay attention" are not merged. Before merging, check for conflicts with existing rules; on conflict, state which rule it replaces, or do not merge.
 - The count value is in `### 設定` at the end of this part.
 - Periodic: every setting `common.records.lessons_review_every_terms` terms, that term's lead runs the lesson statistics once after taking over (currently `20_shared/30_tools/cli/lessons/report.py`); lessons occurring at least setting `common.records.lessons_repeat_min` times go to the merge-back list.
 - When merging back, also list rules and Notes lines that can be deleted; the rulebook and Notes do not only grow.
 - Admission test before merging a lesson: name the error the rule prevents, and whether an AI without it would make that error; if no record shows the error, the entry stays in the list and is not merged. The user's long-term decisions are exempt.
-- Each lesson records "which layer it belongs to": rulebook, AI self-check, human approval, hook or check. Statistics compute rates first; record only the first error per entry; LLM clustering results need human review before use (research 2026-11 CU14, EV11, EV9).
+- Each lesson records "which layer it belongs to": rulebook, AI self-check, human approval, hook or check. Statistics compute rates first; record only the first error per entry; LLM clustering results need human review before use.
 
 ### gv-13
 - Location: `20_shared/10_agents/<vendor>/notes.md`.
 - Test: only errors another vendor's AI would not make count as single-AI errors. Errors any vendor may make go to the merge-back list (gv-11).
-- Each entry ends with the tool version or commit it is based on (`@<version or short commit>`); if that tool is later upgraded or changed, the entry is listed for re-verification, and noted as such when cited before then (research 2026-11 PA11).
+- Each entry ends with the tool version or commit it is based on (`@<version or short commit>`); if that tool is later upgraded or changed, the entry is listed for re-verification, and noted as such when cited before then.
 
 ### gv-15
 - What Claude Code currently does with hooks: stop gate; attach 1 line per turn and save the text; payment guard; log blocked actions and final replies.

@@ -197,6 +197,14 @@
           ],
           "field": "command",
           "regex": "(?i)^(?![ \\t]*(?:python3?|py)(?:\\.exe)?[ \\t]+(?:-[IBEsu]+[ \\t]+)*(?:[A-Za-z0-9_.:\\\\/-]*[/\\\\])?(?:card|handoff)\\.py(?:[ \t][A-Za-z0-9 \\t\\-_./\\\\:,='\"、-〿㐀-䶿一-鿿！-～]*)?\\Z)[\\s\\S]*?\\bgit\\b[^\\n;|&]*\\b(?:clean\\b|rm\\s+-\\w*r|reset\\s+--hard)"
+        },
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)\\bfind\\b[^\\n;|&]*\\s-delete\\b|\\b(?:pwsh|powershell)(?:\\.exe)?\\b[^\\n;|&]*\\s-c(?:ommand)?\\s+[^\\n]*\\b(?:Remove-Item|rm|del|ri|rmdir|rd|erase)\\b|\\bcmd(?:\\.exe)?\\s+/{1,2}c\\s+['\\\"]?(?:del|erase|rd|rmdir)\\b"
         }
       ]
     },
@@ -225,6 +233,27 @@
           ],
           "field": "command",
           "regex": "(?i)\\bgit\\b(?![^\\n;|&]*\\bstash\\b)[^\\n;|&]*\\spush\\b|\\bgh\\s+(?:pr|release|repo|gist)\\s+create\\b"
+        }
+      ]
+    },
+    {
+      "id": "upload-send",
+      "name": "對外寄送：上傳檔案或資料（curl -F/--data-binary @、-InFile、scp）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "deny": [],
+      "guard": [
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)\\bcurl\\b[^\\n;|&]*(?:\\s-F\\s*\\S*@|\\s--form(?:\\s+|=)\\S*@|\\s--data-binary(?:\\s+|=)['\\\"]?@|\\s-T\\s|\\s--upload-file\\b)|\\b(?:Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\\b[^\\n;|&]*\\s-InFile\\b|(?:^|[;|&(])\\s*scp\\s"
         }
       ]
     },

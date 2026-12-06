@@ -110,7 +110,7 @@ Sources to look at first (read 2026-11-21; counts from each repo's front page):
 | Step | Does |
 |---|---|
 | Find | Pick from known sources; record URL and commit. Do not install from marketplaces of unknown origin |
-| Review | Send 1 read-only subagent to read the full text (incl. all attachments) and report: tools needed, paths and network touched, any instructions listed in ro-14, license, whether there are concrete steps; also check for bundled executables, fetching prompts remotely, registering hooks, changing auto-loaded instruction files (research 2026-11 AA12, AB9); whether the author impersonates a known brand, names of bundled dependencies (research 2026-11 SE13, SE15) |
+| Review | Send 1 read-only subagent to read the full text (incl. all attachments) and report: tools needed, paths and network touched, any instructions listed in ro-14, license, whether there are concrete steps; also check for bundled executables, fetching prompts remotely, registering hooks, changing auto-loaded instruction files; whether the author impersonates a known brand, names of bundled dependencies |
 | Wrap | Originals go in `60_roles/imported/<name>/source/`, unchanged. Write a separate role file, refill authority per au-01; where it conflicts with the rulebook, the role file states that the rulebook wins |
 | Trial | In the trial folder `20_shared/20_work/trial/`, do setting `common.roles.trial_tasks` real small tasks, compared against not using the role: whether results are better, how much extra quota is spent |
 | Register | Write into the source registry; adopt only if it makes a difference. Those not adopted are recorded `rejected` with the reason, not reviewed again |

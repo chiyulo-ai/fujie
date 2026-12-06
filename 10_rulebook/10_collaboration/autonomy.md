@@ -58,7 +58,7 @@ No-pause settings (Claude Code's implementation; same for all roles except the l
 ### an-05
 - Log file: `20_shared/20_work/usage/blocked.log`.
 - When the same action is blocked up to the limit, change approach (au-07).
-- Notification format per ex-18; recording only in Open without notifying leaves the dispatcher waiting in vain (L0001 Log 2026-11-28: writer-L####'s commit was blocked by filename-chars, and the lead waited in vain; card L####).
+- Notification format per ex-18; recording only in Open without notifying leaves the dispatcher waiting in vain (e.g. a worker's commit is blocked by a check and the lead waits for a report that never comes).
 - After 20 consecutive denials with no progress in between, Claude Code ends the turn: the session sits idle and does not resume on its own. The stop gate catches this kind of stop (if the card still has Next, it blocks and continues); the watch catches a dead process.
 
 ### an-06

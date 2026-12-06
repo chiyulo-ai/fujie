@@ -100,17 +100,19 @@ Who changes status. This table is the only definition of allowed moves; command 
 | blocked → doing | Owning session | `set`, `do` | What it waited for has arrived; empty State Waiting |
 | blocked → todo | Dispatching lead or sub-lead | `set`, `do` | Release the owner and requeue |
 | Outside the table (incl. done → any) | Lead or sub-lead, not the card's owner | `set`, `do` with `--force "<reason>"` | The tool writes the reason to Log; never reaches done |
+| review → done, blocked on a sub-lead's card (kind `lead`) | The upper lead that opened the sub-lead, not the sub-lead | `set`, `do` | Sub-lead writes its summary and sets `review`; upper lead closes the card and the session (`60_roles/lead.md` When to open a sub-lead) |
 | Any move on kind `lead`, `project` | The card's own session | `set`, `do` | Not checked |
 
 - Self-accept gate: a caller whose `AI_SESSION` equals the card's `owner` cannot run `accept`, `reject`, or `--force`. For kinds other than `lead`, `project`, `set` and `do` never reach done, including with `--force` or an old status outside the enum; done comes only through `accept`. `AI_ROLE` is only an aid.
 - Not gated: empty `AI_SESSION` (the user's own terminal, tests, check). Subagents opened by a lead inherit `AI_ROLE=lead` and `AI_SESSION` (measured), so the gate cannot stop them; check `card-moves` (WARN) finds them afterwards. The gate prevents misuse, not deliberate bypass (`accept --as` is self-reported).
 - A sub-lead accepts only cards it dispatched: if the card carries a dispatcher field, the tool compares it; otherwise not blocked, left to `card-moves`.
+- Closing a worker's session: `20_shared/30_tools/cli/session-stop/session_stop.py`. It finds only Claude Code processes; for any other agent it prints SKIP 「非 Claude agent 請手動關」 and the closer ends that process by hand.
 - `card.py`'s `SET_MOVES`, `FLOW_MOVES`, `FREE_KINDS` implement this table; a test parses the Change and Via columns and compares them (`20_shared/30_tools/cli/card/tests/test_state.py`). `card.py stats` counts forced moves, no-review accepts, and returns without a review file.
-- todo → doing is a worker's first step, within 10 minutes of launch: the stop gate blocks a worker from ending its turn while its own card is `todo` (an-14 rule 9t); a worker card still `todo` 10 minutes after launch is reopened from the card once by the watch, with a Log line on the worker card and the lead card (an-12 point 3). Origin: 2026-12-03 L#### sat idle without starting (audit `<內部草稿>` F5 F6; card L####).
+- todo → doing is a worker's first step, within 10 minutes of launch: the stop gate blocks a worker from ending its turn while its own card is `todo` (an-14 rule 9t); a worker card still `todo` 10 minutes after launch is reopened from the card once by the watch, with a Log line on the worker card and the lead card (an-12 point 3).
 - doing → todo (a worker giving a card back) is not in the table: use `--force` for now. When `card.py stats` shows exceptions above 30%, turn the most common one into a table row or a named command.
 
 - The reviewer does not change the card; it writes only the review result file. What the watch checks: an-12 Reference.
-- Original author or new worker: if the author's last turn is older than `idle_minutes` of setting `common.session.cold_resume` (cache expired) and its conversation exceeds `min_context_tokens`, open a new worker that reads the card; otherwise return to the original author. Basis: past the cache lifetime the next request recomputes the full input (https://code.claude.com/docs/en/prompt-caching#cache-lifetime); the official docs give no resume-versus-new cost comparison, so the threshold is an estimate (card L####).
+- Original author or new worker: if the author's last turn is older than `idle_minutes` of setting `common.session.cold_resume` (cache expired) and its conversation exceeds `min_context_tokens`, open a new worker that reads the card; otherwise return to the original author. Basis: past the cache lifetime the next request recomputes the full input (https://code.claude.com/docs/en/prompt-caching#cache-lifetime); the official docs give no resume-versus-new cost comparison, so the threshold is an estimate.
 - Closing worker and reviewer sessions: `card.py accept` at review → done is the main path; the daily wrap-up (ct-16 Reference) only closes those it missed.
 
 ### wf-04
@@ -159,7 +161,7 @@ Who changes status. This table is the only definition of allowed moves; command 
 - The reviewer writes results into the review result file, format per ex-18; the dispatcher writes a 1-line conclusion and the result file path into the card's Log.
 - The reviewer does not commit (au-01); the lead commits the review result file together with the card at accept.
 - The review result file names the commit it reviewed; commits to the card's deliverables after it get a diff-only re-review before accept (https://claude.dev/blog/solving-code-review-at-anthropic/).
-- At most 3 review rounds per card; still `blocking` after round 3: no round 4, the lead decides or puts it in Open for the user (https://claude.dev/blog/solving-code-review-at-anthropic/).
+- At most 3 review rounds per card (this framework's own cap; the source only suggests rethinking the approach after 3 rounds); still `blocking` after round 3: no round 4, the lead decides or puts it in Open for the user (https://claude.dev/blog/solving-code-review-at-anthropic/).
 
 ### wf-11
 - Mandatory review scope per Core; `10_rulebook/` includes the settings (`10_rulebook/50_settings/`) and the deny list (`10_rulebook/denylist.json`).
@@ -196,7 +198,7 @@ Levels and cost (doing it once = 1; estimate, not measured):
 - Alternatives are written by people given different material or different models; the same person pretending to object is weak.
 - At least 1 starts from the source files; at least 1 does not read the summarizer's summary. Switching models or vendors is a plus.
 - How G1 divergence works: ask 3 vendors the same question, 2 phrasings each (list the scope; assume it failed after 3 months, why). Returned terms and cases are compiled and deduplicated by `light` tier; `strong` tier checks the output against the checklist, marking each item "covered, not covered, not applicable". Items that appear only once are not dropped.
-- Each designer also delivers 1 premortem: assume the plan has failed, write the most likely cause (research 2026-11 BE8).
+- Each designer also delivers 1 premortem: assume the plan has failed, write the most likely cause.
 - Limits on external models per rs-15.
 
 ### wf-16
@@ -215,7 +217,7 @@ Levels and cost (doing it once = 1; estimate, not measured):
 - Same problem: key = first 8 chars of sha1(card ID + problem text). Problem text is the Result first line (minus HH:mm); if absent, for status blocked, from Open. If the key matches and a check card exists, `dispatch --checks` refuses (exit code 1). Changed problem text counts as a new problem.
 - Exception: when the cause is the lead's own error (e.g. a Scope the lead wrote wrong), the lead writes 1 Log line with the reason on its own lead card instead of opening a check card.
 - Check card template `20_shared/30_tools/cli/card/check_template.md`: Done when (a) reproduce or disprove the problem (b) at least 1 alternative and its cell in au-01 (c) conclusion, 1 of 3: does not hold, continue the original card｜holds, with an alternative｜holds, no solution; Scope read-only. If the alternative hits a red line or needs human verification, the conclusion is "holds, solvable, pending the user", into Open.
-- Not retroactive: old cards from before launch are not scanned. Triggers for blocks reaching the limit (blocked.log) and check marks for Must items are not done yet (card L#### Result).
+- Not retroactive: old cards from before launch are not scanned. Triggers for blocks reaching the limit (blocked.log) and check marks for Must items are not done yet.
 
 ### wf-21
 Project stages (glossary: project stage; not "lifecycle", which is `data/lifecycle`):
@@ -233,7 +235,7 @@ Project stages (glossary: project stage; not "lifecycle", which is `data/lifecyc
 
 - Closing, 3 checkable actions: `definition.md` front matter `status: done`; the project card set to done; the project README gets 1 line of current state (date, last version, where the outputs are). Verification per `new-project` step 15.
 - The table links existing rules and does not restate them; each stage's details stay in the rule it cites.
-- Moving closed cards: a card setting for the move limit, value set by the lead (`<內部草稿>` line 41); not part of this rule.
+- Moving closed cards: a card setting for the move limit, value set by the lead; not part of this rule.
 
 ### wf-22
 - Trigger, any 1 of: Done when has at least `done_items_min` lines of setting `common.card.plan_trigger`; a Done when line lacks how to verify (wf-02 Reference); the card names deliverables in 2 or more folders.
@@ -241,7 +243,7 @@ Project stages (glossary: project stage; not "lifecycle", which is `data/lifecyc
 - Continue in the same session right after writing; do not wait for approval. The lead sees the plan at review; plan problems are review items (wf-12).
 - Separate plan: only for hard-to-reverse designs (rulebook structure, architecture, data formats), per wf-13; the build card starts only after that plan passes review.
 - Small cards (below the trigger): no plan; start directly.
-- Workers do not use Claude Code plan mode: edits stay blocked until approval, so an unattended worker stalls (https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode); agent-team teammates in plan mode use about 7× the tokens (https://code.claude.com/docs/en/costs#manage-agent-team-costs). A separate planner session reads the bundle and card again as fresh input; the docs give no cost comparison of a separate planner session against same-session planning.
+- (Claude Code layer) Workers do not use Claude Code plan mode: edits stay blocked until approval, so an unattended worker stalls (https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode); agent-team teammates in plan mode use about 7× the tokens (https://code.claude.com/docs/en/costs#manage-agent-team-costs). A separate planner session reads the bundle and card again as fresh input; the docs give no cost comparison of a separate planner session against same-session planning. Other agents: an unattended worker writes its plan into the card (wf-22), never in a mode that blocks edits.
 
 ### 設定
 | id | Current value |

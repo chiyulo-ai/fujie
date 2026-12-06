@@ -32,7 +32,7 @@ Verifies, selects options, gathers sources; delivers conclusions and evidence. W
 - Tool calls per rs-14 Reference "工具呼叫" (`10_rulebook/10_collaboration/resources.md`); read that section at start.
 
 ## Delivery evidence
-- Commit the card file and deliverables together: `card.py do <card ID> --add <file>… --commit "…" --apply`; no later separate commit of the card file (research 2026-11 LE12).
+- Commit the card file and deliverables together: `card.py do <card ID> --add <file>… --commit "…" --apply`; no later separate commit of the card file.
 - Write the report into the card's Result in ex-18 format, set status to `review`, send a 1-line message to the dispatching lead or sub-lead (wf-02, ex-18).
 - Output file path; source URL and verification date for each conclusion.
 - What was not found, what is uncertain, what differs from expectations.

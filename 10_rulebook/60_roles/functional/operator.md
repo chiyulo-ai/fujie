@@ -30,7 +30,7 @@ Does operations per card: moving files, renaming, cleanup, running checks, machi
 - Tool calls per rs-14 Reference "工具呼叫" (`10_rulebook/10_collaboration/resources.md`); read that section at start.
 
 ## Delivery evidence
-- Commit the card file and deliverables together: `card.py do <card ID> --add <file>… --commit "…" --apply`; no later separate commit of the card file (research 2026-11 LE12).
+- Commit the card file and deliverables together: `card.py do <card ID> --add <file>… --commit "…" --apply`; no later separate commit of the card file.
 - Write the report into the card's Result in ex-18 format, set status to `review`, send a 1-line message to the dispatching lead or sub-lead (wf-02, ex-18).
 - Dry-run and real-run output; file count, size, hash comparison before and after moving.
 - Change list (source → destination); commit hash.

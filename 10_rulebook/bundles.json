@@ -46,7 +46,7 @@
   "token": {
     "per_count": 1.75,
     "overhead": 17600,
-    "measured": "2026-12-03 card L####: English rulebook era, 41 sessions, first-turn API input tokens regressed on whole-bundle COUNT_TOKEN: per_count 1.757 (Chinese era 696 sessions 1.501), overhead 17705; overhead = system prompt + tool definitions + first message"
+    "measured": "2026-12-03: English rulebook era, 41 sessions, first-turn API input tokens regressed on whole-bundle COUNT_TOKEN: per_count 1.757 (Chinese era 696 sessions 1.501), overhead 17705; overhead = system prompt + tool definitions + first message"
   },
   "combos": {
     "minimal": {

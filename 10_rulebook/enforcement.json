@@ -649,6 +649,61 @@
       ],
       "test": "20_shared/10_agents/claude-code/hooks/tests/test_pay_guard.py",
       "how": "pay_guard hook 只擋 Write、Edit、NotebookEdit 寫根目錄外；shell 指令與夾內公司、個人、封存區不擋；暫存夾與 except 列的夾放行（出廠空清單）"
+    },
+    {
+      "name": "scratch-stale",
+      "kind": "check",
+      "rules": [
+        "pl-17"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#scratch-stale",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "scratch/<卡號>/ 的卡 done 或 closed 超過 N 天列 WARN。",
+      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+    },
+    {
+      "name": "test-deletions",
+      "kind": "check",
+      "rules": [
+        "te-16"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#test-deletions",
+      "test": "20_shared/30_tools/cli/check/tests/test_check_n02.py",
+      "how": "review 卡的提交刪了 tests 斷言或測試列 WARN；reviewer 先跑它定位。",
+      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+    },
+    {
+      "name": "bundle-triggers",
+      "kind": "check",
+      "rules": [
+        "gv-09"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#bundle-triggers",
+      "test": "20_shared/30_tools/cli/check/tests/test_bundle_triggers.py",
+      "how": "每份規章開場給或 on_demand 有觸發點。",
+      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+    },
+    {
+      "name": "recheck-due",
+      "kind": "check",
+      "rules": [
+        "ct-04"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#recheck-due",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "未結案卡「YYYY-MM-DD 回查」到期列 WARN。",
+      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+    },
+    {
+      "name": "readme-drift",
+      "kind": "check",
+      "rules": [
+        "dl-12"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#readme-drift",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "改工具程式沒改同夾 README 列 WARN。",
+      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
     }
   ]
 }

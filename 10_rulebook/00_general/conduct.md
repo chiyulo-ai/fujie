@@ -56,7 +56,7 @@ Every conclusion needs a basis; mark what you did not check; do not state guesse
 - Correction section 1–3 lines: what was wrong, what is right.
 - Your own earlier errors also go first; do not hide them in the content.
 - Conflicts between files: write both full paths, and which one you follow for now (precedence per gv-01).
-- Facts in the rulebook or READMEs (paths, tool behavior, file contents) that differ from reality: reality (code, files, command output) is the current state; report per the previous line; what to do still follows precedence (research 2026-11 PA2).
+- Facts in the rulebook or READMEs (paths, tool behavior, file contents) that differ from reality: reality (code, files, command output) is the current state; report per the previous line; what to do still follows precedence.
 
 ### cd-06
 - Limit: say it once per matter, 1–3 lines. After the user decides, follow the decision.

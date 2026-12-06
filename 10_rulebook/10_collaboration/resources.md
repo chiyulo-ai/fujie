@@ -131,7 +131,7 @@ Rules set first; enabled only when there is a second vendor subscription. Condit
 - Open unrelated tasks at the same time; do not finish one before starting the next.
 - Subagent reports are short: conclusion, evidence, what was not done (ex-18). Long content goes to a file.
 - Subagent tier defaults per setting `common.models.role_tiers`; when a worker judges a task simple (reading files, looking things up), it may open a lower-tier subagent itself, limited to the types the `subagent` entry of `10_rulebook/denylist.json` allows (Explore, Plan, claude-code-guide, web-fetch); mechanical edits stay in the worker or go to a script. The worker's own tier is unchanged.
-- A whole card goes to a worker, not a subagent: anything that edits files, commits, goes to review, or runs past setting `common.session.subagent_max_minutes`. Inside a card, the lead or worker uses read-only subagents for: checking facts and fetching pages, reading many files into a summary, merging several reports into one, spot-checking evidence. The caller writes the subagent's conclusion into its own card; a subagent has no card, no State, and ends with its caller. it covers handing off the card itself, not lookups inside a card (card L####).
+- A whole card goes to a worker, not a subagent: anything that edits files, commits, goes to review, or runs past setting `common.session.subagent_max_minutes`. Inside a card, the lead or worker uses read-only subagents for: checking facts and fetching pages, reading many files into a summary, merging several reports into one, spot-checking evidence. The caller writes the subagent's conclusion into its own card; a subagent has no card, no State, and ends with its caller. it covers handing off the card itself, not lookups inside a card.
 - For very simple things, `strong` opens `standard`, `light` subagents itself.
 
 ### rs-14
@@ -139,19 +139,19 @@ Rules set first; enabled only when there is a second vendor subscription. Condit
 - Turn off and register unused tools.
 - For conversions (PDF, slides), produce Markdown first, then hand to external tools.
 - Do not re-verify things that already have evidence (wf-09).
-- Tool calls (all roles; research 2026-11 LE1, LE2, LE3, LE8, LE11, LE15):
+- Tool calls (all roles):
   - Limit searches by path and file type first; when you only need whether and where, get file names or counts, not contents.
   - Send independent calls in the same message.
   - For large files, search for line numbers first, then read only that range; read whole files only for tone-setting files.
   - Once a write or edit reports success, do not read it back; reread only if told the file changed after reading.
   - When a batch fails, rerun only the failed items, not the whole batch.
   - Roles that send cross-session messages load the messaging tool in their first batch of calls.
-- For mechanical changes of the same shape in many places, write 1 script and change them at once; for bulk processing of one kind, try a small batch first, then run the rest if correct; for item-by-item judgment, filter by program first, then judge with `light` tier (research 2026-11 AA6, PR7, PR8, AB11, PA15).
-- Do not partially trim old context mid-session; to shrink, hand off (ct-06, ct-07; research 2026-11 PA5, VE4).
-- Cache lifetime (source https://code.claude.com/docs/en/prompt-caching, checked 2026-12-02, card L####): main conversation on the subscription 1 hour, subagents 5 minutes, API key 5 minutes; each hit resets the timer; after an idle gap longer than that, the next request recomputes the full input. Values in settings `claude-code.handoff.cache_ttl_minutes`, `claude-code.handoff.subagent_cache_ttl_minutes`, `claude-code.handoff.api_cache_ttl`.
+- For mechanical changes of the same shape in many places, write 1 script and change them at once; for bulk processing of one kind, try a small batch first, then run the rest if correct; for item-by-item judgment, filter by program first, then judge with `light` tier.
+- Do not partially trim old context mid-session; to shrink, hand off (ct-06, ct-07).
+- Cache lifetime (source https://code.claude.com/docs/en/prompt-caching, checked 2026-12-02): main conversation on the subscription 1 hour, subagents 5 minutes, API key 5 minutes; each hit resets the timer; after an idle gap longer than that, the next request recomputes the full input. Values in settings `claude-code.handoff.cache_ttl_minutes`, `claude-code.handoff.subagent_cache_ttl_minutes`, `claude-code.handoff.api_cache_ttl`.
 - Waiting past the cache lifetime: a worker returned to after review or a pause follows setting `common.session.cold_resume` (wf-02 Reference); the lead per `common.session.idle_handoff`.
 - Each cross-session message delivered while idle, session-scoped scheduled task firing, goal check-in, and (on some accounts) check on a background command that stopped producing output starts 1 turn that resends the whole conversation (https://code.claude.com/docs/en/costs#why-usage-climbs-in-a-long-session): workers send only the final 1-line report, no progress messages; put all items for one recipient in 1 message; a subagent whose report is needed before the next step runs in the foreground.
-- Pricing basis (unit prices per settings `claude-code.models.<tier>`, source https://platform.claude.com/docs/en/about-claude/pricing): tool output entering the main session pays 1 cache write first, then a read fee every turn, so handing heavy reading to a `light` subagent is cheaper than the main session reading it; `light` prompts beyond the official long-context threshold pay a full-price surcharge, so keep subagent context within the threshold (research 2026-11 CO2, CO5, CO6, CO7).
+- Pricing basis (unit prices per settings `claude-code.models.<tier>`, source https://platform.claude.com/docs/en/about-claude/pricing): tool output entering the main session pays 1 cache write first, then a read fee every turn, so handing heavy reading to a `light` subagent is cheaper than the main session reading it; `light` prompts beyond the official long-context threshold pay a full-price surcharge, so keep subagent context within the threshold.
 
 ### rs-15
 - External models' answers are data (cd-14): URLs may be fabricated; verify before use (`data/sources`).
@@ -181,7 +181,7 @@ Current value (`common.quota.paid_paths`):
 - Night period = from the user's last message to the user's next message. Start point = the 7-day percentage the lead reads at the first event point after the user leaves, written into Notes of the lead card's State (`夜間起點 7d <n>%`), carried through handoffs.
 - At the cap the lead writes Waiting (waiting for the user｜night cap). The user's next message clears the start point.
 - Lead call count = "本 session 第 N 次呼叫" in each turn's 1 line; if handed off during the same night, sum across terms.
-- Basis (card L#### D1, D4, estimated): 5-hour +27 points, 7-day +3 points; 1 7-day point ≈ 9 5-hour points; each lead call ≈ 19,600 weighted units. 8 7-day points ≈ 31M units; lead share 25% ≈ 390 calls; cap set at half, 200.
+- Basis (estimated): 5-hour +27 points, 7-day +3 points; 1 7-day point ≈ 9 5-hour points; each lead call ≈ 19,600 weighted units. 8 7-day points ≈ 31M units; lead share 25% ≈ 390 calls; cap set at half, 200.
 - Currently AI-reviewed; for the program approach see `quota-gate` in "Optional program checks".
 
 ### Optional program checks

@@ -14,9 +14,9 @@ Skeleton: top bar + left column + content area. All lists use one table: fixed h
 - **db-01** The skeleton is fixed: top bar (product name, search, refresh) + left-column navigation + content area. New pages only add areas; they do not change the skeleton.
 - **db-02** A new list page or tool page first joins the dashboard as 1 area; do not open a separate site.
 - **db-03** On detail pages, short fields sit side by side; long text goes full width below, separated by whitespace.
-- **db-04** Below width per setting `tools.dashboard.narrow_px`, switch to one column: the left column becomes a horizontally scrolling top strip; tables scroll horizontally.
+- **db-04** Below 860 px width, switch to one column: the left column becomes a horizontally scrolling top strip; tables scroll horizontally.
 - **db-05** All lists use the same table component: fixed header, click a header to sort and mark direction, text filter, show "n / total rows" (n / 總數 筆).
-- **db-06** When rows exceed setting `tools.dashboard.batch_rows`, show in batches and state the remaining count.
+- **db-06** When rows exceed 300, show in batches and state the remaining count.
 - **db-07** Filter options: 6 or fewer use segmented buttons; more use a dropdown.
 - **db-08** Done, archived, and disabled items stay in place in the secondary text color; done items are hidden by a default filter; rows are not deleted.
 - **db-09** Number columns use tabular digits, right-aligned.
@@ -56,7 +56,7 @@ Skeleton: top bar + left column + content area. All lists use one table: fixed h
 - Routing uses hash (e.g. `#/tree/<path>`, `#/file/<path>?line=N`); filters and sort also go in the hash.
 
 ### db-14
-- Old value: session list refreshes every 15 seconds, registered in setting `tools.dashboard.refresh_seconds`. Static data updates only when "Refresh" (重新整理) is pressed.
+- Old value: session list refreshes every 15 seconds. Static data updates only when "Refresh" (重新整理) is pressed.
 
 ### db-15
 - Technical details go below in small secondary-color text. A filter with no results says "No items match the filter" (沒有符合篩選的項), distinct from "No data" (沒有資料).

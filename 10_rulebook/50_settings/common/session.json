@@ -424,6 +424,44 @@
       ],
       "source": "內部卡 D2；官方 https://code.claude.com/docs/en/prompt-caching#cache-lifetime",
       "note": "idle_minutes：原 worker 最後一回合到現在，單位分；60＝claude-code.handoff.cache_ttl_minutes。min_context_tokens：原 worker 對話量，單位 token。2 個都達到就開新 worker 讀卡。60000 是推算：新 worker 開場包加重讀卡與產出約 2–3 萬，冷啟重算原對話量；官方沒有 resume 與新開的成本比較，待實測"
+    },
+    {
+      "id": "common.session.launchers",
+      "name": "Session launchers",
+      "kind": "map",
+      "value": {
+        "claude-code": "20_shared/10_agents/claude-code/launch/launch.py"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card_flow.py",
+          "verify": "dispatch 讀本筆找啟動器；沒有啟動器時建卡並印手動開 worker 步驟，exit 0"
+        }
+      ],
+      "source": "fujie v1 計畫 W01",
+      "note": "每個 agent 1 筆，值是啟動器路徑（相對根）。檔不存在或沒有本筆時走手動路徑"
+    },
+    {
+      "id": "common.session.handoff_evidence_words",
+      "name": "Handoff evidence words",
+      "kind": "list",
+      "value": [
+        "證據",
+        "Evidence",
+        "evidence"
+      ],
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/handoff/handoff.py",
+          "verify": "release 判斷第 1 筆進度 Log 時讀本筆；讀不到時用同一組後備字"
+        }
+      ],
+      "source": "fujie v1 計畫 W02、W11",
+      "note": "接任者第 1 筆進度 Log 含任 1 字才可 release。樣板：進度：<做了什麼>；證據：<commit｜測試指令與結果｜路徑>"
     }
   ]
 }

@@ -103,7 +103,7 @@ Blocking at a red line has 3 layers (Claude Code's implementation; other vendors
 ### au-05
 - "Consent for that instance" = the user states that one action explicitly in the conversation.
 - Phrases like "everything is approved tonight" do not cover red lines; red lines are still asked one by one.
-- After the agreed action is done, read back the result (remote commits, schedule list, charge or usage records) to confirm it matches what was agreed, and write the result in the card; if it does not match, report to the user first (research 2026-11 AA15).
+- After the agreed action is done, read back the result (remote commits, schedule list, charge or usage records) to confirm it matches what was agreed, and write the result in the card; if it does not match, report to the user first.
 - Every payment is asked each time. Negotiated caps, batch consent, long-term consent are not exceptions; the only exceptions are the tools the user names below.
 - Long-term exceptions (named by the user, no longer asked each time): registered in the user's own zone (e.g. `30_workspace/20_personal/rules.md`), not in this rulebook.
   - Conditions for the guard to allow: this session has not changed `clean_review.py`, `worker_sample.py`, `full_transcript.py`, `handoff.py`, components `transcript-digest`, `usage-stats`, `anthropic-api`, `spend-ledger`, setting `common.session.clean_review`, or the price fields of `claude-code.models.<tier>`. Allow rules are in paid-guard and automode.allow of `10_rulebook/denylist.json`.

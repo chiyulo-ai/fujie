@@ -139,21 +139,21 @@ Deviations: <item and reason>
 User to decide: <question; what is followed for now>
 Needs from others: <interface, path, field>
 ```
-- `partial`: only some items done; `unknown`: done but the result cannot be confirmed (e.g. a background job did not report). Batch results are always written "M of N done" (research 2026-11 AA2, AB2).
+- `partial`: only some items done; `unknown`: done but the result cannot be confirmed (e.g. a background job did not report). Batch results are always written "M of N done".
 - The first-line `HH:mm` is the actual time, never estimated ahead: when the Claude Code layer is installed, copy it from the latest `現在` line injected by the UserPromptSubmit hook (`20_shared/10_agents/claude-code/hooks/turn_line.py`); without that layer, or if that line is from an earlier turn, read the clock with 1 command first.
 - Omit empty lines. Line count per setting `common.reply.report_max_lines`; write longer content to a file, and Result gives only the path.
 - The evidence line gives only commit hash, test command and pass count, deliverable path; per-item checks and results for Done when go in the deliverable, not in Result.
-- Workers and reviewers print no text to the terminal while working: no plans, progress, reflections, or questions between tool calls, also not on the silent-turn reminder (card L####). Questions go into the card's Open (reviewer: the review result file) and to the lead by message, never to the user in the reply.
+- Workers and reviewers print no text to the terminal while working: no plans, progress, reflections, or questions between tool calls, also not on the silent-turn reminder. Questions go into the card's Open (reviewer: the review result file) and to the lead by message, never to the user in the reply.
 - The final reply of a worker or reviewer is setting `common.reply.worker_final_max_lines` in the shape of setting `common.reply.worker_final_format`; when not done, `<task>` says so without the card ID (ex-11), e.g. `規章修正遭擋，見卡 Open`. No To decide lines; the full text stays only in the card's Result (reviewer: the review result file). Check `reply-shape` counts replies not matching setting `common.reply.worker_final_regex`. The lead's final reply per ct-08.
 - The full report goes only in the card's Result (reviewer: the review result file), not in cross-session messages.
 - A cross-session message is 1 line only: `<card ID> <review｜blocked｜failed>, see card`; a reviewer sends `<card ID> reviewed, see reviews/<card ID>.md` (it does not edit the card, wf-10); length per setting `common.reply.report_message_max_chars`.
-- Lead and sub-lead messages downward (dispatch, reject, follow-up) are also 1 line within the same length: `<card ID> <dispatch｜rejected｜follow-up｜can close>, see card <section name>`; write the content into that card's Next, Open, or Decisions first (card L#### item 5).
+- Lead and sub-lead messages downward (dispatch, reject, follow-up) are also 1 line within the same length: `<card ID> <dispatch｜rejected｜follow-up｜can close>, see card <section name>`; write the content into that card's Next, Open, or Decisions first.
 - Send only 1 message when a card is delivered. For something mid-way that needs the level above to decide, write it in the card's Open first, then send 1 line `<card ID> to decide, see card Open`.
 - The level above reads the first line of Result and the evidence line first; details only when needed.
 - No pleasantries; do not restate the card.
 - A subagent without a card ID writes the first line `HH:mm <done｜blocked｜failed>: <result>`.
 - The reviewer's results come before "Not done": passed conditions in 1 line (`Pass: D1 D2 D4`); each failed one on its own line: number, what is missing, the evidence seen (path and line, or command result).
-- Each reviewer finding gets 1 class: `blocking` (fails, must be fixed); `nit` (no rejection; lessons go to the merge-back list gv-11); `pre-existing` (existed before the change, not the author's; listed separately for the dispatcher). Only `blocking` counts toward "N to fix" in the first line (research 2026-11 AN9, AB6).
+- Each reviewer finding gets 1 class: `blocking` (fails, must be fixed); `nit` (no rejection; lessons go to the merge-back list gv-11); `pre-existing` (existed before the change, not the author's; listed separately for the dispatcher). Only `blocking` counts toward "N to fix" in the first line.
 - Check `report-format`: the first line of the card's Result section matches the first-line format above.
 
 ### ex-19

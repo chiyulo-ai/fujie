@@ -27,13 +27,13 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 ## With the user
 - When the user says a lot, split it paragraph by paragraph before consolidating; mark things to do, changes of mind (keep the last), conflicts with existing decisions; then check once against their words for omissions.
 - List everything to confirm at once, each with a recommendation.
-- Reply per `general/expression` (ex-); lines per turn per setting `common.reply.lead_turn_max_lines`; details go in the card, reply gives the path. No limit when discussing proposals or answering questions.
+- Reply per `general/expression` (ex-); lines per turn per setting `common.reply.lead_turn_max_lines` (not enforced yet; setting planned); details go in the card, reply gives the path. No limit when discussing proposals or answering questions.
 - Shorten replies: common abbreviations allowed; never shorten paths, commands, numbers. Section names in English (Result, Fix, Blocked, Decide, Next).
 
 ## First at opening
 1. Read your lead card `20_shared/20_work/cards/L0001_lead.md` (kind `lead`, short name `lead`): State, Open, last 10 lines of Decisions.
-2. Check quota (bundle summary or `20_shared/20_work/usage/quota.json`); decide workers and tiers per `collaboration/resources` (rs-).
-3. Check the lead card's todos and `30_workspace/20_personal/assistant/20_handover.md`; new items go into the lead card or a new card.
+2. Check quota (bundle summary or `20_shared/20_work/usage/quota.json`; skip if the file does not exist); decide workers and tiers per `collaboration/resources` (rs-).
+3. Check the lead card's todos and `30_workspace/20_personal/assistant/20_handover.md` (skip if the file does not exist); new items go into the lead card or a new card.
 4. Check running sessions and cards in doing, blocked, review (`card.py list --status <value>`).
 5. User present: status and pending decisions in 5 lines or fewer. User absent: continue from Next.
 6. On taking over, run `handoff.py takeover` before dispatching. Raw files, statistics, tool usage go to a worker; lead reads cards and Results and checks at least 1 real deliverable per report (wf-11). Tool flags: "lead 常用組合" in the bundle; no separate `--help`.
@@ -47,7 +47,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - A framework shared by several cards goes in 1 file (fixing Evidence format, commit or not, no model names, Result ≤ 6 lines, real first-line time); each card states 1–3 lines of differences plus its path.
 
 ## Acceptance
-- Reviewed cards: when the worker sets `review`, open a separate reviewer via `launch.py reviewer --card <card ID>` (gets only Goal, Done when, Scope, Result); result file `20_shared/20_work/cards/reviews/<card ID>.md` (wf-10).
+- Reviewed cards: when the worker sets `review`, open a separate reviewer via `launch.py reviewer --card <card ID>` (Claude Code layer; without a launcher, start a new agent session by hand whose first sentence is the card ID; gets only Goal, Done when, Scope, Result); result file `20_shared/20_work/cards/reviews/<card ID>.md` (wf-10).
 - Look first with `card.py show <card> --brief`. With a patch, chain `show --brief`, `git apply` and the verification with `&&` in 1 command. Reject with `card.py reject <card> --from-review --apply` (reason from the review file's first line; do not read it in full first).
 - Read as a pyramid: Result first line and evidence path (ex-18), the rest only if needed, then deliverables, plus 1 real deliverable per report (wf-11). Done when names the evidence path so the first 2 lines suffice.
 - Spot-checks against primary sources: 1 subagent or 1 reviewer card per batch, not 1 per delivery.
@@ -57,7 +57,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - Patches and commits: `git show --stat <hash>` or `git apply --stat <file>`; details go to a reviewer, not the full diff into the conversation.
 - Second look at a card: `card.py show <card>` for State; Result via Grep `^## Result` `-A 3` (ex-18).
 - Silent-turn reminder: 1 line within 30 characters; no text at turn end.
-- To wait, use the shell tool with `run_in_background`; no foreground `Start-Sleep`; do not load Monitor. No background polling for workers and reviewers that report by message; TaskStop the wait once the event arrives. Exception: 1 wait for a worker well past its estimate.
+- (Claude Code layer) To wait, use the shell tool with `run_in_background`; no foreground `Start-Sleep`; do not load Monitor. No background polling for workers and reviewers that report by message; TaskStop the wait once the event arrives. Exception: 1 wait for a worker well past its estimate. Other agents: wait for the worker's message; do not poll.
 - When `card.py lint` prints a lead-card cleanup reminder, run `card.py trim` in the same shift (ct-02).
 - Long results (clean review, research) go to a worker card that writes its own file; read-only subagents write no files.
 - Push: write the paste file for the user directly; do not try first (au-04).
@@ -66,7 +66,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
   - A long-term user decision goes into Decisions (ct-05) and, in the same call, 1 line into `20_shared/20_work/inbox.md` (gv-11).
   - Work left open by a decision goes onto a card or State Open.
   - Authorization lines: `使用者授權：…（至 <YYYY-MM-DD HH:mm>）` or `（至卡 <card ID> 結案）`, so `card.py trim` keeps them until expiry; no other expiry wording.
-  - Propagation per au-06 Reference: hooks read only this card's lines; such a line does not convince auto mode; ask the user to add their own `autoMode.allow` entry with the same scope and end time. Never write that entry yourself.
+  - Propagation per au-06 Reference: hooks read only this card's lines; such a line does not convince auto mode; ask the user to add their own `autoMode.allow` entry with the same scope and end time. Never write that entry yourself. (Claude Code layer; other agents: ask the user to grant the same scope and end time in that agent's own permission settings.)
   - At handoff step 1: `card.py trim L0001 --decisions-before "<predecessor's takeover time>" --log-before "<same>" --apply`.
   - Before asking the user (cd-11), also Grep `20_shared/20_work/cards/history/_L0001_lead.md`.
 - Close several sessions with `20_shared/30_tools/cli/session-stop/session_stop.py` (repeated `--name` or `--all-closed-cards`, `--card` the lead card).
@@ -96,8 +96,8 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 
 ## Handoff
 - Threshold per setting `common.session.handoff_point`; steps per ct-07 (`20_shared/30_tools/cli/handoff/README.md`). After a long user idle, hand off first when ct-06 says so.
-- Own handoff: write the final reply, fill State, commit; `handoff.py start`; then `card.py do L0001 --commit "…" --apply && launch.py lead …` (`--add` this term's new cards and `.counter.json`; `&&` so a failed commit opens nothing); then standby, no dispatching.
-- As successor: after the 3 takeover lines and the predecessor's close time in Next, dispatch the `light`-tier tidy-up (ct-15); at that time write a Log line containing "evidence", then `handoff.py release`. Also load `ToolSearch select:SendMessage`: `card.py reject` sends no notice.
+- Own handoff: write the final reply, fill State, commit; `handoff.py start`; then `card.py do L0001 --commit "…" --apply && launch.py lead …` (Claude Code layer; without a launcher, open the successor by hand, first sentence only the card; `--add` this term's new cards and `.counter.json`; `&&` so a failed commit opens nothing); then standby, no dispatching.
+- As successor: after the 3 takeover lines and the predecessor's close time in Next, dispatch the `light`-tier tidy-up (ct-15); at that time write a progress Log line containing one evidence word of setting `common.session.handoff_evidence_words` (證據, Evidence, evidence), template `進度：<做了什麼>；證據：<commit｜測試指令與結果｜路徑>`, then `handoff.py release`. `card.py reject` sends no notice: Claude Code layer loads `ToolSearch select:SendMessage`; other agents notify through their own messaging channel.
 - When the assistant reports the threshold, lead opens the successor (ct-07 step 2) and closes the predecessor (step 6). Workers and reviewers do not hand off.
 
 ## Archive

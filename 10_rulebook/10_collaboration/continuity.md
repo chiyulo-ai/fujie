@@ -56,8 +56,8 @@ The 6 items of State:
 - Check `decisions-append`: staged cards against HEAD; WARN if old Decisions lines are gone; lines moved into the history file by the same `card.py trim` do not count. Not part of the pre-commit check.
 
 ### ct-03
-- Each Next, Open, Waiting, Notes entry carries a textual source: time plus origin; origin written per cd-01 Reference. Entries without a source are not followed; the successor first adds the source or verifies (research 2026-11 PA8).
-- State does not copy what can be read from files or git; it records only what was inferred and would be lost if not written (research 2026-11 CM2).
+- Each Next, Open, Waiting, Notes entry carries a textual source: time plus origin; origin written per cd-01 Reference. Entries without a source are not followed; the successor first adds the source or verifies.
+- State does not copy what can be read from files or git; it records only what was inferred and would be lost if not written.
 
 ### ct-04
 5 event points:
@@ -75,19 +75,19 @@ The 6 items of State:
 
 ### ct-05
 - Write it that turn. Long = the user's words exceed setting `common.card.decision_quote_max_chars`. Core is at its size limit (setting `common.rules.size_limits`), so timing and threshold are written here.
-- The full words are in the ct-13 words file (location per ct-13; the hook's raw originals are in `20_shared/20_work/records/raw/`); the Decisions line gives a path or time sufficient to find the original. Basis: card L####; among the 45 still-valid lines in the lead card's Decisions, lines over 200 characters totaled 6,470 characters, loaded at every term's opening.
+- The full words are in the ct-13 words file (location per ct-13; the hook's raw originals are in `20_shared/20_work/records/raw/`); the Decisions line gives a path or time sufficient to find the original. Basis: among the 45 still-valid lines in the lead card's Decisions, lines over 200 characters totaled 6,470 characters, loaded at every term's opening.
 - Long-term decisions also go into the merge-back list (gv-11).
-- For council-level or irreversible decisions, the Decisions line adds "Expected: …"; the card's owner writes 1 Log line "expected vs actual" when setting the card to `review` (lead cards: before handoff); the lead checks it at accept (research 2026-11 BE9).
-- When a new Decisions line overrides an old one, write "replaces HH:mm" (the old line's time) in the line; the old line is not changed (ct-02; research 2026-11 BE7).
+- For council-level or irreversible decisions, the Decisions line adds "Expected: …"; the card's owner writes 1 Log line "expected vs actual" when setting the card to `review` (lead cards: before handoff); the lead checks it at accept.
+- When a new Decisions line overrides an old one, write "replaces HH:mm" (the old line's time) in the line; the old line is not changed (ct-02).
 - Project-level decisions are also recorded in the project definition's Decisions.
 
 ### ct-06
 - Handoff threshold per setting `common.session.handoff_point`, deadline per `common.session.handoff_deadline`; values per `python 20_shared/30_tools/cli/settings/settings.py get <id>`. `common.session.compact_fuse` see this file's 設定 section.
 - Workers and reviewers: `common.session.compact_window` 172000 × the role settings file's `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 87% = auto-compact at about 150k; the 200k `handoff_point` is never reached. After compacting, the SessionStart hook `compact_reread.py` reminds to reread the card (Goal, Done when, Scope, State).
 - Workers and reviewers never hand off (ct-07). If the card is not done after its first auto-compact and would need a second one, it reports `partial` per ex-18 with what is done and what is left; the lead opens a new card for the rest (wf-20 applies).
-- Basis (card L#### D5): records of 45 workers and reviewers: handoff at 150k saves 5.4%, auto-compact saves 6.5%; each handoff costs the lead about 3 extra calls. Reviewer peak 97,483, never reaching the threshold.
+- Basis: records of 45 workers and reviewers: handoff at 150k saves 5.4%, auto-compact saves 6.5%; each handoff costs the lead about 3 extra calls. Reviewer peak 97,483, never reaching the threshold.
 - After compacting, leads and sub-leads also record 1 lesson.
-- Idle return: when the user returns to lead after more than `idle_minutes` of setting `common.session.idle_handoff` (conversation cache expired) and the conversation has grown by at least `min_growth_tokens` since start, lead hands off first; the new lead continues (card L####).
+- Idle return: when the user returns to lead after more than `idle_minutes` of setting `common.session.idle_handoff` (conversation cache expired) and the conversation has grown by at least `min_growth_tokens` since start, lead hands off first; the new lead continues.
 - Idle compact is off.
 
 ### ct-07
@@ -100,11 +100,12 @@ The 6 items of State:
 | 1 | Old one | Stop background jobs it scheduled, or, for a job that must keep running, hand it to an operator card before handoff (a job left in the old session keeps it calling after handoff; lead<N>: 7 calls, 1.27M input tokens); schedule none after handoff. Write the final reply (full version for the user), and in the same response complete the card's State and commit; `handoff.py check <card>` |
 | 2 | Old one (lead, sub-lead) | `handoff.py start <card> --to <new> --apply`: `owner` becomes the successor, `previous` records itself; commit the card file; open the successor via the launcher with the printed command, first sentence only the card |
 | 3 | Old one | Standby: stop the alarms it set, no dispatching, no file edits, only answers questions. When the successor's 3 takeover lines appear in the card's Log, it is up. It is no longer owner, so the stop gate does not block it |
-| 4 | Successor | Reads only the card; `handoff.py takeover <card> --now … --next … --apply` writes 3 Log lines; for each card on its Running not yet done, it also writes a dispatch Log line naming the successor and prints 1 `SendMessage` line to paste, so running workers report to the successor; add 1 Next item "close predecessor before HH:mm" (standby maximum); when `card.py lint` prints a cleanup WARN on a lead card, add 1 Next item for cleanup (ct-02); `takeover` writes a 4th Log line "用量：<predecessor> …" (computed by program, no model); for lead cards it also prints "Next 加 1 項：建卡派 strong/medium worker 檢討 <predecessor> 的對話用量"; add it; on lead cards `takeover --apply` then runs the clean review `clean_review.py` (frequency per setting `common.session.clean_review`; requests and caps per au-05 Reference); the result is 1 Log line, full text in `20_shared/20_work/usage/clean-review/<predecessor>.md`; on failure it prints WARN and writes 1 Log line with the reason, without blocking handoff; start work |
+| 4 | Successor | Reads only the card; `handoff.py takeover <card> --now … --next … --apply` writes 3 Log lines; for each card on its Running not yet done, it also writes a dispatch Log line naming the successor and prints 1 `SendMessage` line to paste (Claude Code layer; other agents send the same line through their own messaging channel), so running workers report to the successor; add 1 Next item "close predecessor before HH:mm" (standby maximum); when `card.py lint` prints a cleanup WARN on a lead card, add 1 Next item for cleanup (ct-02); `takeover` writes a 4th Log line "用量：<predecessor> …" (computed by program, no model); for lead cards it also prints "Next 加 1 項：建卡派 strong/medium worker 檢討 <predecessor> 的對話用量"; add it; on lead cards `takeover --apply` then runs the clean review `clean_review.py` (frequency per setting `common.session.clean_review`; requests and caps per au-05 Reference); the result is 1 Log line, full text in `20_shared/20_work/usage/clean-review/<predecessor>.md`; on failure it prints WARN and writes 1 Log line with the reason, without blocking handoff; start work |
 | 5 | User to the old one | When the new one runs into trouble, have the old one step in: `handoff.py reclaim <card> --as <self> --reason "<reason>" --apply` (records "收回負責：…；理由：<reason>", `owner` back to itself); after closing the new one, clear `previous` (`card.py set <card> --previous "" --apply`), commit the card file, then reopen or change direction |
-| 6 | Successor | `handoff.py release <card> --apply`: only after the standby minimum since takeover, the first progress Log entry containing "證據", and no step-in record, clears `previous`; close the old one with the printed command, commit the card file |
+| 6 | Successor | `handoff.py release <card> --apply`: only after the standby minimum since takeover, the first progress Log entry containing one evidence word of setting `common.session.handoff_evidence_words` (證據, Evidence, evidence; template `進度：<做了什麼>；證據：<commit｜測試指令與結果｜路徑>`), and no step-in record, clears `previous`; close the old one with the printed command, commit the card file |
 
 - Command details: `20_shared/30_tools/cli/handoff/README.md`.
+- `handoff.py check` without a Stop hook that saves the last reply (agents other than Claude Code): save the final reply to a file and pass `--reply <file>`.
 - No-card branch (assistant): no card, no launcher support, and neither the assistant (au-01) nor the lead (an-04) may open or close its sessions; the user does steps 2–6 by hand. Steps per `10_rulebook/60_roles/assistant.md` 交棒.
 
 - Handoff is also used for switching models (rs-03) and dispatching to other vendors (rs-12).
@@ -166,11 +167,11 @@ HH:mm 交棒｜<事情>：<現況>
 - Tools: `records.py collect`, tidy, `finalize`, `session` (`20_shared/30_tools/cli/records/README.md`).
 - In Claude Code, a hook saves each original message as a temp file (no quota cost); tidying reads the temp files.
 - Other vendors' AIs have no hooks: at their handoff or card close, extract from their conversation logs with a script.
-- When tidying finds errors in old words files, indexes, or records (time, owning card, recognition errors), correct the original place and note in the index what changed; do not only write a new summary (research 2026-11 AN15).
+- When tidying finds errors in old words files, indexes, or records (time, owning card, recognition errors), correct the original place and note in the index what changed; do not only write a new summary.
 
 ### ct-16
 - Archiving = putting away closed old sessions in the session list (Claude Code: left panel, incl. claude.ai/code). Conversation log files are not copied; they are kept anyway.
-- Program: `archive.py list` lists, `archive.py run` archives (`20_shared/30_tools/cli/archive/README.md`, tested in card L####).
+- Program: `archive.py list` lists, `archive.py run` archives (`20_shared/30_tools/cli/archive/README.md`).
 - Daily wrap-up: on its first run each day after `at` of setting `common.session.daily_close`, `20_shared/30_tools/cli/watch/watch.py` closes workers and reviewers whose cards closed at least `done_grace_minutes` of the same setting ago (process and terminal window) and archives the left panel; it does not wait for the user to return and does not extract words first (conversation logs and hook originals are kept; `records.py collect` picks up every raw file not yet collected, at the lead's next ct-15 event point or the `collect` that `archive.py run` runs first). Leads and sub-leads are excluded.
 - 4 event points (lead and sub-lead kind): after closing a handed-off predecessor｜at a lead takeover (`handoff.py takeover --apply` runs `archive.py run`, up to 2 sessions)｜after the user returns and the summary is sent｜when a batch of cards or a project closes.
 - Cutoff: at the takeover event point, closed before today 00:00 (`archive.py run` without `--hours`, card L####; it runs `records.py collect` and `session` first); at the other 3, closed for setting `common.records.archive_closed_hours` (`archive.py list|run --hours`). Both check that the user has returned after closing (`archive.py`).
