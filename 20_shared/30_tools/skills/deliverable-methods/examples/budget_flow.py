@@ -1,6 +1,6 @@
-"""Render a hand-laid flowchart (monthly budget steps) to SVG with the standard library only.
+"""Purpose: render a hand-laid flowchart (monthly budget steps) to SVG with the standard library only.
 Usage: python budget_flow.py <out.svg>
-Exit: 0 ok; 2 failed.
+Exit codes: 0 ok; 2 failed.
 """
 import argparse
 import os

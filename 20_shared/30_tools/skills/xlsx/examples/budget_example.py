@@ -1,6 +1,6 @@
-"""Build a monthly budget workbook with formulas, conditional formatting and a bar chart via openpyxl.
+"""Purpose: build a monthly budget workbook with formulas, conditional formatting and a bar chart via openpyxl.
 Usage: python 20_shared/30_tools/skills/xlsx/examples/budget_example.py <out.xlsx>   then run office-com xlsx-recalc --apply per skill xlsx.
-Exit: 0 ok; 2 failed.
+Exit codes: 0 ok; 2 failed.
 """
 import argparse
 import os
