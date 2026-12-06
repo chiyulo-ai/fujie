@@ -59,7 +59,27 @@ USAGE_EXAMPLES = {
 class UsageParser(C.UsageParser):
     tool = "handoff"
     examples = USAGE_EXAMPLES
-EVIDENCE = ("證據", "Evidence")
+EVIDENCE_KEY = "common.session.handoff_evidence_words"
+EVIDENCE = ("證據", "Evidence", "evidence")  # fallback when the settings table is unreadable
+
+
+def evidence_words(root: Path) -> tuple[str, ...]:
+    v = C.load_setting(root, EVIDENCE_KEY, None)
+    words = tuple(str(x) for x in v if str(x).strip()) if isinstance(v, list) else ()
+    return words or EVIDENCE
+
+
+def has_evidence(text: str, words: tuple[str, ...]) -> bool:
+    """ASCII words match as whole words, any case (paths like .../no_evidence_x/ do not count); others as substrings."""
+    for w in words:
+        if w.isascii():
+            if re.search(r"(?<![A-Za-z0-9_])" + re.escape(w) + r"(?![A-Za-z0-9_])", text, re.I):
+                return True
+        elif w in text:
+            return True
+    return False
+
+
 HANDOFF_KEY = "common.session.handoff_point"
 PROJECTS = None  # Claude Code transcripts dir; None = ~/.claude/projects (tests override)
 USAGE_SCREEN = HERE.parent / "usage" / "usage_screen.py"  # card L####; tests override with a fake
@@ -183,7 +203,8 @@ def check_problems(root: Path, card_path: Path, session: str | None, reply: Path
     reply = reply or (last_reply_path(root, session) if session else None)
     reply_text = ""
     if reply is None or not reply.is_file():
-        probs.append(f"最後回覆檔不存在：{reply}")
+        # W03: the default file is written by a vendor Stop hook; without one, pass the file yourself
+        probs.append(f"最後回覆檔不存在：{reply}；沒有 Stop hook 存回覆時，把最後回覆存成檔再加 --reply <檔>")
     else:
         reply_text = reply.read_text(encoding="utf-8", errors="replace")
     if dirty is None:
@@ -806,8 +827,9 @@ def release_status(root: Path, c: dict, at: datetime, skip_wait: bool = False) -
         if elapsed < need and not skip_wait:
             unmet.append(f"上任 {elapsed} 分，未滿 {need} 分；{release_at(logs[t0][0], need)} 起可關")
         after = [t for _, t in logs[t0 + 3:]]
-        if not skip_wait and not any(k in t for t in after for k in EVIDENCE):
-            unmet.append("上任後 Log 還沒有帶證據的進度（含「證據」的 1 行）")
+        words = evidence_words(root)
+        if not skip_wait and not any(has_evidence(t, words) for t in after):
+            unmet.append(f"上任後 Log 還沒有帶證據的進度（含「{'」「'.join(words)}」任一字的 1 行，不分大小寫）")
     if any(INTERVENE in t or INTERVENE_EN in t or t.startswith((f"{RECLAIM}：", f"{RECLAIM_EN}:"))
            for _, t in logs[start_idx + 1:]):
         unmet.append(f"卡上有「{RECLAIM}」或「{INTERVENE}」的紀錄")

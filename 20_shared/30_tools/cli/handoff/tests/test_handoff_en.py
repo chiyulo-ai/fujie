@@ -38,9 +38,26 @@ def _en_takeover(root, cardp, monkeypatch, *logs):
     return handoff.release_status(root, C.read_card(cardp), C.now())[0]
 
 
-@pytest.mark.parametrize("ev", ["完成（證據：abc123）", "done (Evidence: abc123)"])
+@pytest.mark.parametrize("ev", ["完成（證據：abc123）", "done (Evidence: abc123)", "done (evidence: abc123)",
+                                "done (EVIDENCE: abc123)"])
 def test_release_evidence_zh_en(root, cardp, monkeypatch, ev):
     assert not any("證據" in u for u in _en_takeover(root, cardp, monkeypatch, ev))
+
+
+def test_release_without_evidence_word_is_unmet(root, cardp, monkeypatch):
+    assert any("證據" in u for u in _en_takeover(root, cardp, monkeypatch, "done (proof: abc123)"))
+
+
+def test_evidence_words_fixed_fallback():
+    # te-06: fallback values compared item by item
+    assert handoff.EVIDENCE == ("證據", "Evidence", "evidence")
+
+
+def test_evidence_words_read_from_settings(tmp_path, monkeypatch):
+    monkeypatch.setattr(handoff.C, "load_setting", lambda root, key, default: ["proof"])
+    assert handoff.evidence_words(tmp_path) == ("proof",)
+    monkeypatch.setattr(handoff.C, "load_setting", lambda root, key, default: None)
+    assert handoff.evidence_words(tmp_path) == handoff.EVIDENCE
 
 
 @pytest.mark.parametrize("ln", ["使用者要求介入：口頭", "user intervened: verbal", "Reclaimed: s-old reclaims"])

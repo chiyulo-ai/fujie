@@ -54,6 +54,7 @@ def test_start_without_reply_still_needs_records_raw(root, capsys):
     assert run(root, "start", str(p), "--to", "s-new", "--reason", "測試", "--apply") == 1
     o = capsys.readouterr().out
     assert "最後回覆檔不存在" in o and "s-old.last.md" in o
+    assert "--reply <檔>" in o  # W03: hint for environments without a Stop hook
     assert p.read_bytes() == before
 
 
