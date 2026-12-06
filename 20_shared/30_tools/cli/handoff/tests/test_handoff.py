@@ -429,9 +429,9 @@ def test_takeover_redirects_reports_of_running_cards(root, cardp, capsys):
 
     def fin(ct):
         ct.set_head("status", "done")
-    C.edit_card(d_done, fin, True)
     C.main(["--root", str(root), "state", str(cardp), "--running", f"{wid} builder-{wid}；{did} builder-{did}；L0999 x-L0999", "--apply"])
     run(root, "start", str(cardp), "--to", "s-new", "--apply")
+    C.edit_card(d_done, fin, True)  # done after start: check refuses a done card in Running
     capsys.readouterr()
     assert run(root, "takeover", str(cardp), "--now", "a", "--next", "b") == 0
     assert C.log_lines(C.read_card(w))[-1][1].startswith("派工（") is False  # dry run writes nothing

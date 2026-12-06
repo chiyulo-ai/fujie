@@ -21,6 +21,8 @@ import card as C  # noqa: E402
 sys.path.insert(0, str(HERE.parents[1] / "components" / "usage-stats"))
 import usage_stats as US  # noqa: E402
 
+SENTENCE_ENDS = getattr(C, "SENTENCE_ENDS", "。；;")  # same cut points as card.py
+
 sys.path.insert(0, str(HERE))
 
 
@@ -147,6 +149,22 @@ def in_scope(path: str, scope: list[str]) -> bool:
     return False
 
 
+def running_done_problems(root: Path, running: str) -> list[str]:
+    """Card L####: a Running entry whose card is already done."""
+    probs = []
+    for ent in (e.strip() for e in (running or "").split("；")):
+        m = re.match(r"^([A-Za-z]+\d+)\b", ent)
+        if not m:
+            continue
+        try:
+            done = C.read_card(C.find_card(root, m.group(1)))["head"].get("status") == "done"
+        except (C.CardError, OSError):
+            continue
+        if done:
+            probs.append(f"Running 列到已 done 的卡：{ent}；先從 Running 拿掉（card.py do <lead 卡> --running \"…\" --apply）")
+    return probs
+
+
 def check_problems(root: Path, card_path: Path, session: str | None, reply: Path | None,
                    dirty: list[str] | None) -> tuple[list[str], list[str]]:
     """Return (problems, warnings) for the pre-handoff check."""
@@ -158,6 +176,7 @@ def check_problems(root: Path, card_path: Path, session: str | None, reply: Path
         probs.append(f"State 缺項：{'、'.join(missing)}")
     if not st.get("Next", "").strip():
         probs.append("State 的 Next 是空的")
+    probs += running_done_problems(root, st.get("Running", ""))
     session = session or c["head"].get("owner", "")
     if not session:
         probs.append("卡的 owner 是空的；給 --session")
@@ -270,7 +289,18 @@ def read_next(root: Path, src: str) -> tuple[str | None, str]:
         return None, f"--next-from 檔是空的：{f}"
     over = C.state_over({"Next": text}, C.state_field_limits(root))
     if over:
-        return None, over[0]
+        # card L####: cut at the last sentence end that fits and point to the file, which keeps the full
+        # text, instead of refusing (refusals made the successor rewrite next.md)
+        try:
+            shown = f.resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            shown = f.as_posix()
+        cap, tail = C.state_field_limits(root)["next"], f"；全文見 {shown}"
+        keep = max(cap - len(tail), 0)
+        i = max(text.rfind(ch, 0, keep) for ch in SENTENCE_ENDS)
+        cut = text[:i + 1] if i > 0 else text[:keep]
+        out("WARN", f"--next-from {len(text)} 字超上限 {cap}：截到 {len(cut)} 字，後接全文路徑")
+        return cut + tail, ""
     out("OK", f"--next-from {len(text)} 字，未超上限 {C.state_field_limits(root).get('next')}")
     return text, ""
 
@@ -672,7 +702,12 @@ def cmd_takeover(a, root: Path) -> int:
             raise C.CardError(f"卡的 owner {me} 已在 {done} 上任過、previous 空：你是新的接手者就請 {me} "
                               f"先跑 start --to <你> --apply；同一 session 重跑就給 --as {me}")
     ts = C.stamp()
-    nxt = C.one_line(a.next)
+    # card L####: takeover sent without --next was refused and resent; default is the card's State Next
+    nxt = C.one_line(a.next if a.next is not None else c["state"].get("Next", ""))
+    if not nxt:
+        raise C.CardError("卡的 State Next 是空的：給 --next")
+    if a.next is None:
+        out("OK", f"--next 沒給，用卡上 State Next（{len(nxt)} 字）")
     if prev != "無":
         nxt += f"；{release_at(ts, standby(root)[0])} 起可關前任 {prev}"
     # card L#### D3 (a2-F22): each line is stamped when written; prev_usage can take minutes
@@ -852,7 +887,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("takeover", help="接手者在 Log 寫 3 行，加前任用量 1 行；lead 卡另讀 /usage 1 次")
     s.add_argument("card")
     s.add_argument("--now", required=True)
-    s.add_argument("--next", required=True)
+    s.add_argument("--next", help="預設用卡上 State Next")
     s.add_argument("--as", dest="as_")
     s.add_argument("--apply", action="store_true")
 

@@ -99,15 +99,30 @@ def test_d2_next_from_file_and_over_limit(root, tmp_path, capsys):
     long = tmp_path / "long.txt"
     long.write_text("長" * 601, encoding="utf-8")
     before = p.read_bytes()
-    assert run(root, "start", str(p), "--to", "s-new", "--next-from", str(long), "--apply") == 1
-    o = capsys.readouterr().out
-    assert "FAIL" in o and "601 字" in o and "上限 600" in o and "未動檔" in o
+    # over the cap is cut at the cap and points to the file instead of refusing
+    capsys.readouterr()
+    text, why = handoff.read_next(root, str(long))
+    assert "WARN" in capsys.readouterr().out
+    assert why == "" and len(text) <= 600 and text.endswith("；全文見 long.txt")   # relative to the root
     assert p.read_bytes() == before
+    cut = tmp_path / "cut.txt"
+    cut.write_text("先做甲。" + "乙" * 650, encoding="utf-8")
+    assert handoff.read_next(root, str(cut))[0] == "先做甲。；全文見 cut.txt"
     ok = tmp_path / "next.txt"
     ok.write_text("跑測試\n再交件\n", encoding="utf-8")
     assert run(root, "start", str(p), "--to", "s-new", "--next-from", str(ok), "--apply") == 0
     c = C.read_card(p)
     assert c["state"]["Next"].strip() == "跑測試 再交件" and c["head"]["owner"] == "s-new"
+    # end to end through start, not only read_next
+    assert C.main(["--root", str(root), "new", "--kind", "task", "--title", "長", "--name", "h2", "--apply"]) == 0
+    p2 = next(C.cards_dir(root).glob("*_h2.md"))
+    C.main(["--root", str(root), "set", str(p2), "--owner", "s-old", "--status", "doing", "--apply"])
+    capsys.readouterr()
+    assert run(root, "start", str(p2), "--to", "s-new", "--next-from", str(long), "--apply") == 0
+    assert "WARN" in capsys.readouterr().out
+    c2 = C.read_card(p2)
+    nxt = c2["state"]["Next"].strip()
+    assert len(nxt) <= 600 and nxt.endswith("；全文見 long.txt") and c2["head"]["owner"] == "s-new"
 
 
 def test_d3_under_threshold_needs_reason(root, capsys):
@@ -127,3 +142,14 @@ def test_d3_at_threshold_no_reason_needed(root, capsys):
     p = card(root)
     status(root, "s-old", 200000)
     assert run(root, "start", str(p), "--to", "s-new", "--apply") == 0
+
+
+def test_takeover_next_defaults_to_card_next(root, capsys):
+    # takeover sent without --next used to be refused and resent
+    p = card(root)
+    assert run(root, "start", str(p), "--to", "s-new", "--apply") == 0
+    capsys.readouterr()
+    assert run(root, "takeover", str(p), "--now", "a", "--apply") == 0
+    assert "--next 沒給，用卡上 State Next" in capsys.readouterr().out
+    assert any(ln.split(" ", 2)[2].startswith("下一步：x") for ln in C.read_card(p)["sections"]["Log"].splitlines()
+               if ln.count(" ") >= 2)
