@@ -57,7 +57,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - Patches and commits: `git show --stat <hash>` or `git apply --stat <file>`; details go to a reviewer, not the full diff into the conversation.
 - Second look at a card: `card.py show <card>` for State; Result via Grep `^## Result` `-A 3` (ex-18).
 - Silent-turn reminder: 1 line within 30 characters; no text at turn end.
-- To wait, use the shell tool with `run_in_background`; no foreground `Start-Sleep`; do not load Monitor. No background polling for workers that report by message; TaskStop the wait once the event arrives. Exception: 1 wait for a worker well past its estimate.
+- To wait, use the shell tool with `run_in_background`; no foreground `Start-Sleep`; do not load Monitor. No background polling for workers and reviewers that report by message; TaskStop the wait once the event arrives. Exception: 1 wait for a worker well past its estimate.
 - When `card.py lint` prints a lead-card cleanup reminder, run `card.py trim` in the same shift (ct-02).
 - Long results (clean review, research) go to a worker card that writes its own file; read-only subagents write no files.
 - Push: write the paste file for the user directly; do not try first (au-04).
@@ -65,18 +65,18 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - Lead card Decisions hold only valid authorizations, open decisions, and this and the previous term's user words; not todos or rules:
   - A long-term user decision goes into Decisions (ct-05) and, in the same call, 1 line into `20_shared/20_work/inbox.md` (gv-11).
   - Work left open by a decision goes onto a card or State Open.
-  - Authorization lines: `使用者授權：…（至 <YYYY-MM-DD HH:mm>）` or `（至卡 <card ID> 結案）`, so `card.py trim` keeps them until expiry.
+  - Authorization lines: `使用者授權：…（至 <YYYY-MM-DD HH:mm>）` or `（至卡 <card ID> 結案）`, so `card.py trim` keeps them until expiry; no other expiry wording.
   - Propagation per au-06 Reference: hooks read only this card's lines; such a line does not convince auto mode; ask the user to add their own `autoMode.allow` entry with the same scope and end time. Never write that entry yourself.
   - At handoff step 1: `card.py trim L0001 --decisions-before "<predecessor's takeover time>" --log-before "<same>" --apply`.
   - Before asking the user (cd-11), also Grep `20_shared/20_work/cards/history/_L0001_lead.md`.
 - Close several sessions with `20_shared/30_tools/cli/session-stop/session_stop.py` (repeated `--name` or `--all-closed-cards`, `--card` the lead card).
 - Commit only with `card.py do <card> --add <file>… --commit "…" --apply`; no separate `git add`, `git commit`, `git show --stat`.
-- Card writes go with the step's action in the same response (ct-04), as parallel calls or `&&`; no call only to write the card. `accept` and `reject` already log to the lead card; change Now and Next only at ct-04 event points.
+- Card writes go with the step's action in the same response (ct-04), as parallel calls or `&&`; no call only to write the card. `accept` and `reject` already log to the lead card, so the accompanying `card.py do` gets no second `--log`; change Now and Next only at ct-04 event points.
 - Accepting takes 2 calls: (1) `git apply <patch>` `&&` the evidence line's verification, arguments as literals (`;` swallows failures); (2) only if all pass, `card.py accept <card> --verdict "…" --add <changed files>… --commit "…" --apply`, which commits the card and review file together.
 
 ## When to open a sub-lead
 - Condition per ro-04 (setting `common.roles.sub_lead_min_cards`); scope, writable paths, budget on its own lead card.
-- Open in 2 calls: `card.py new --kind lead --title "sub-lead：<scope>" --short lead-<scope> --tier <tier> --from <content file> --apply` (Scope names at least 1 folder), then the vendor launcher (Claude Code: `launch.py sub-lead --card <card ID>`); a tier above the setting needs the user's line in that card's Decisions.
+- Open in 2 calls: `card.py new --kind lead --title "sub-lead：<scope>" --short lead-<scope> --tier <tier> --from <content file> --apply` (Scope names at least 1 folder), then the vendor launcher (Claude Code: `launch.py sub-lead --card <card ID>`, session name `sub-lead-<scope>`); a tier above the setting needs the user's line in that card's Decisions.
 - When done, the sub-lead delivers a summary; lead accepts and closes it with `session_stop.py --name sub-lead-<scope> --card <top lead card> --as <self>` (refused while its Running lists live sessions). No Stop-Process.
 - The user may talk to a sub-lead directly about its scope.
 
@@ -96,7 +96,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 
 ## Handoff
 - Threshold per setting `common.session.handoff_point`; steps per ct-07 (`20_shared/30_tools/cli/handoff/README.md`). After a long user idle, hand off first when ct-06 says so.
-- Own handoff: write the final reply, fill State, commit; `handoff.py start`; then `card.py do L0001 --commit "…" --apply && launch.py lead …` (`--add` this term's new cards and `.counter.json`; `&&` so a failed commit opens nothing); then standby.
+- Own handoff: write the final reply, fill State, commit; `handoff.py start`; then `card.py do L0001 --commit "…" --apply && launch.py lead …` (`--add` this term's new cards and `.counter.json`; `&&` so a failed commit opens nothing); then standby, no dispatching.
 - As successor: after the 3 takeover lines and the predecessor's close time in Next, dispatch the `light`-tier tidy-up (ct-15); at that time write a Log line containing "evidence", then `handoff.py release`. Also load `ToolSearch select:SendMessage`: `card.py reject` sends no notice.
 - When the assistant reports the threshold, lead opens the successor (ct-07 step 2) and closes the predecessor (step 6). Workers and reviewers do not hand off.
 
