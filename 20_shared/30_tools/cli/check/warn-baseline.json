@@ -1,8 +1,5 @@
 {
-  "co-header": 13,
-  "co-no-abs-path": 1,
-  "filename-chars": 62,
-  "report-format": 68,
-  "settings-planned-used": 1,
-  "te-no-real-path": 57
+  "bundles": 4,
+  "co-header": 8,
+  "enforcement-registry": 2
 }
