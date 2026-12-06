@@ -39,7 +39,7 @@ USER_AGENT = 'cc-update/1.0 (python-urllib)'
 PAGE_DIFF_MAX = 200      # diff lines kept per page in the report
 WORKFLOW_MAX = 60        # keyword hits kept in the workflow section
 
-REMIND_FROM_HOUR = 5    # card L####: the on-duty lead runs this from 05:00; the reminder lasts until today's run is in
+REMIND_FROM_HOUR = 5    # the on-duty lead runs this from 05:00; the reminder lasts until today's run is in
 REMIND_TEXT = 'cc-update 今天未跑：照 skill whats-new 跑'
 
 VERSION_RE = re.compile(r'^(?:\*\*|#{1,3} )v?(\d+\.\d+\.\d+)\**\s*$')

@@ -212,7 +212,7 @@ def test_run_skips_unnamed_and_card_refs(runenv, capsys):
     assert calls(log) == []
 
 
-# ---- card L####: daily cut at today 00:00, extract before archiving ----
+# ---- daily cut at today 00:00, extract before archiving ----
 def test_run_cut_is_today_midnight(runenv, capsys):
     root, pdir, log = runenv
     ready_session(root, proj_of(pdir), "33333333-c", "s-c", 11)    # 01:00 today -> kept

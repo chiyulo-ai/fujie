@@ -228,7 +228,7 @@ def test_index_claudedev_post_line():
 
 
 def test_remind_text_window_and_state(tmp_path):
-    # card L####: reminder from 05:00 until today's run is in; unreadable state counts as not run
+    # reminder from 05:00 until today's run is in; unreadable state counts as not run
     from datetime import datetime
     d = tmp_path / 'data'
     assert cc.remind_text(d, datetime(2026, 12, 3, 4, 59)) == ''

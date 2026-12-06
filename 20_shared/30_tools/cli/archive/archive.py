@@ -146,7 +146,7 @@ def card_refs(root: Path) -> set[str]:
 
 
 def cutoff(a, root: Path) -> tuple[datetime, str]:
-    """run without --hours: closed before today 00:00 local (card L####); otherwise now - hours."""
+    """run without --hours: closed before today 00:00 local; otherwise now - hours."""
     now = C.now()
     if a.cmd == "run" and a.hours is None:
         return now.replace(hour=0, minute=0, second=0, microsecond=0), "關閉早於今天 00:00"
