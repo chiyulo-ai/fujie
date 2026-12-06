@@ -104,7 +104,7 @@ def test_review_carry_by_group_and_absent_file(root):
 def test_lead_gets_card_readme_combo_section_not_counted(root):
     p = root / '20_shared' / '30_tools' / 'cli' / 'card' / 'README.md'
     p.parent.mkdir(parents=True)
-    p.write_text('---\ntype: README\n---\n# card\n## 指令\n不要這段\n## lead 常用組合（卡 L####）\ncard.py do L0001 --now x\n## 取號\n也不要\n',
+    p.write_text('---\ntype: README\n---\n# card\n## 指令\n不要這段\n## lead 常用組合\ncard.py do L0001 --now x\n## 取號\n也不要\n',
                  encoding='utf-8')
     res = b.build(root, 'lead', card=card(root))
     row = [r for r in res['rows'] if r[0] == 'doc']
