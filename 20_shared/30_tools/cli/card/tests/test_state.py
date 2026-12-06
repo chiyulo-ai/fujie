@@ -320,7 +320,7 @@ def test_accept_force_from_doing(root, lead, launcher, ss, monkeypatch, capsys):
 
 def test_accept_lead_kind_from_doing(root, lead, launcher, ss, monkeypatch, capsys):
     sub = task(root, "doing", kind="lead")
-    card.edit_card(sub, lambda ct: ct.set_section("Result", ["10:00 L done：x", "證據：abc1234；3 passed"]), True)
+    card.edit_card(sub, lambda ct: ct.set_section("Result", ["10:00 done：x", "證據：abc1234；3 passed"]), True)
     assert run(root, "accept", str(sub), "--verdict", "sub-lead 收", "--lead", str(lead), "--apply") == 0
     assert status(sub) == "done"
 

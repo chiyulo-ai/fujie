@@ -1,5 +1,5 @@
 """Purpose: card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer. dispatch / accept also log one quota line on the task card (L####).
-Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply]  (--now / --next / --log go to the lead card)
+Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--force-quota "<why>"] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply]  (--now / --next / --log go to the lead card)
 Exit codes: 0 OK (dry run included) | 1 pre-check refused, nothing written | 2 failed midway (the FAIL lines say which steps are done and how to resume)
 """
 from __future__ import annotations
@@ -11,8 +11,10 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -32,6 +34,13 @@ QUOTA_READER_DIR = Path(__file__).resolve().parents[2] / "components" / "quota-r
 QUOTA_STALE_KEY = "common.quota.reading_stale_minutes"
 QUOTA_STALE_DEFAULT = 15
 QUOTA_WINDOWS = (("five_hour", "5h"), ("seven_day", "7d"))
+# card L#### D2: dispatch stops on these settings; values live only in the settings table
+QUOTA_STOP_KEY = "common.quota.five_hour_stop_new_workers"
+LOAD_LIMITS_KEY = "claude-code.hooks.load_limits"
+LOAD_CPU_FIELD = "cpu_pct"
+CPU_SAMPLE_S = 0.1
+# card L#### D1: check.py items run on the card before accept writes anything
+ACCEPT_CHECKS = ("card-schema", "report-format")
 
 
 def add_parser(sub) -> None:
@@ -47,6 +56,7 @@ def add_parser(sub) -> None:
     s.add_argument("--card", help="卡已建、只差開 worker 時給卡號：不再建卡")
     s.add_argument("--checks", help="這張是檢查卡：原卡號；建卡後原卡 checked_by 改成新卡號（卡 L####；同一問題已有檢查卡就拒）")
     s.add_argument("--launcher", help=argparse.SUPPRESS)  # tests only
+    s.add_argument("--force-quota", help=f"5 小時額度或 CPU 過門檻仍要派的理由；寫進 lead 卡 Log（卡 L####）")
     lead_state_args(s)
     s.add_argument("--apply", action="store_true")
 
@@ -175,9 +185,10 @@ def lead_extra_log(a) -> str:
 
 
 def lead_update(lead: Path, cid: str, log: str, running, state: dict[str, str] | None = None,
-                extra: str = "") -> None:
+                extra: str = "", forced: str = "") -> None:
     """running: fn(current Running) -> new value, called inside the card lock so parallel dispatches
-    do not overwrite each other (#4); None leaves it. state: other State items (Now, Next). extra: --log line."""
+    do not overwrite each other (#4); None leaves it. state: other State items (Now, Next). extra: --log line.
+    forced: --force-quota line (card L#### D2)."""
     def fn(ct: C.CardText):
         if running is not None:
             i, end = ct._span("State")
@@ -185,6 +196,8 @@ def lead_update(lead: Path, cid: str, log: str, running, state: dict[str, str] |
             ct.set_state("Running", running(cur))
         for k, v in (state or {}).items():
             ct.set_state(k, v)
+        if forced:
+            ct.append("Log", f"{C.stamp()} {forced}")
         ct.append("Log", f"{C.stamp()} {C.one_line(log)}")
         if extra:
             ct.append("Log", f"{C.stamp()} {extra}")
@@ -220,6 +233,41 @@ def evidence_problems(root: Path, p: Path, text: str | None = None) -> list[str]
     if r.status != chk.FAIL:
         return []
     return ["evidence 檢查不過（check.py --only evidence）"] + list(r.details)
+
+
+def accept_gate_problems(root: Path, p: Path, scan: list[Path]) -> tuple[list[str], list[str]]:
+    """(fails, warns) before accept writes anything (card L#### D1): card.py lint, check.py card-schema and
+    report-format on this card (FAIL only; their WARN lines are printed), gitleaks over the files the accept commits
+    (check.py --secrets). Each fail carries its detail lines, the same text check.py -v prints."""
+    fails: list[str] = []
+    warns: list[str] = []
+    fails += [f"lint：{x}" for x in C.lint_card(p)]
+    try:
+        chk = load_check(root)
+        rel = p.resolve().relative_to(root.resolve()).as_posix()
+        cfg = chk.load_config()
+        ctx = chk.Ctx(root, cfg, [rel])
+        for name in ACCEPT_CHECKS:
+            r = getattr(chk, name.replace("-", "_"))(ctx)
+            if r.status == chk.FAIL:
+                fails += [f"{name}（check.py --only {name} -v）：{r.summary}"] + [f"  {d}" for d in r.details]
+            elif r.status == chk.WARN:
+                warns += [f"{name}：{r.summary}（不擋）"] + [f"  {d}" for d in r.details]
+    except Exception as e:  # noqa: BLE001  a broken checker refuses rather than lets an unchecked card through
+        return fails + [f"check.py 跑不起來：{type(e).__name__}: {e}"], warns
+    if not shutil.which("gitleaks"):
+        warns.append("找不到 gitleaks，沒做秘密掃描（不擋）；提交時 pre-commit 仍會掃")
+        return fails, warns
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = chk.scan_secrets(root, cfg, [str(q) for q in dict.fromkeys(scan) if q.is_file()])
+    except Exception as e:  # noqa: BLE001
+        return fails + [f"秘密掃描跑不起來：{type(e).__name__}: {e}"], warns
+    if rc != 0:
+        lines = [x.rstrip() for x in buf.getvalue().splitlines() if x.strip() and not re.match(r"^\[\S+\] OK ", x)]
+        fails += [f"秘密掃描（check.py --secrets）結束碼 {rc}"] + [f"  {x.strip()}" for x in lines]
+    return fails, warns
 
 
 def fail_midway(done: list[str], at: str, err: str, resume: str) -> int:
@@ -284,6 +332,80 @@ def quota_log(root: Path, what: str, tier: str) -> str:
         return f"{head}：{'｜'.join(parts)}｜讀數 {at}"
     except Exception as e:  # noqa: BLE001  a quota problem never blocks dispatch / accept
         return f"{head}：額度未知（{type(e).__name__}）"
+
+
+# ---------------------------------------------------------------- dispatch gate (card L#### D2, rs-05)
+
+def _cpu_times():
+    """(idle, total) cumulative CPU time; None when unreadable. Same reading as hooks/turn_line.py; the card tool
+    must not import from agent hooks (one-way dependency), so it keeps its own 15-line copy."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            idle, kern, user = wintypes.FILETIME(), wintypes.FILETIME(), wintypes.FILETIME()
+            if not ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kern), ctypes.byref(user)):
+                return None
+            val = [(t.dwHighDateTime << 32) | t.dwLowDateTime for t in (idle, kern, user)]
+            return val[0], val[1] + val[2]  # kernel time already includes idle
+        with open("/proc/stat", encoding="utf-8") as f:
+            nums = [int(x) for x in f.readline().split()[1:]]
+        return nums[3] + (nums[4] if len(nums) > 4 else 0), sum(nums[:8])
+    except Exception:  # noqa: BLE001  unreadable CPU = unknown, never a crash
+        return None
+
+
+def cpu_percent() -> float | None:
+    a = _cpu_times()
+    time.sleep(CPU_SAMPLE_S)
+    b = _cpu_times()
+    if not a or not b or b[1] <= a[1]:
+        return None
+    return max(0.0, min(100.0, 100.0 * (1 - (b[0] - a[0]) / (b[1] - a[1]))))
+
+
+CPU_READER = cpu_percent  # tests swap in a fixed reading
+
+
+def _num(v) -> float | None:
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
+    """(stops, warns): 5h quota >= setting QUOTA_STOP_KEY or CPU > LOAD_LIMITS_KEY.cpu_pct stops a new worker.
+    A missing setting key or an unknown reading only warns; no threshold is hard-coded."""
+    stops: list[str] = []
+    warns: list[str] = []
+    limit = _num(C.load_setting(root, QUOTA_STOP_KEY, None))
+    if limit is None:
+        warns.append(f"設定表找不到 {QUOTA_STOP_KEY}（或不是數字），不看 5 小時額度")
+    else:
+        try:
+            qr = load_quota_reader()
+            ref = C.now()
+            q = qr.read_quota(qr.quota_path(root))
+            stale = _num(C.load_setting(root, QUOTA_STALE_KEY, QUOTA_STALE_DEFAULT)) or QUOTA_STALE_DEFAULT
+            age = qr.minutes_since(q.get("captured_epoch"), ref) if q else None
+            state, pct, _ = qr.quota_window_state(q, "five_hour", ref) if q else ("unknown", None, None)
+            if not q:
+                warns.append(f"讀不到 {C.rel_win(root, qr.quota_path(root))}，不看 5 小時額度")
+            elif age is None or age >= stale or state == "unknown" or pct is None:
+                warns.append("5 小時額度未知（讀數過舊或缺），不看額度")
+            elif pct >= limit:
+                stops.append(f"5 小時額度 {pct:g}% ≥ {limit:g}%（{QUOTA_STOP_KEY}）：不開新 worker")
+        except Exception as e:  # noqa: BLE001  a quota-reader problem only warns
+            warns.append(f"5 小時額度讀取失敗（{type(e).__name__}），不看額度")
+    lim = C.load_setting(root, LOAD_LIMITS_KEY, None)
+    cpu_lim = _num(lim.get(LOAD_CPU_FIELD)) if isinstance(lim, dict) else None
+    if cpu_lim is None:
+        warns.append(f"設定表找不到 {LOAD_LIMITS_KEY}.{LOAD_CPU_FIELD}（或不是數字），不看 CPU")
+    else:
+        cpu = CPU_READER()
+        if cpu is None:
+            warns.append("CPU 讀不到，不看 CPU")
+        elif cpu > cpu_lim:
+            stops.append(f"CPU {cpu:.0f}% > {cpu_lim:g}%（{LOAD_LIMITS_KEY}.{LOAD_CPU_FIELD}）：不開新 worker")
+    return stops, warns
 
 
 def reviewer_sessions(ss, procs: list[dict], cid: str) -> list[str]:
@@ -379,6 +501,19 @@ def cmd_dispatch(a, root: Path) -> int:
             C.out("FAIL", x)
         C.out("FAIL", "未動檔")
         return 1
+    stops, gwarns = dispatch_gate(root)
+    for x in gwarns:
+        C.out("WARN", x)
+    why_q = C.one_line(a.force_quota) if getattr(a, "force_quota", None) and a.force_quota.strip() else ""
+    over = f"越過額度把關（{'；'.join(stops)}）：{why_q}" if stops and why_q else ""
+    if stops and not why_q:
+        for x in stops:
+            C.out("STOP" if a.apply else "WARN", ("" if a.apply else "乾跑：--apply 會擋，") + x)
+        if a.apply:
+            C.out("STOP", "未建卡、未開 worker；要越過加 --force-quota \"<理由>\"")
+            return 1
+    elif over:
+        C.out("WARN", f"{'' if a.apply else '乾跑：'}lead 卡 Log 記 {over}")
     cmd = [sys.executable, str(launcher), "worker", "--card", "<卡號>" if not a.card and not a.apply else cid,
            "--type", a.wtype]
     if not a.apply:
@@ -441,7 +576,7 @@ def cmd_dispatch(a, root: Path) -> int:
     done.append(f"開 {session}")
     try:
         lead_update(lead, cid, f"派 {cid}（{session}）：{title}", lambda cur: run_add(cur, f"{cid} {session}", cid), lstate,
-                    lead_extra_log(a))
+                    lead_extra_log(a), over)
     except (OSError, C.CardError) as e:
         return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --running \"…\" --log \"派 {cid}\" --apply")
     C.out("OK", f"已派 {cid}（{session}）；lead 卡 {lead.name} Running、Log 已寫")
@@ -588,6 +723,10 @@ def _accept(a, root: Path) -> int:
             C.out("WARN", f"不關 {name}：有在跑的 git 子行程 pid {', '.join(str(g['pid']) for g in gits)}；稍後另關")
         else:
             reviewers.append(name)
+    gfails, gwarns = accept_gate_problems(root, p, [p, lead, root / D.REVIEW_DIR_REL / f"{cid}.md", *adds])
+    for x in gwarns:
+        C.out("WARN", x)
+    probs += gfails
     if probs:
         for x in probs:
             C.out("FAIL", x)

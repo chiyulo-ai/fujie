@@ -18,7 +18,7 @@ def worker_card(root, lead, launcher, review=False, **kw):
     return _worker_card(root, lead, launcher, review=review, **kw)
 
 
-PARTIAL = "10:00 L partial：5 項中完成 3\n證據：abc1234；3 passed"
+PARTIAL = "10:00 partial：5 項中完成 3\n證據：abc1234；3 passed"
 
 
 def accept(root, launcher, ss, monkeypatch, lead, result=PARTIAL):
@@ -80,7 +80,7 @@ def test_report_partial_writes_draft_and_pending(root, lead, launcher, ss, monke
 
 
 def test_accept_done_opens_nothing(root, lead, launcher, ss, monkeypatch, capsys):
-    t, _ = accept(root, launcher, ss, monkeypatch, lead, result="10:00 L done：x\n證據：abc1234；3 passed")
+    t, _ = accept(root, launcher, ss, monkeypatch, lead, result="10:00 done：x\n證據：abc1234；3 passed")
     assert drafts(root) == [] and mark(t) == ""
 
 
@@ -256,7 +256,7 @@ def test_do_status_doing_prints_watch_hint(root, lead, launcher, ss, monkeypatch
 def test_checks_waived_progress_partial_while_doing(root, lead, launcher, ss, monkeypatch, capsys):
     # card L#### #3: a sub-lead card still at doing / todo updates its partial Result as work moves on; each new
     # wording made a new key and rule 4b asked for a second check card on the same card
-    t, cid, _ = worker_card(root, lead, launcher, status="doing", result="18:43 L partial：7 項中完成 5，第 1 款完成")
+    t, cid, _ = worker_card(root, lead, launcher, status="doing", result="18:43 partial：7 項中完成 5，第 1 款完成")
     res = checks_json(root, capsys)
     assert res["need"] == [] and waived_by_id(res)[cid] == "進度 partial（status doing）"
     card.edit_card(t, lambda ct: ct.set_head("status", "todo"), True)

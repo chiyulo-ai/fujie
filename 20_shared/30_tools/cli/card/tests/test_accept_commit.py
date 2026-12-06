@@ -46,7 +46,7 @@ def cards(root):
     def fn(ct):
         ct.set_head("status", "review")
         i, end = ct._span("Result")
-        ct.lines[i + 1:end] = ["10:00 L done：x", "證據：abc1234；3 passed", ""]
+        ct.lines[i + 1:end] = ["10:00 done：x", "證據：abc1234；3 passed", ""]
     card.edit_card(task, fn, True)
     tool = root / "tool.py"
     tool.write_text("a = 1\n", encoding="utf-8")

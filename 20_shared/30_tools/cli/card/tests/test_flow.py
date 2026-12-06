@@ -180,7 +180,7 @@ def ss(monkeypatch):
     return mod
 
 
-def worker_card(root, lead, launcher, status="review", result="10:00 L done：x\n證據：abc1234；3 passed",
+def worker_card(root, lead, launcher, status="review", result="10:00 done：x\n證據：abc1234；3 passed",
                 review=True):
     """review: write a real cards/reviews/<id>.md (card L####: accept needs it)."""
     c = content(root)
@@ -220,7 +220,7 @@ def test_accept_one_call(root, lead, launcher, ss, monkeypatch, capsys):
     capsys.readouterr()
     assert run(root, "accept", cid, "--verdict", "D1 過", "--lines", "1", "--apply") == 0
     o = capsys.readouterr().out
-    assert "10:00 L done：x" in o and "證據：" not in o
+    assert "10:00 done：x" in o and "證據：" not in o
     assert fp.killed == [100]
     tc = card.read_card(t)
     assert tc["head"]["status"] == "done"
@@ -241,7 +241,7 @@ def test_accept_short_output_by_default(root, lead, launcher, ss, monkeypatch, c
     capsys.readouterr()
     assert run(root, "accept", cid, "--verdict", "ok", "--apply") == 0
     o = capsys.readouterr().out
-    assert "10:00 L done：x" not in o and "Result（前" not in o
+    assert "10:00 done：x" not in o and "Result（前" not in o
     assert [ln for ln in o.splitlines() if ln.strip()] == [f"[card] OK 已收 {cid}；已關 {sess}；lead 卡 {lead.name} Running、Log 已寫"]
 
 
@@ -254,7 +254,7 @@ def test_accept_verbose_keeps_details(root, lead, launcher, ss, monkeypatch, cap
     capsys.readouterr()
     assert run(root, "accept", cid, "--verdict", "ok", "--verbose", "--apply") == 0
     o = capsys.readouterr().out
-    assert "10:00 L done：x" in o and f"--- {cid} Result（前" in o
+    assert "10:00 done：x" in o and f"--- {cid} Result（前" in o
 
 
 def test_accept_clears_waiting_running(root, lead, launcher, ss, monkeypatch):
@@ -308,7 +308,7 @@ def test_accept_already_done_finishes_lead_side(root, lead, launcher, ss, monkey
 
 def test_accept_already_done_still_warns_evidence(root, lead, launcher, ss, monkeypatch, capsys):
     # review L#### nit 3: a hand-done card without evidence must not be accepted silently; WARN, not a refusal
-    t, cid, sess = worker_card(root, lead, launcher, status="done", result="10:00 L done：x\n證據：見對話")
+    t, cid, sess = worker_card(root, lead, launcher, status="done", result="10:00 done：x\n證據：見對話")
     monkeypatch.setattr(ss, "list_processes", procs_for(sess).lister)
     capsys.readouterr()
     assert run(root, "accept", cid, "--verdict", "ok") == 0
@@ -352,7 +352,7 @@ def test_accept_session_gone_still_closes_card(root, lead, launcher, ss, monkeyp
 
 def test_accept_refuses_card_failing_evidence(root, lead, launcher, ss, monkeypatch, capsys):
     """Card L#### row 5: accept runs check.py --only evidence on the card; FAIL refuses, exit 1, nothing written."""
-    t, cid, sess = worker_card(root, lead, launcher, result="10:00 L done：x\n證據：見對話")
+    t, cid, sess = worker_card(root, lead, launcher, result="10:00 done：x\n證據：見對話")
     fp = procs_for(sess)
     monkeypatch.setattr(ss, "list_processes", fp.lister)
     monkeypatch.setattr(ss, "kill_tree", fp.killer)
