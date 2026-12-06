@@ -296,9 +296,25 @@ class Builder:
         return '\n'.join(lines[:cap])
 
 
-def card_part(card_text, names, tails=None):
+def drop_done_sections(card_text, names):
+    """Replace a listed section with 1 line when every '- ' row in it has a ｜done｜ field (lead card Must)."""
+    for name in names or ():
+        m = re.search(r'^##[ \t]+%s[ \t]*\n' % re.escape(name), card_text, re.M)
+        if not m:
+            continue
+        nxt = re.search(r'^##[ \t]+\S', card_text[m.end():], re.M)
+        end = m.end() + nxt.start() if nxt else len(card_text)
+        rows = [ln for ln in card_text[m.end():end].splitlines() if ln.startswith('- ')]
+        if not rows or not all('｜done｜' in ln for ln in rows):
+            continue
+        body = '(all %d rows done; left out, read the card file\'s %s section when needed)\n\n' % (len(rows), name)
+        card_text = card_text[:m.end()] + body + card_text[end:]
+    return card_text
+
+
+def card_part(card_text, names, tails=None, drop_done=None):
     """Whole card, or only the listed '## ' sections (reviewer: no front matter, State, Decisions, Log)."""
-    card_text = tail_sections(card_text, tails)
+    card_text = drop_done_sections(tail_sections(card_text, tails), drop_done)
     if not names:
         return card_text
     body = front_matter(card_text)[1]
@@ -470,7 +486,8 @@ def build(root, role, card=None, wtype=None, session=None, agent='claude-code', 
             shown = Path(card).resolve().relative_to(root).as_posix()
         except ValueError:
             shown = str(card)
-        b.add('card', 'Card: %s' % shown, card_part(card_text, combo.get('card_sections'), combo.get('card_tail')))
+        b.add('card', 'Card: %s' % shown, card_part(card_text, combo.get('card_sections'), combo.get('card_tail'),
+                                                          combo.get('card_drop_done')))
 
     counted_kinds = set(table.get('counted', ['charter', 'style', 'brief', 'core', 'partial']))
     rows, parts = [], []

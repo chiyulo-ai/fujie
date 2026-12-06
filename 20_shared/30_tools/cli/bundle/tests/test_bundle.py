@@ -201,10 +201,18 @@ def test_lead_gets_all_briefs_without_duplicates(root):
     res = b.build(root, 'lead')
     ks = kinds(res)
     briefs = [t for k, t in ks if k == 'brief']
-    assert len(briefs) == len(set(briefs)) and briefs.count('data/placement (Brief)') == 1
+    assert len(briefs) == len(set(briefs)) and briefs.count('data/secrets (Brief)') == 1
     assert ('engineering/code (Brief)' in briefs) == ('engineering/*' in lead['brief'])
     assert not [t for k, t in ks if k == 'core' and t != 'collaboration/workflow (Core)']
     assert ('ondemand', 'Read when needed (trigger｜where; once each)') in ks
+
+
+def test_card_drop_done_leaves_out_section_only_when_all_rows_done():
+    card = '## Must\n- M1｜10:00｜a｜b｜｜done｜x\n- M2｜10:01｜c｜d｜｜done｜y\n## State\n- Now: n\n'
+    out = b.card_part(card, None, None, ['Must'])
+    assert 'M1' not in out and '(all 2 rows done' in out and '## State\n- Now: n' in out
+    open_card = card.replace('｜done｜y', '｜doing｜')
+    assert b.card_part(open_card, None, None, ['Must']) == open_card
 
 
 def test_missing_files_warn_but_do_not_crash(root):

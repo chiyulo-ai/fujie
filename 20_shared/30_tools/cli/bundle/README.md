@@ -35,7 +35,7 @@ status: draft
 - 組合由角色檔頭的 `bundle` 決定（例：型 `reviewer` → 組合 `reviewer`）；沒有角色檔就用角色名。
 - 來源檔不存在：列 `WARN`、略過那一段，不當掉。
 - `minimal` 只有 100 字版 Charter，沒有標題與文風段。
-- 精簡用的可選鍵（卡 L####；組合沒寫就照原樣全給）：`role_rules: "brief"`、`type_core`、`role_sections`、`strip_provenance`、`partial[].ref`／`ref_lines`／`ref_match`、`on_demand`、`notes_sections`、`review_carry_own`／`review_carry_fields`／`review_carry_lines`、`skills: "names"`、`card_tail`。說明在 `bundles.json` 的 `fields`。
+- 精簡用的可選鍵（卡 L####；組合沒寫就照原樣全給）：`role_rules: "brief"`、`type_core`、`role_sections`、`strip_provenance`、`partial[].ref`／`ref_lines`／`ref_match`、`on_demand`、`notes_sections`、`review_carry_own`／`review_carry_fields`／`review_carry_lines`、`skills: "names"`、`card_tail`、`card_drop_done`。說明在 `bundles.json` 的 `fields`。
 - 開場沒給的內容，觸發點寫在組合的 `on_demand`，組成「用到才讀」段。
 - 上限有 2 種，數值只在 `bundles.json`：`limit` 用 COUNT_TOKEN 計數量「算進上限」的段，超過 FAIL；`limit_total` 用 API token（模型實收）量全檔開場，超過 WARN。
 - API token 估值＝`token.overhead`＋`token.per_count`×全檔計數；overhead 是每個 session 首輪固定的系統提示與工具定義。
