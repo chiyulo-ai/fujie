@@ -170,3 +170,33 @@ def test_missing_real_list_skips_not_fails(monkeypatch):
     monkeypatch.setattr(sys.modules[__name__], 'REAL_LIST', Path('/nonexistent/denylist.json'))
     with pytest.raises(pytest.skip.Exception):
         real_data()
+
+
+def test_check_skips_when_agent_layer_absent(root):
+    shutil.rmtree(root / '20_shared' / '10_agents')
+    code, lines = d.run(root, 'check')
+    assert code == 0 and lines[-1].startswith('[denylist] SKIP') and d.AGENT_LAYER in lines[-1], lines
+
+
+def test_check_still_fails_when_layer_present_but_settings_missing(root):
+    # counter-example: layer installed, one settings file missing -> FAIL as before
+    d.settings_path(root, 'lead').unlink()
+    code, lines = d.run(root, 'check')
+    assert code == 1 and any('lead 設定檔讀不到' in ln for ln in lines), lines
+
+
+def test_layer_absent_still_validates_list(root):
+    shutil.rmtree(root / '20_shared' / '10_agents')
+    (root / '10_rulebook' / 'denylist.json').write_text('{"roles": ["lead"], "items": [{"id": "x", "scope": ["all"], "guard": [{"tools": ["Bash"], "regex": "("}]}]}', encoding='utf-8')
+    code, lines = d.run(root, 'check')
+    assert code == 1 and 'regex' in lines[0], lines
+
+
+def test_agent_layer_dir_follows_check_config(root):
+    cfg = root / d.CHECK_CONFIG
+    cfg.parent.mkdir(parents=True)
+    cfg.write_text(json.dumps({'agent_layer_dir': 'x/layer'}), encoding='utf-8')
+    assert d.agent_layer_dir(root) == 'x/layer' and not d.agent_layer_installed(root)
+    assert d.run(root, 'check')[0] == 0
+    cfg.write_text(json.dumps({'agent_layer_dir': ''}), encoding='utf-8')
+    assert d.agent_layer_installed(root)

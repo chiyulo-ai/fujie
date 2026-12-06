@@ -16,7 +16,7 @@ status: draft
 | `python denylist.py show <project|角色>` | 印出這個對象算出來的規則 |
 | `python denylist.py exceptions [--role 角色]` | 唯讀：列每個專案例外生效或不生效與原因、到期複查提醒 |
 
-結束碼：0 一致或已寫入（build --apply 後產生器不管的鍵仍不符：印 WARN 手動改，仍回 0）｜1 拒絕且未動檔（不一致、讀不到、清單結構壞）｜2 寫檔失敗。
+結束碼：0 一致或已寫入；`check` 時沒裝 Claude Code 層（夾名取 `check/config.json` 的 `agent_layer_dir`）只驗清單格式、印 SKIP（build --apply 後產生器不管的鍵仍不符：印 WARN 手動改，仍回 0）｜1 拒絕且未動檔（不一致、讀不到、清單結構壞）｜2 寫檔失敗。
 
 ## 清單的欄位
 - `items[]`：`id`、`name`、`rules`（對應條號）、`scope`（`all`＝專案設定加 5 種角色｜`roles`＝5 種角色｜或列角色名）、`deny`（permissions 規則）、`deny_roles`（只有這幾個角色寫進 deny，其餘角色只走 hook）、`guard`（hook 的檢查）、`env`（啟動器要設的環境變數）、`settings`（角色設定檔要有的鍵）。

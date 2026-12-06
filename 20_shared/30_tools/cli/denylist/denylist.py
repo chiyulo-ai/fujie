@@ -1,6 +1,6 @@
 # 用途：由單一禁止清單 10_rulebook\denylist.json 產生 5 份角色設定檔的 permissions 與 autoMode 段、.claude\settings.json 的 deny 段；並比對是否一致
 # 用法：python denylist.py build [--apply]｜python denylist.py check｜python denylist.py show <project|lead|sub-lead|worker|reviewer|baseline>｜python denylist.py exceptions [--role 角色]
-# 結束碼：0 一致或已寫入（build 不帶 --apply 只列差異；--apply 後產生器不管的鍵仍不符只印 WARN；exceptions 只列狀態）｜1 拒絕且未動檔（不一致、清單或設定檔讀不到）｜2 中途失敗
+# 結束碼：0 一致或已寫入（build 不帶 --apply 只列差異；--apply 後產生器不管的鍵仍不符只印 WARN；exceptions 只列狀態；check 時沒裝 Claude Code 層只驗清單格式並印 SKIP）｜1 拒絕且未動檔（不一致、清單或設定檔讀不到）｜2 中途失敗
 import argparse
 import hashlib
 import json
@@ -21,6 +21,9 @@ PINNED = ('10_rulebook/denylist.json', '20_shared/30_tools/cli/denylist/denylist
 PROJECT_PATH_RE = re.compile(r'30_projects[/\\]|scratch[/\\]L\d', re.I)
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 EXCEPTION_ITEM_KEYS = ('id', 'roles', 'commands', 'source', 'card', 'review_after')
+# The Claude Code layer ships as a separate package laid over this one; check.py's config names its dir.
+AGENT_LAYER = '20_shared/10_agents/claude-code'
+CHECK_CONFIG = '20_shared/30_tools/cli/check/config.json'
 
 
 def find_root(start=None):
@@ -126,6 +129,20 @@ def settings_path(root, target):
     if target == PROJECT:
         return root / '.claude' / 'settings.json'
     return root / '20_shared' / '10_agents' / 'claude-code' / 'launch' / 'settings' / (target + '.settings.json')
+
+
+def agent_layer_dir(root):
+    """Layer dir from check.py's agent_layer_dir; no config falls back to AGENT_LAYER, an empty key means always installed."""
+    try:
+        with open(Path(root) / CHECK_CONFIG, encoding='utf-8-sig') as f:
+            return json.load(f).get('agent_layer_dir') or ''
+    except (OSError, ValueError):
+        return AGENT_LAYER
+
+
+def agent_layer_installed(root):
+    rel = agent_layer_dir(root)
+    return not rel or (Path(root) / rel).is_dir()
 
 
 def apply_to(settings, target, want):
@@ -368,6 +385,9 @@ def run(root, mode, apply=False):
     errs = validate(data)
     if errs:
         return 1, ['[%s] FAIL %s' % (TOOL, e) for e in errs]
+    if mode == 'check' and not agent_layer_installed(root):
+        return 0, ['[%s] SKIP 沒裝 Claude Code 層（%s），設定檔不比對；清單格式 OK（項目 %d）' % (
+            TOOL, agent_layer_dir(root), len(data.get('items', [])))]
     plan, bad = [], 0
     for t in targets(data):
         path = settings_path(root, t)
