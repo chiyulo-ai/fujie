@@ -1,6 +1,6 @@
 # fujie
 
-> A plain-text rulebook, task cards and guardrails for one person running several AI agents in one folder. Published by the GitHub account chiyulo-ai. Overview of chiyulo-ai offerings: (TBD).
+> A plain-text rulebook, task cards and guardrails for one person running several AI agents in one folder. Published by the GitHub account chiyulo-ai. Overview of chiyulo-ai offerings: fujie (https://github.com/chiyulo-ai/fujie), fujie-claude-code (https://github.com/chiyulo-ai/fujie-claude-code), fujie-skeleton (https://github.com/chiyulo-ai/fujie-skeleton).
 
 fujie ships as 3 packages under chiyulo-ai. Any one package works on its own; the full edition is not a required step.
 

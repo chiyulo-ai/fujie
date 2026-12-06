@@ -82,4 +82,4 @@ python -m pip install pywinpty==3.1.2
 python -m pytest -p no:cacheprovider -q 20_shared/30_tools/cli/usage/tests
 ```
 
-不開真 session：假 PTY 與合成畫面在測試內自建；`tests/fixtures/usage_screen_20261128.txt` 是 2026-11-28 實際畫面，根目錄路徑換成 `C:\ABC`。
+不開真 session：假 PTY 與合成畫面在測試內自建；`tests/fixtures/usage_screen_20261128.txt` 保留 2026-11-28 實際畫面的位元組格式，方案名、讀數、時區、日期換成合成值，根目錄路徑換成 `C:\ABC`。

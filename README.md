@@ -8,7 +8,7 @@ status: stable
 
 fujie 的核心是一套「規章」：一份寫給 AI 看的完整工作規範，分章節講清楚怎麼分工、怎麼回報、哪些事不能做。它放在你自己的資料夾，不寫在各家 AI 自己的指示檔（AGENTS.md 這類）裡，所以資料夾裡每一個 AI agent 都照同一份規範做事。
 
-本 repo 在 GitHub 帳號 chiyulo-ai 下；chiyulo-ai 下的方案一覽：（待定）。fujie 分 3 包，選 1 包就能用，完整版不是必經的路：
+本 repo 在 GitHub 帳號 chiyulo-ai 下；chiyulo-ai 下的方案一覽：[`fujie`](https://github.com/chiyulo-ai/fujie)、[`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code)、[`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton)。fujie 分 3 包，選 1 包就能用，完整版不是必經的路：
 
 | 包 | 內容 | 誰需要 |
 |---|---|---|

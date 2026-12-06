@@ -1,4 +1,4 @@
-"""usage_screen 的解析與流程測試；不開真 session；fixture 自建，另 1 份是去個資的實際畫面。
+"""usage_screen 的解析與流程測試；不開真 session；fixture 自建，另 1 份是實際畫面的格式改成合成數值（方案名、讀數、時區、日期皆假）。
 用法：python -m pytest -p no:cacheprovider -q 20_shared/30_tools/cli/usage/tests
 結束碼：照 pytest
 """
@@ -33,13 +33,13 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures/usage_screen_20261128.txt"
 
 
 def test_real_capture_three_windows():
-    # Real pywinpty capture (lead 2026-11-28, root path replaced): bare CR, CSI G word spacing,
-    # diff redraws that change 70% -> 71% and 4:10am -> 4:09am after the first frame.
+    # Byte layout of a real pywinpty capture (2026-11-28) with synthetic values: bare CR, CSI G word spacing,
+    # diff redraws that change 45% -> 46% and 7:10am -> 7:09am after the first frame.
     got, loading = us.parse_stream(us.read_raw(FIXTURE))
     assert {k: (v["used_percentage"], v["resets_text"]) for k, v in got.items()} == {
-        "five_hour": (36.0, "4:09am (Asia/Taipei)"),
-        "seven_day": (71.0, "Nov 30, 12:59am (Asia/Taipei)"),
-        "seven_day_fable": (88.0, "Nov 30, 12:59am (Asia/Taipei)"),
+        "five_hour": (24.0, "7:09am (Europe/Oslo)"),
+        "seven_day": (46.0, "Jan 15, 12:41am (Europe/Oslo)"),
+        "seven_day_fable": (58.0, "Jan 15, 12:41am (Europe/Oslo)"),
     }
     assert loading is False
 
