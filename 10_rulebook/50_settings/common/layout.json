@@ -23,7 +23,11 @@
         "repo-meta.md",
         ".claude",
         ".gitleaks.toml",
-        ".pre-commit-config.yaml"
+        ".pre-commit-config.yaml",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        ".github",
+        "llms.txt"
       ],
       "status": "applied",
       "implements": "",

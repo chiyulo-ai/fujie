@@ -78,6 +78,8 @@ Precedence: Charter > rulebook > area rules > project definition > card. A lower
 ## Changing the rulebook
 - AI proposes; change only with user consent (au-06); changing the Charter is a red line (au-04).
 - Lessons and long-term decisions go to the merge-back list `20_shared/20_work/inbox.md` first, then are merged back in one go (gv-11). A changed file goes back to unreviewed (gv-19).
+- Before changing: run the self-check and write the change summary in `docs/rule-change-checklist.md`; record each release and its migration steps in `CHANGELOG.md`.
+- Minimal entry: `charter.md` ("Charter 100") is the smallest set to start with; read the rest when needed.
 
 ## Checks
 - `python 20_shared/30_tools/cli/check/check.py`: format, length, rule-ID references, registry, banned words, etc.; `--list` shows all items. Run `settings.py check` for settings.
