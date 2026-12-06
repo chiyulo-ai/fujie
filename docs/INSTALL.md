@@ -36,6 +36,13 @@ pre-commit --version
 python -m pytest --version
 ```
 - [ ] 缺的列給使用者，經同意再裝（`pip install pre-commit pytest`；gitleaks 照 https://github.com/gitleaks/gitleaks 的安裝方式）。
+- [ ] git 身分：跑下面 2 行，有空白的請使用者給名字與 email，再用後 2 行設定（不設的話第一次 commit 會失敗）：
+```
+git config user.name
+git config user.email
+git config --global user.name "<名字>"
+git config --global user.email "<email>"
+```
 - [ ] 用 Claude Code：另要 Claude Code CLI，照 https://code.claude.com/docs 安裝，用訂閱帳號登入。
 
 ## 3. 下載到使用者指定的資料夾
@@ -68,10 +75,10 @@ python 20_shared/30_tools/cli/settings/settings.py check
 python 20_shared/30_tools/cli/check/check.py
 python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
-- [ ] `run_tests.py` 約 6–11 分鐘：放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途被斷。
-- [ ] `settings.py check` 沒有 FAIL；沒裝選配包時的 WARN（廠商層未裝）可留。
-- [ ] `check.py`：0 FAIL。SKIP 3 屬預期：`launch-settings`、`denylist`（廠商層未裝；裝了選配包就會查），`reply-shape`（還沒有存下的回覆）。
-- [ ] `run_tests.py` 全過，或每個 SKIP、FAIL 都能對到 `docs/REFERENCE.md`「安裝細節」列的已知例外（沒裝的選配套件、page-shot 經 `run_tests.py` 結束碼 1、開著 Office 時 office-com 不過）。
+- [ ] `run_tests.py` 約 6–11 分鐘：放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途斷掉。
+- [ ] `settings.py check` 沒有 FAIL；沒裝選配包時印 SKIP（廠商層未裝），屬預期。
+- [ ] `check.py`：0 FAIL。SKIP 3 屬預期：`launch-settings`、`denylist`（廠商層未裝；裝了選配包就會查），`reply-shape`（還沒有存下的回覆）。本項是 check 預期結果的唯一出處，其他文件連到這裡。
+- [ ] `run_tests.py` 全過，或每個 SKIP、不過都能對到 `docs/REFERENCE.md`「安裝細節」列的已知例外（沒裝的選配套件印 SKIP、開著 Office 時 office-com 不過）。
 
 骨架版：
 - [ ] 在骨架夾內跑 `python 20_shared/30_tools/check/check.py`（macOS、Linux 用 `python3`），回 `[check] OK`。

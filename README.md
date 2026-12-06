@@ -8,13 +8,15 @@ status: stable
 
 fujie 的核心是一套「規章」：一份寫給 AI 看的完整工作規範，分章節講清楚怎麼分工、怎麼回報、哪些事不能做。它放在你自己的資料夾，不寫在各家 AI 自己的指示檔（AGENTS.md 這類）裡，所以資料夾裡每一個 AI agent 都照同一份規範做事。
 
-本 repo 在 GitHub 帳號 chiyulo-ai 下；chiyulo-ai 下的方案一覽：[`fujie`](https://github.com/chiyulo-ai/fujie)、[`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code)、[`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton)。fujie 分 3 包，選 1 包就能用，完整版不是必經的路：
+<!-- docsync:packs -->
+同帳號 chiyulo-ai 下 3 包：[`fujie`](https://github.com/chiyulo-ai/fujie)、[`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code)、[`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton)；選 1 包就能用，完整版不是必經的路：
 
 | 包 | 內容 | 誰需要 |
 |---|---|---|
 | `fujie`（本包） | 規章、設定表、命令列工具、skill、測試、卡範本、說明頁 | 想照現成做法直接用 |
 | [`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code) | Claude Code 的啟動器、hooks、看門、設定表，疊在本包上 | 用 Claude Code |
 | [`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton) | 規章架構與示範條、角色表、卡範本；只附無依賴自檢 `check.py`（跑自檢要 Python 3） | 想自己填內容 |
+<!-- /docsync:packs -->
 
 宗旨：[`10_rulebook/charter.md`](10_rulebook/charter.md)。
 
@@ -59,11 +61,11 @@ Paste this to any local AI agent: `Read https://github.com/chiyulo-ai/fujie/blob
 ```
 git clone https://github.com/chiyulo-ai/fujie.git
 cd fujie
-pip install pytest
+pip install pytest pre-commit
 pre-commit install --hook-type pre-commit --hook-type commit-msg
 python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
-`run_tests.py` 以 pytest 跑，約 6–11 分鐘；AI 代跑請放背景或拉長逾時。全過或每個 SKIP 有原因就能用。選配套件、已知例外、要改的個人設定見 [`docs/REFERENCE.md`](docs/REFERENCE.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 [`PORTING.md`](PORTING.md)。
+`run_tests.py` 以 pytest 跑，約 6–11 分鐘；AI 代跑請放背景或拉長逾時。全過或每個 SKIP 有原因就能用。git 身分、`settings.py check`、`check.py` 與預期結果見 [`docs/INSTALL.md`](docs/INSTALL.md) 第 2、5 步。選配套件、已知例外、要改的個人設定見 [`docs/REFERENCE.md`](docs/REFERENCE.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 [`PORTING.md`](PORTING.md)。
 
 下一步：第 1 張卡是空白的 lead 卡 `20_shared/20_work/cards/L0001_lead.md`。起 lead（Claude Code 裝第 3 包後雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 見 REFERENCE「用別家 AI」），跟它講要做的事，它會填卡、建任務卡、開 worker。詳見 [`docs/REFERENCE.md`](docs/REFERENCE.md)「安裝細節」第 7 步與「第 1 張卡」。
 
@@ -79,8 +81,8 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py
 - 先讀規章：`10_rulebook/charter.md`、`10_rulebook/README.md`、`10_rulebook/glossary.md`
 
 ## 維護 Maintenance
-會持續修 bug、同步工作流更新；補丁與配套 skill 另外發布，變更見 GitHub Releases。每週投入約（待定）小時；issue 在（待定）內回應。
-Bug fixes and workflow updates continue; patches and companion skills ship separately. About (TBD) hours a week; issues get a reply within (TBD).
+維護說法與回應方式見 [`CONTRIBUTING.md`](CONTRIBUTING.md)；變更見 [`CHANGELOG.md`](CHANGELOG.md)。
+Maintenance and response policy: [`CONTRIBUTING.md`](CONTRIBUTING.md); changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## 授權 License
 MIT © 2026 CHIYULO（`LICENSE`）。`NOTICE.md` 列出的外部來源依各自授權。

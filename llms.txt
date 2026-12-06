@@ -1,12 +1,14 @@
 # fujie
 
-> A plain-text rulebook, task cards and guardrails for one person running several AI agents in one folder. Published by the GitHub account chiyulo-ai. Overview of chiyulo-ai offerings: fujie (https://github.com/chiyulo-ai/fujie), fujie-claude-code (https://github.com/chiyulo-ai/fujie-claude-code), fujie-skeleton (https://github.com/chiyulo-ai/fujie-skeleton).
+<!-- docsync:llms -->
+> A plain-text rulebook, task cards and guardrails for one person running several AI agents in one folder.
 
-fujie ships as 3 packages under chiyulo-ai. Any one package works on its own; the full edition is not a required step.
+3 packages under the GitHub account chiyulo-ai (https://github.com/chiyulo-ai/<name>); any one works on its own, the full edition is not a required step.
 
-- `fujie` (this repo): full edition. Rulebook, settings tables, command-line tools, skills, tests, card templates, docs. Works without the other two.
-- `fujie-claude-code`: optional layer for Claude Code. Launchers, hooks, watchers and settings, laid over `fujie`.
-- `fujie-skeleton`: rulebook structure with sample rules, role table and card template; no tools. For people who build their own.
+- `fujie` (this repo): Full edition. Rulebook, settings tables, command-line tools, skills, tests, card templates, docs. Works without the other two.
+- `fujie-claude-code`: Optional layer for Claude Code. Launchers, hooks, watchers and settings, laid over `fujie`.
+- `fujie-skeleton`: Rulebook structure with sample rules, role table and card template; only a dependency-free self-check, `check.py`. For people who build their own.
+<!-- /docsync:llms -->
 
 ## Docs
 

@@ -210,7 +210,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 <h2 id="h-benefits">你會得到什麼</h2>
 <div class="grid">
   <div class="card"><h3>換 session、換 AI 都接得上</h3><p>狀態寫在純文字卡上，不在對話裡。對話斷了、隔一週回來、換別家 AI，只讀卡就能接手。</p><details class="eg"><summary>實例</summary><p><code>20_shared/20_work/cards/</code> 附 1 張空白 lead 卡；卡工具 <code>20_shared/30_tools/cli/card/card.py</code>。</p></details></div>
-  <div class="card"><h3>每個 AI 只讀它該讀的</h3><p>開工時依角色給規章：lead 拿較多，worker 只拿幾行。省額度，也不稀釋重點。</p><details class="eg"><summary>實例</summary><p>28 份規章、460 條，依 <code>10_rulebook/bundles.json</code> 分給各角色。</p></details></div>
+  <div class="card"><h3>每個 AI 只讀它該讀的</h3><p>開工時依角色給規章：lead 拿較多，worker 只拿幾行。省額度，也不稀釋重點。</p><details class="eg"><summary>實例</summary><p>29 份規章、475 條，依 <code>10_rulebook/bundles.json</code> 分給各角色。</p></details></div>
   <div class="card"><h3>做和審分開，完成要附證據</h3><p>reviewer 是另一個 AI，沒看過過程，只對完成條件與實際產出。沒有提交紀錄、測試結果、產出路徑就不算完成。</p><details class="eg"><summary>實例</summary><p>規章 <code>10_rulebook/10_collaboration/workflow.md</code> 的 wf-09、wf-10。</p></details></div>
   <div class="card"><h3>紅線由程式擋，不靠提示</h3><p>花錢、對外發布、推送到網路、不可逆刪改，每次都要你單次同意。提交前自動掃帳密。</p><details class="eg"><summary>實例</summary><p><code>10_rulebook/denylist.json</code> 生成各家 AI 的權限設定；<code>.pre-commit-config.yaml</code> 跑 gitleaks。</p></details></div>
   <div class="card"><h3>工具與測試現成</h3><p>建卡、交棒、檢查、設定表都是程式，結果可重現，不花模型額度。</p><details class="eg"><summary>實例</summary><p>20 個命令列工具、22 個 skill；<code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> 一次跑完測試。</p></details></div>
@@ -349,14 +349,14 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
 
 <section id="packs" aria-labelledby="h-packs">
 <h2 id="h-packs">3 包差在哪</h2>
-<p>本包在 GitHub 帳號 chiyulo-ai 下；chiyulo-ai 下的方案一覽：<a href="https://github.com/chiyulo-ai/fujie">fujie</a>、<a href="https://github.com/chiyulo-ai/fujie-claude-code">fujie-claude-code</a>、<a href="https://github.com/chiyulo-ai/fujie-skeleton">fujie-skeleton</a>。選 1 包就能用，完整版不是必經的路。宗旨：<code>10_rulebook/charter.md</code>。</p>
+<p>同帳號 chiyulo-ai 下 3 包：<a href="https://github.com/chiyulo-ai/fujie">fujie</a>、<a href="https://github.com/chiyulo-ai/fujie-claude-code">fujie-claude-code</a>、<a href="https://github.com/chiyulo-ai/fujie-skeleton">fujie-skeleton</a>。選 1 包就能用，完整版不是必經的路。宗旨：<code>10_rulebook/charter.md</code>。</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th scope="col">包</th><th scope="col">收什麼</th><th scope="col">誰需要</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>fujie</code></th><td>完整版：規章全文、設定表、命令列工具、skill、測試、卡範本、本頁。公司夾、個人夾、專案夾只附空夾＋README。</td><td>想照現成做法直接用的人</td></tr>
     <tr><th scope="row"><code>fujie-claude-code</code></th><td>選配：Claude Code 的啟動器、hook、看門程式與設定表，疊在完整版上。</td><td>用 Claude Code 的人</td></tr>
-    <tr><th scope="row"><code>fujie-skeleton</code></th><td>骨架版：規章架構與幾條示範、角色表、卡範本、空夾。沒有工具程式。template repo。</td><td>想自己重新架構、自己填的人</td></tr>
+    <tr><th scope="row"><code>fujie-skeleton</code></th><td>骨架版：規章架構與幾條示範、角色表、卡範本、空夾。只附無依賴自檢 <code>check.py</code>。template repo。</td><td>想自己重新架構、自己填的人</td></tr>
   </tbody>
 </table>
 </div>
@@ -422,7 +422,7 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
   <li>補丁另外發布：小修以補丁或新版本發布，變更寫在 GitHub Releases。</li>
   <li>配套 skill 另外發布：和本包搭配的 skill 會另開 repo。</li>
 </ul>
-<p class="note">以上是方向，不承諾時程。每週投入約（待定）小時；issue 在（待定）內回應。</p>
+<p class="note">以上是方向，不承諾時程。</p>
 </section>
 
 <section id="disclaimer" aria-labelledby="h-disclaimer">

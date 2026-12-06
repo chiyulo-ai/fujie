@@ -9,7 +9,7 @@ status: draft
 
 路徑都相對 repo 的根。行號是 2026-12-03 的版本，對不上時以函式名或字樣搜尋。
 
-啟動器、hook、角色設定檔不在本包。Claude Code 參考設定見 fujie-claude-code
+啟動器、hook、角色設定檔不在本包。Claude Code 參考設定見 fujie-claude-code。
 
 ## 0. 先做
 1. 裝 Python 3.11 以上、git、gitleaks、pre-commit；要截網頁圖（`page-shot`）再裝 Node.js。
@@ -21,7 +21,7 @@ status: draft
 | 檔 | 用途 | macOS、Linux 改法 |
 |---|---|---|
 | `20_shared/60_review/launch/review.bat` | 從夾外開審查用的 session | 寫 `review.sh`，內容照 `.bat` 逐行改 |
-| `20_shared/30_tools/cli/watch/Register-Watch.ps1`、`register-watch.bat` | 在 Windows 工作排程器登記看門（`watch.py`） | macOS 用 `launchd`，Linux 用 `systemd --user` 或 `cron`。登記排程屬紅線（`general/authority` au-04），由使用者自己建 |
+| `20_shared/30_tools/cli/watch/Register-Watch.ps1`、`register-watch.bat`（第 3 包） | 在 Windows 工作排程器登記看門（`watch.py`） | macOS 用 `launchd`，Linux 用 `systemd --user` 或 `cron`。登記排程屬紅線（`general/authority` au-04），由使用者自己建 |
 | `20_shared/30_tools/cli/page-shot/Save-PageShot.ps1` 與其測試 | 用 Edge 截網頁圖 | 改呼叫 `page-shot.mjs`，瀏覽器換 Chrome 或 Chromium 的執行檔路徑；測試改寫成 `.test.mjs` 或 pytest |
 
 - `.bat` 只用 ASCII 的規定（`engineering/code` co-09）在 macOS、Linux 不適用；`.sh` 要 `chmod +x`，換行 LF。
@@ -43,7 +43,7 @@ status: draft
 |---|---|---|
 | `20_shared/30_tools/cli/card/card.py` 的 `machine_prefix` | 機器先看環境變數，再比對 `machines/<機器>.json` 的 `hostname`，都沒有時 Windows 算 `laptop`、其他算 `linux` | 建 `10_rulebook/50_settings/machines/<你的機器>.json`，填 `hostname` 與 `card_prefix`，不用改程式 |
 | `card.py` 的鎖檔 | Windows `msvcrt.locking`，其他 `fcntl` | 已有 `fcntl` 分支；跑測試確認 |
-| `session-stop/session_stop.py`、`watch/watch.py` | 用 PowerShell `Get-CimInstance Win32_Process` 列行程、`taskkill /T /F` 關 | 非 Windows 分支用 `ps -axo pid,ppid,comm,args` 與 `os.killpg` |
+| `session-stop/session_stop.py`、`watch/watch.py`（第 3 包） | 用 PowerShell `Get-CimInstance Win32_Process` 列行程、`taskkill /T /F` 關 | 非 Windows 分支用 `ps -axo pid,ppid,comm,args` 與 `os.killpg` |
 | `run-tests/run_tests.py` | `*.test.ps1` 用 `pwsh` 跑；Windows 用 `taskkill` 收子行程 | 沒有 `pwsh` 時跳過 `.test.ps1`（或裝 PowerShell）；非 Windows 已用 `start_new_session` |
 | `check/check.py` 的 `schedule` 檢查 | 用 `Get-ScheduledTask` 列排程；非 Windows 回 SKIP | 加 `launchctl list`、`systemctl --user` 分支；前綴在 `check/config.json` 的 `schedule_prefix` |
 | `office-com/office_com.py` | 用 Microsoft 365 的 COM 重算 xlsx、檢查 docx | macOS、Linux 沒有 COM；改用 LibreOffice headless（`soffice --headless --convert-to`）或不用；skill `xlsx`、`docx` 指向它的段落一起改 |
@@ -56,4 +56,4 @@ status: draft
 
 ## 6. 驗收
 1. `python3 20_shared/30_tools/cli/run-tests/run_tests.py` 全過，或列出每個 SKIP 的原因。
-2. `python3 20_shared/30_tools/cli/check/check.py` 0 FAIL；沒裝第 3 包時 `enforcement-registry`、`launch-settings`、`denylist` 3 項 FAIL 是預期（見 `README.md`）。
+2. `python3 20_shared/30_tools/cli/check/check.py` 的預期結果見 `docs/INSTALL.md` 第 5 步。

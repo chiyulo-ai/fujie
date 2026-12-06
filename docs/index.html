@@ -210,7 +210,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 <h2 id="h-benefits">What you get</h2>
 <div class="grid">
   <div class="card"><h3>Pick up after any session or AI</h3><p>State lives on plain-text cards, not in the chat. A dropped session, a week away, or a different vendor's AI: read the card and carry on.</p><details class="eg"><summary>Example</summary><p><code>20_shared/20_work/cards/</code> ships a blank lead card; the card tool is <code>20_shared/30_tools/cli/card/card.py</code>.</p></details></div>
-  <div class="card"><h3>Each AI reads only what it needs</h3><p>Each AI starts with the rules for its role: the lead gets more, a worker only a few lines. Saves quota and keeps the focus.</p><details class="eg"><summary>Example</summary><p>28 rule parts, 460 rules, split per role by <code>10_rulebook/bundles.json</code>.</p></details></div>
+  <div class="card"><h3>Each AI reads only what it needs</h3><p>Each AI starts with the rules for its role: the lead gets more, a worker only a few lines. Saves quota and keeps the focus.</p><details class="eg"><summary>Example</summary><p>29 rule parts, 475 rules, split per role by <code>10_rulebook/bundles.json</code>.</p></details></div>
   <div class="card"><h3>Doing and reviewing split; done needs evidence</h3><p>The reviewer is a separate AI that never saw the process and checks only the done conditions and the actual output. No commit, test result or output path means not done.</p><details class="eg"><summary>Example</summary><p>wf-09 and wf-10 in <code>10_rulebook/10_collaboration/workflow.md</code>.</p></details></div>
   <div class="card"><h3>Red lines blocked by code, not prompts</h3><p>Spending money, publishing, pushing online, irreversible deletes: each needs your one-time consent. Secrets are scanned before every commit.</p><details class="eg"><summary>Example</summary><p><code>10_rulebook/denylist.json</code> generates each vendor's permission settings; <code>.pre-commit-config.yaml</code> runs gitleaks.</p></details></div>
   <div class="card"><h3>Tools and tests included</h3><p>Creating cards, handoffs, checks and settings tables are programs: repeatable results, no model quota spent.</p><details class="eg"><summary>Example</summary><p>20 command-line tools, 22 skills; <code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> runs all tests.</p></details></div>
@@ -319,6 +319,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
     <tr><th scope="row"><code>documents.md</code></th><td>Define the format once; each document only changes content.</td></tr>
     <tr><th scope="row"><code>machines.md</code></th><td>Each machine has 1 set of machine rules: purpose, shell, paths, power, and updates. Each machine runs 1 shell.</td></tr>
     <tr><th scope="row"><code>menu-page.md</code></th><td>Rules on top, screens below; rules are numbered and state condition, action, exception, so each can be checked.</td></tr>
+    <tr><th scope="row"><code>public-product.md</code></th><td>Duties of products that other people use: licenses, personal data, accessibility, store policies. Which rules apply follows the project definition's `audience`;</td></tr>
     <tr><th scope="row"><code>report-page.md</code></th><td>Build one only when the user must see evidence to decide, or asks for it; 4 options or fewer use text.</td></tr>
     <tr><th scope="row"><code>research.md</code></th><td>For selection and purchasing, list candidates first: name, price, specs, full URL. Conclusion first, evidence after;</td></tr>
   </tbody>
@@ -348,14 +349,14 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
 
 <section id="packs" aria-labelledby="h-packs">
 <h2 id="h-packs">Which pack?</h2>
-<p>This package lives under the GitHub account chiyulo-ai; overview of chiyulo-ai offerings: <a href="https://github.com/chiyulo-ai/fujie">fujie</a>, <a href="https://github.com/chiyulo-ai/fujie-claude-code">fujie-claude-code</a>, <a href="https://github.com/chiyulo-ai/fujie-skeleton">fujie-skeleton</a>. Any one pack works on its own; the full edition is not a required step. Charter: <code>10_rulebook/charter.md</code>.</p>
+<p>Three packs under the GitHub account chiyulo-ai: <a href="https://github.com/chiyulo-ai/fujie">fujie</a>, <a href="https://github.com/chiyulo-ai/fujie-claude-code">fujie-claude-code</a>, <a href="https://github.com/chiyulo-ai/fujie-skeleton">fujie-skeleton</a>. Any one pack works on its own; the full edition is not a required step. Charter: <code>10_rulebook/charter.md</code>.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th scope="col">Pack</th><th scope="col">Contents</th><th scope="col">Who needs it</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>fujie</code></th><td>Full edition: full rulebook, settings tables, command-line tools, skills, tests, card templates, this page. Company, personal and project folders ship empty with a README.</td><td>Anyone who wants the ready-made way of working</td></tr>
     <tr><th scope="row"><code>fujie-claude-code</code></th><td>Optional: Claude Code launchers, hooks, watchers and settings, laid over the full edition.</td><td>Claude Code users</td></tr>
-    <tr><th scope="row"><code>fujie-skeleton</code></th><td>Skeleton: rulebook structure with a few sample rules, role table, card template, empty folders. No tools. Template repo.</td><td>Anyone who wants to build their own and fill it in</td></tr>
+    <tr><th scope="row"><code>fujie-skeleton</code></th><td>Skeleton: rulebook structure with a few sample rules, role table, card template, empty folders. Only a dependency-free self-check, <code>check.py</code>. Template repo.</td><td>Anyone who wants to build their own and fill it in</td></tr>
   </tbody>
 </table>
 </div>
@@ -421,7 +422,7 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
   <li>Patches ship separately: small fixes come as patches or new releases, listed in GitHub Releases.</li>
   <li>Companion skills ship separately, in their own repos.</li>
 </ul>
-<p class="note">This is a direction, not a schedule. About (TBD) hours a week; issues get a reply within (TBD).</p>
+<p class="note">This is a direction, not a schedule.</p>
 </section>
 
 <section id="disclaimer" aria-labelledby="h-disclaimer">

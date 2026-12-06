@@ -35,11 +35,11 @@ Company-area exemption: the company area follows the company and cannot follow t
 A typical day: start the lead and say what you want in a sentence or two. The lead writes task cards (goal, done conditions, scope) and dispatches workers; a separate reviewer session checks the result. You need not watch: state lives on the cards in `20_shared/20_work/cards/`. Spending money, publishing, `git push` and irreversible deletes stop and wait for your one-time consent. You review results that come with a commit, test output and file paths, and send back what falls short. Next day, after a dropped session or with another vendor's AI, the cards let work carry on.
 
 ## 選配：Claude Code 層 Optional Claude Code layer
-本包單獨能跑：規章、設定表、工具、skill、測試都在。Claude Code 專屬的部分另成第 3 包 [fujie-claude-code](https://github.com/chiyulo-ai/fujie-claude-code)：啟動器、hooks、看門 `cli/watch/`、Claude Code 設定表 `10_rulebook/50_settings/agents/claude-code/`、`.claude/settings.json`。
+本包單獨能跑：規章、設定表、工具、skill、測試都在。Claude Code 專屬的檔另成第 3 包 [fujie-claude-code](https://github.com/chiyulo-ai/fujie-claude-code)：啟動器、hooks、看門 `cli/watch/`、Claude Code 設定表 `10_rulebook/50_settings/agents/claude-code/`、`.claude/settings.json`。
 用 Claude Code 才裝：先照「安裝細節」裝好本包、跑完測試，再照第 3 包 README 的「選配安裝」疊上去。不用 Claude 見「用別家 AI」。
 沒裝第 3 包時，規章與設定表裡指到 `claude-code.*`、`20_shared/10_agents/claude-code/` 的地方是懸空的參照；`settings.py check` 對這些每個廠商印 1 行 SKIP（廠商層未裝），不算 FAIL，摘要仍標 OK。
-`check.py` 沒裝第 3 包時固定 3 項 FAIL：`enforcement-registry`（指到第 3 包的 hooks）、`launch-settings`、`denylist`（讀不到角色設定檔）；這 3 項是預期，其餘 0 FAIL 就算過。疊上第 3 包後全部 0 FAIL。pre-commit 用的 `check.py --precommit --strict` 不含這 3 項，照常能 commit。
-Without the third pack, `check.py` always reports 3 FAILs (`enforcement-registry`, `launch-settings`, `denylist`); they are expected. With the third pack installed it reports 0 FAIL.
+`check.py` 沒裝第 3 包時的預期結果見 [`INSTALL.md`](INSTALL.md) 第 5 步。
+For the expected `check.py` result without the third pack, see step 5 of [`INSTALL.md`](INSTALL.md).
 
 **English.** Agents work from task cards; the human sets direction and reviews results. The rulebook defines the per-role opening bundle and the red lines; vendor launchers and hooks are not in this repo (Claude Code reference setup: fujie-claude-code). Docs are in Traditional Chinese. Built and tested on Windows 11 with PowerShell 7; macOS and Linux are unverified, see `PORTING.md`.
 
@@ -63,8 +63,8 @@ Without the third pack, `check.py` always reports 3 FAILs (`enforcement-registry
 1. 裝 Python 3.11 以上（核心工具只用標準函式庫；測試要 `pip install pytest`；選配工具另要套件：pdf-kit 要 `pypdf`、`pypdfium2`、`Pillow`，office-com 要 `python-docx`、`openpyxl`、`pywin32`，usage `--apply` 要 `pywinpty`；沒裝的那幾組測試不過）、git、gitleaks、pre-commit；`.test.mjs` 測試要 Node.js、`.test.ps1` 要 PowerShell 7。用 Claude Code 再裝 Claude Code CLI（照官方文件 https://code.claude.com/docs ），用訂閱帳號登入；不設 `ANTHROPIC_API_KEY`：用 API key 就是另外付費。
 2. clone 到你要的位置。夾名不限，程式由檔案位置往上找根。
 3. 在根跑 `pre-commit install --hook-type pre-commit --hook-type commit-msg`（裝提交前檢查與提交訊息檢查）。
-4. 在 `20_shared/30_tools/components/browser-driver/` 跑 `npm install`（裝 Playwright 套件，截圖工具 page-shot 與其測試要用；瀏覽器用系統的 Edge）。不裝則 page-shot 測試不過，其餘不受影響。
-5. 跑測試：`python 20_shared/30_tools/cli/run-tests/run_tests.py`（macOS、Linux 用 `python3`），到全過或每個 SKIP 有原因。已知例外：page-shot 那組經 `run_tests.py` 跑結束碼 1（見「已知限制」）；沒裝選配套件的組不過；office-com 測試比對整台機器的 Excel、Word 行程，機器上開著 Office 時會不過。
+4. 在 `20_shared/30_tools/components/browser-driver/` 跑 `npm install`（裝 Playwright 套件，截圖工具 page-shot 與其測試要用；瀏覽器用系統的 Edge）。
+5. 跑測試：`python 20_shared/30_tools/cli/run-tests/run_tests.py`（macOS、Linux 用 `python3`），到全過或每個 SKIP 有原因。已知例外：沒裝選配套件的組不過；office-com 測試比對整台機器的 Excel、Word 行程，機器上開著 Office 時會不過。
 6. 改下面「原作者的個人設定」。
 7. 起 lead：本包不附啟動器。用 Claude Code：裝第 3 包後雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`。用別家 AI：照「用別家 AI」接好，照該家 `20_shared/10_agents/<vendor>/launch.md` 手動開 session。
 
@@ -88,7 +88,7 @@ macOS、Linux 在第 1 次用前先看 `PORTING.md`：權限規則、刪除防�
 ```
 python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/cards/L0001_lead.md
 ```
-最後一行印出開場包檔路徑（`20_shared/20_work/usage/bundles/lead-<時間>.md`），整份當第一句貼給任何 AI。這樣只帶規章與卡：守門（權限規則、hooks）與看門（`cli/watch/`）都不生效，刪檔、push、付費要自己把關。原作者只在 Claude Code 實跑過，他家未實測。
+最後一行印出開場包檔路徑（`20_shared/20_work/usage/bundles/lead-<時間>.md`），整份當第一句貼給任何 AI。這樣只帶規章與卡：守門（權限規則、hooks）與看門（`cli/watch/`）都不生效，刪檔、push、付費要自己把關。原作者只在 Claude Code 實跑過，他家未實測。沒有啟動器時派工、送審、收件、交棒的手動做法見 [`manual-flow.md`](manual-flow.md)。
 
 完整接法：不用 Claude 就不裝第 3 包。照 skill `20_shared/30_tools/skills/add-agent/SKILL.md` 把另一家 AI（例：Codex、Gemini CLI）接上；每步有可重跑的檢查，總檢查 `python 20_shared/30_tools/skills/add-agent/check_agent.py <vendor>`。前 2 步：
 1. 複製 2 個樣板夾（`<vendor>` 換成這家的 id，英文小寫、數字、連字號）：
@@ -129,8 +129,8 @@ python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/car
 - 開場包依條號、段名、正規表示式切規章：條號或段名對不到會印 WARN 並改給 Brief；`bundles.json` 的 `ref_match` 對不到時只少帶 Reference 行，不提醒。改規章標題或編號後，用 `bundle.py <角色>` 重組一次看輸出。
 - worker、reviewer 固定 `strong` 等級，`standard`、`light` 只做機械或大量文字工作；小模型能否穩定跑完「讀卡到提交」整條流程未實測。
 - 目前只實跑過 1 家廠商：所有角色與審查同屬一個模型家族，盲點會一起出現；每任清理、強制審查、多層守門的 token 與維護成本未量測。
-- page-shot 的 `Save-PageShot.test.ps1` 經 `run_tests.py` 跑結束碼 1；直接用 `pwsh` 跑會過，原因未查。
 - 紅線防護是正規表示式比對指令字串，屬減速帶：`git push` 的別名、`git send-pack`、`gh`、經直譯器（python、node）呼叫的推送與刪除不擋；`git commit -n`、改 `core.hooksPath` 不擋；寫根目錄外只擋 Write、Edit、NotebookEdit，shell 指令寫檔不擋；讀帳密夾只擋常見讀法。最後一道是使用者審查。
+- 上傳外送與間接刪除的禁止規則只比對常見寫法（`curl -F`／`--data-binary @`、`-T`、`-InFile`、`scp`、`find -delete`、`pwsh -c Remove-Item`、`cmd /c del`）；經腳本或其他工具上傳、刪除不擋。
 - `10_rulebook/enforcement.json` 的 test 欄有的寫的是規劃中的測試，不是每條都已有對應測試檔。
 - `.pre-commit-config.yaml` 的本機 hook 呼叫 `python`；macOS、Linux 只有 `python3` 時先建別名或改這行（見 `PORTING.md`）。
 - 在 Windows 建的 commit 不一定帶執行權限位元；macOS、Linux clone 後若 `pre-commit`、`commit-msg`、`launch.sh` 不能執行，跑 `chmod +x`（見 `PORTING.md`）。
@@ -146,8 +146,8 @@ python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/car
 - Opening bundles cut the rulebook by rule ID, section name, and regex. A missing ID or section prints a WARN and falls back to the Brief; a `ref_match` in `bundles.json` that matches nothing just drops Reference lines with no warning. After renaming or renumbering rules, rebuild with `bundle.py <role>` and check the output.
 - Workers and reviewers always run at the `strong` tier; `standard` and `light` only do mechanical or bulk-text work. Whether smaller models can reliably run the whole read-card-to-commit chain is untested.
 - Only one vendor has been run end to end, so every role and review shares one model family and its blind spots. The token and upkeep cost of per-term cleanup, mandatory review, and layered guards has not been measured.
-- page-shot's `Save-PageShot.test.ps1` exits 1 under `run_tests.py` but passes when run directly with `pwsh`; cause not investigated.
 - Red-line guards match command strings by regex; they are speed bumps. Aliases of `git push`, `git send-pack`, `gh`, and pushes or deletes through interpreters (python, node) are not blocked; `git commit -n` and changing `core.hooksPath` are not blocked; writes outside the root are blocked only for Write, Edit, NotebookEdit, not shell commands; reading the credentials folder is blocked only for common commands. The last line of defence is the user's review.
+- Deny rules for uploads and indirect deletes match only common forms (`curl -F`/`--data-binary @`, `-T`, `-InFile`, `scp`, `find -delete`, `pwsh -c Remove-Item`, `cmd /c del`); uploads or deletes through scripts or other tools are not blocked.
 - Some `test` entries in `10_rulebook/enforcement.json` name planned tests; not every rule has a test file yet.
 - The local hooks in `.pre-commit-config.yaml` call `python`; on macOS or Linux with only `python3`, add an alias or edit that line (see `PORTING.md`).
 - Commits made on Windows may lack the executable bit; if `pre-commit`, `commit-msg` or `launch.sh` will not run after cloning on macOS or Linux, run `chmod +x` (see `PORTING.md`).
