@@ -122,9 +122,10 @@ Who changes status. This table is the only definition of allowed moves; command 
 |---|---|---|---|
 | Small | Within half a day; 3 decisions or fewer; no screens to look at | Text: AI replies "do it this way: …" or lists 1–3 questions with recommendations; act once the user replies | Conversation record; add to an existing project's definition when needed |
 | Normal | Has screens or several outputs; within a few days; 4–10 decisions | Clarify in text → single-page menu (rules + screens + questions + trade-offs) | `definition.md`, settled screens |
-| Large | Several components; long-lived; dozens of rules | Clarify in text → chaptered menu, settled chapter by chapter | The above + `spec.json`, reference material |
+| Large | Several components; long-lived; dozens of rules | Clarify in text → chaptered menu, settled chapter by chapter | The above + `spec.json`, reference material, assessment verdict |
 | Large with subprojects | Can be split into separately accepted parts | First settle the parent's definition and subproject list; each subproject then follows its own size | 1 definition each for parent and children |
 | Change to an existing project | Purpose and scope unchanged | 1 change proposal | Merged back into the definition when done |
+- Assessment verdict (Large, and the parent of Large with subprojects): `definition.md` field `assessment` is `go｜needs-clarification｜kill` plus 1 line of reason; only `go` counts as settled; `kill` closes the card with that reason.
 
 - Order: idea → clarify in text (what problem, for whom, where used, what not done) → menu → user replies, possibly several rounds → settled → split into cards and build → polish by actual use.
 - Menu page rules per `domains/menu-page`; project definition format per the project definition template.
