@@ -20,13 +20,13 @@ Install guide for an AI agent. The user pasted one line asking you to read this 
 - [ ] 要哪一包？
    - `fujie`：完整版，規章、工具、測試都有。用別家 AI 選這個。
    - `fujie`＋`fujie-claude-code`：用 Claude Code、想今天就跑起來。
-   - `fujie-skeleton`：只要規章架構，內容自己寫；沒有程式。
+   - `fujie-skeleton`：只要規章架構，內容自己寫；只附無依賴自檢 `check.py`。
 - [ ] 缺的軟體要不要由你代裝？（見第 2 步清單）
 - [ ] 要不要裝選配套件？pdf-kit（`pypdf`、`pypdfium2`、`Pillow`）、office-com（`python-docx`、`openpyxl`、`pywin32`）、截圖工具 page-shot（Node.js＋`npm install`）。不裝只是那幾組測試不過。
 - [ ] 把答案複述一次給使用者確認。
 
 ## 2. 檢查前置軟體
-骨架版只要 git。其餘：
+骨架版只要 git；跑自檢 `check.py` 要 Python 3。其餘：
 - [ ] 跑下面 5 行，記下缺的：
 ```
 python --version        # 3.11 以上；macOS、Linux 用 python3
@@ -68,15 +68,17 @@ python 20_shared/30_tools/cli/settings/settings.py check
 python 20_shared/30_tools/cli/check/check.py
 python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
+- [ ] `run_tests.py` 約 6–11 分鐘：放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途被斷。
 - [ ] `settings.py check` 沒有 FAIL；沒裝選配包時的 WARN（廠商層未裝）可留。
-- [ ] `check.py`：沒裝選配包時固定 3 項 FAIL（`enforcement-registry`、`launch-settings`、`denylist`），屬預期；裝了選配包要 0 FAIL。
+- [ ] `check.py`：0 FAIL。SKIP 3 屬預期：`launch-settings`、`denylist`（廠商層未裝；裝了選配包就會查），`reply-shape`（還沒有存下的回覆）。
 - [ ] `run_tests.py` 全過，或每個 SKIP、FAIL 都能對到 `docs/REFERENCE.md`「安裝細節」列的已知例外（沒裝的選配套件、page-shot 經 `run_tests.py` 結束碼 1、開著 Office 時 office-com 不過）。
 
 骨架版：
-- [ ] 確認入口檔在、`git status` 乾淨即可。
+- [ ] 在骨架夾內跑 `python 20_shared/30_tools/check/check.py`（macOS、Linux 用 `python3`），回 `[check] OK`。
+- [ ] `git status` 只多出第 4 步複製的入口檔（例 `CLAUDE.md`），沒有別的改動。
 
 ## 6. 回報與下一步
 - [ ] 用幾行告訴使用者：裝了哪些包、放在哪、驗證結果（含預期的例外）。
 - [ ] 提醒個人設定要自己改：模型等級、額度門檻、機器規則等，見 `docs/REFERENCE.md`「原作者的個人設定」表。
-- [ ] 提醒怎麼開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 `20_shared/30_tools/skills/add-agent/SKILL.md` 接上。第 1 張卡是 `20_shared/20_work/cards/L0001_lead.md`。
+- [ ] 提醒怎麼開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 `20_shared/30_tools/skills/add-agent/SKILL.md` 接上。第 1 張卡是 `20_shared/20_work/cards/L0001_lead.md`，內容全空；開口第一句可照這樣說：「你是 lead，卡 L0001；我要做 ＿＿」，lead 會接著問清楚、填卡。
 - [ ] 提醒說明頁：`docs/index.zh-TW.html`，用瀏覽器開；常見誤解見 `docs/misconceptions.md`。
