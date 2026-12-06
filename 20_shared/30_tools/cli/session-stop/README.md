@@ -23,7 +23,7 @@ status: draft
 - 關法：父行程是命令列含 `launch` 的殼（pwsh、cmd、bash）時連殼一起關，終端機窗跟著關；Windows `taskkill /T /F`，Linux、macOS 先 SIGTERM 再 SIGKILL（含子行程）。關完重查，仍在＝結束碼 2。
 - 關成功後在卡的 Log 加「已關 session <名>（pid …，由 <呼叫者>）」；對象是 `previous` 就清空。
 - `--card` 是 lead 卡（`kind: lead`）時，關成功或行程已不在而 SKIP（帶 `--apply`）後，同步清該卡 State：Running 拿掉第 2 欄是對象名的項（`<卡號> <名>`，以「；」分）；Waiting 在「｜until:」前以「、」分項，拿掉含對象名（整個詞）的項，全拿光就清空含 until（a2-F19）。批次、`card.py accept` 呼叫也照做。乾跑不寫。回復：從 git 還原卡的 State 行。
-- 權限過、而目標行程已不在：一律印 `SKIP <名> 的行程已不在或不是 Claude 行程（<卡 <卡檔> 已 done｜權限理由>）；Claude 不用關，非 Claude agent 請手動關`（只認 Claude Code 行程），結束碼 0；帶 `--apply` 時照上條清 lead 卡 State。權限不過照拒（結束碼 1）。
+- 權限過、而目標行程已不在：一律印 `SKIP <名> 的行程已不在或不是 Claude 行程（<卡 <卡檔> 已 done｜權限理由>）；Claude 不用關，非 Claude agent 請手動關`（只認 Claude Code 行程），結束碼 0；帶 `--apply` 時照上條清 lead 卡 State。權限不過照拒（結束碼 1）。這句只在 `gone_message()` 定義；`card.py accept` 找不到 worker 行程時印同一句（前加 `不關 session：`、不帶括號理由）。
 - 結束碼：0 成（含乾跑、上一條的 SKIP）｜1 拒（權限不過、對到多個行程、是呼叫者自己）｜2 停後仍在。
 - lead 關自己派的 worker、reviewer：`--card` 給 lead 卡（例 `L0001`），不是 worker 的卡；`--as` 給 lead 自己的 session 名。
 - 總 lead 關 sub-lead：`python session_stop.py --name sub-lead-<範圍> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
