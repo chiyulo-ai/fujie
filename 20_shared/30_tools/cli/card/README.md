@@ -54,8 +54,9 @@ card.py accept L#### --verdict "D1 過" --no-review "分析卡不審（wf-11）"
 card.py stats --since 2026-12-02                                                                   # 交棒前看 1 次：退回率與強制轉換、不審收件、退回未附審查次數（卡 L####）
 card.py reject L#### --from-review --new-worker --apply                                        # 換人重做；照輸出的 dispatch --card 開新 worker（卡 L####）
 card.py accept L#### --verdict "D1–D5 過" --add 20_shared/30_tools/cli/x/x.py --commit "feat:x-…" --apply   # 收件＋提交 1 次：該卡、lead 卡、reviews/L####.md（有改才帶）與 --add 的檔（卡 L####）
-handoff.py takeover L0001 --now "…" --next "…" --apply                                         # 上任 1 次；印 Running 各 session 最後動作時刻（卡 L####）
+handoff.py takeover L0001 --now "…" --next "…" --apply                                         # 上任 1 次；印 Running 各 session 最後動作時刻（卡 L####）；--now、--next 必填
 handoff.py check L0001                                                                         # 交棒前檢查；沒有 --as
+card.py do L0001 --now "…" --next "…" --log "進度：…；證據：…" --apply && handoff.py check L0001 && handoff.py start L0001 --to lead<N> --next-from 20_shared/20_work/scratch/next.md --apply   # 交棒 1 行：start 預設放行前任；未到門檻加 --reason "…"；accept 已關該卡 session，不接 session_stop
 safe_delete.py <路徑> --reason "<一句>" --apply                                                  # --reason 必填
 ```
 - State 字數上限（設定 `common.card.state_field_max_chars`）：Now 300、Next 600、Waiting 300、Open 1000、Running 300、Notes 1000；超過 WARN。

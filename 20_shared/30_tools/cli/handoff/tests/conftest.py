@@ -18,6 +18,13 @@ def pytest_configure(config):
 
 
 @pytest.fixture(autouse=True)
+def _no_session_identity(monkeypatch):
+    # card.py refuses --owner from worker sessions; tests must not inherit the caller's identity.
+    monkeypatch.delenv("AI_SESSION", raising=False)
+    monkeypatch.delenv("AI_ROLE", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _last_reply_before_start(request, monkeypatch):
     if request.node.get_closest_marker("strict_check"):
         return

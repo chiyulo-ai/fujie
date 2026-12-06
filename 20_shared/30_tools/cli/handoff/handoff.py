@@ -1,7 +1,7 @@
 """handoff
 用途：交棒 6 步裡可程式化的幾步（check、start、takeover、reclaim、release）。
-用法：python handoff.py [--root DIR] check|start|takeover|reclaim|release <卡> [選項] [--apply]；reclaim 必帶 --reason；start 遇待命前任加 --release-prev；使用者下令立即交棒加 --user-order "HH:mm 摘要"；start 遇交棒前檢查不過預設擋，加 --force "理由" 放行並寫 Log
-結束碼：0 成｜1 WARN（檢查不過、start 遭檢查擋而未動檔、release 條件未齊、start 遇待命前任）、參數錯、找不到卡（都未動檔）｜2 FAIL 中途失敗（--release-prev 已清 previous 但關前任失敗）
+用法：python handoff.py [--root DIR] check|start|takeover|reclaim|release <卡> [選項] [--apply]；reclaim 必帶 --reason；start 遇待命前任預設先放行、關前任；--next-from <檔> 讀檔當 Next；未到交棒門檻要 --reason "理由"；使用者下令立即交棒加 --user-order "HH:mm 摘要"；start 遇交棒前檢查不過預設擋，加 --force "理由" 放行並寫 Log
+結束碼：0 成｜1 WARN（檢查不過、start 遭檢查擋或缺 --reason 或 Next 超上限而未動檔、release 條件未齊）、參數錯、找不到卡（都未動檔）｜2 FAIL 中途失敗（已清 previous 但關前任失敗）
 """
 from __future__ import annotations
 
@@ -226,6 +226,55 @@ def successor_role(root: Path, c: dict, old: str) -> tuple[str, str]:
     return "lead", f"找不到 {old} 的 lead 或 sub-lead 啟動紀錄，role 預設 lead；sub-lead 卡加 --role sub-lead"
 
 
+def status_tokens(root: Path, session: str) -> int | None:
+    """context_tokens from sessions/<session>.status.json; None when missing or unreadable."""
+    if not re.fullmatch(r"[\w.-]+", session or "") or session in (".", ".."):
+        return None
+    try:
+        v = json.loads((sessions_dir(root) / f"{session}.status.json").read_text(encoding="utf-8"))["context_tokens"]
+        return int(v)
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError):
+        return None
+
+
+def under_threshold(root: Path, old: str, role: str, reason: str) -> tuple[bool, str]:
+    """Card L#### D3: (refuse, Log line). Below the handoff threshold start needs --reason; refuse=True means stop."""
+    key = role.replace("-", "_") if role in LEAD_ROLES else "other"
+    limit = handoff_limit(root, key)
+    tokens = status_tokens(root, old)
+    if tokens is None or not limit:
+        out("WARN", f"讀不到 {old} 的 context_tokens 或交棒門檻，未比門檻")
+        return False, ""
+    if tokens >= limit:
+        return False, ""
+    gap = f"{old} context {tokens:,}，未到交棒門檻 {limit:,}（{HANDOFF_KEY} {key}）"
+    if not reason:
+        out("WARN", gap)
+        out("FAIL", '未到門檻交棒要寫理由：加 --reason "理由"（寫進 Log），未動檔')
+        return True, ""
+    out("WARN", f"{gap}；理由：{reason}")
+    return False, f"{C.stamp()} 未到門檻交棒：{gap}；理由：{reason}"
+
+
+def read_next(root: Path, src: str) -> tuple[str | None, str]:
+    """Card L#### D2: (Next text, problem); the length is checked before any write."""
+    f = Path(src)
+    if not f.is_absolute():
+        f = (Path.cwd() / f).resolve()
+        out("OK", f"--next-from 絕對路徑：{f}")
+    try:
+        text = C.one_line(f.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError) as e:
+        return None, f"--next-from 讀不到 {f}：{type(e).__name__}"
+    if not text:
+        return None, f"--next-from 檔是空的：{f}"
+    over = C.state_over({"Next": text}, C.state_field_limits(root))
+    if over:
+        return None, over[0]
+    out("OK", f"--next-from {len(text)} 字，未超上限 {C.state_field_limits(root).get('next')}")
+    return text, ""
+
+
 def handoff_limit(root: Path, role: str) -> int:
     """Handoff threshold for role; setting is a number or {"lead": n, "sub_lead": n, "other": n}; 0 = unknown."""
     v = C.load_setting(root, HANDOFF_KEY, 0)
@@ -426,9 +475,21 @@ def run_archive(root: Path, apply: bool) -> None:
 
 # ---------------------------------------------------------------- commands
 
+def reply_arg(a) -> Path | None:
+    """--reply as an absolute path, printed when given relative (co-06); None when not given."""
+    v = getattr(a, "reply", None)
+    if not v:
+        return None
+    p = Path(v)
+    if not p.is_absolute():
+        p = Path.cwd() / p
+        out("OK", f"--reply 絕對路徑：{p}")
+    return p
+
+
 def cmd_check(a, root: Path) -> int:
     p = C.find_card(root, a.card)
-    probs, warns = check_problems(root, p, a.session, Path(a.reply) if a.reply else None, git_dirty(root))
+    probs, warns = check_problems(root, p, a.session, reply_arg(a), git_dirty(root))
     for w in warns:
         out("WARN", w)
     for pr in probs:
@@ -450,15 +511,23 @@ def cmd_start(a, root: Path) -> int:
         raise C.CardError("接手者和自己同名")
     prev = c["head"].get("previous", "")
     order = user_order_time(getattr(a, "user_order", None))
-    if prev and not (getattr(a, "release_prev", False) or order):
-        # card L#### D1-3: lead<N> / lead<N> hit this and resent by hand; print the exact next steps
-        out("FAIL", f"卡上已有待命的前任 {prev}；先放行再交棒，或加 --release-prev 1 次做完：")
-        # F112 (L####): '/' paths run on every OS (Windows python accepts them too)
-        print(f'python "{Path(__file__).resolve().as_posix()}" release "{Path(p).as_posix()}" --apply')
-        print(f'python "{Path(stop_path()).as_posix()}" --name {prev} --card "{Path(p).as_posix()}" --as {old} --apply')
+    # card L####: every refusal below runs before release_prev or any write
+    nxt = None
+    if getattr(a, "next_from", None):
+        nxt, why = read_next(root, a.next_from)
+        if nxt is None:
+            out("FAIL", f"{why}；未動檔")
+            return 1
+    role, role_why = (a.role, "") if a.role else successor_role(root, c, old)
+    reason = C.one_line(getattr(a, "reason", None) or "") or (f"使用者 {order} 下令立即交棒" if order else "")
+    refuse, reason_line = under_threshold(root, old, role, reason)
+    if refuse:
         return 1
     # card L#### D3 (a2-F21): ct-07 step 1 is enforced; checked before release_prev so a refusal changes no file
-    probs, _ = check_problems(root, p, old, None, git_dirty(root))
+    # card L#### (S5): sub-lead and workers cannot write records/raw; --reply points at a draft they can write
+    probs, _ = check_problems(root, p, old, reply_arg(a), git_dirty(root))
+    if nxt:
+        probs = [pr for pr in probs if pr != "State 的 Next 是空的"]
     force = C.one_line(getattr(a, "force", None) or "")
     for pr in probs:
         out("WARN" if force else "FAIL", f"檢查未過：{pr}")
@@ -474,9 +543,8 @@ def cmd_start(a, root: Path) -> int:
     if c["head"].get("kind") == "lead" and running:
         # card L#### D3: successors started with sessions still to collect or close (LE17, 25 times)
         out("WARN", f"Running 還有 session：{running}；交棒前先收件或關掉，或寫進 State 交給接手者")
-    role, why = (a.role, "") if a.role else successor_role(root, c, old)
-    if why:
-        out("WARN", why)
+    if role_why:
+        out("WARN", role_why)
     if c["head"].get("kind") == "lead":
         trim_lead_log(root, p, c, old, a.apply)
     line = f"{C.stamp()} 交棒：{old} → {a.to}；{old} 待命，不改檔"
@@ -486,6 +554,10 @@ def cmd_start(a, root: Path) -> int:
     def fn(ct: C.CardText):
         ct.set_head("owner", a.to)
         ct.set_head("previous", old)
+        if nxt:
+            ct.set_state("Next", nxt)
+        if reason_line:
+            ct.append("Log", reason_line)
         if force_line:
             ct.append("Log", force_line)
         ct.append("Log", line)
@@ -526,7 +598,8 @@ def release_prev(root: Path, p: Path, prev: str, me: str, apply: bool, order: st
     unmet, elapsed, _ = release_status(root, c, C.now(), skip_wait=bool(order))
     if unmet:
         for u in unmet:
-            out("FAIL", f"--release-prev：還不能關前任 {prev}：{u}")
+            out("FAIL", f"放行前任：還不能關前任 {prev}：{u}")
+        evidence_hint(p, unmet)
         out("FAIL", "未動檔")
         return 1
     if order:
@@ -549,6 +622,17 @@ def release_prev(root: Path, p: Path, prev: str, me: str, apply: bool, order: st
                     f"再跑 start（不必再帶 --release-prev）")
         return 2
     return 0
+
+
+EVIDENCE_TEMPLATE = "進度：<做了什麼>；證據：<commit｜測試指令與結果｜路徑>"
+
+
+def evidence_hint(p: Path, unmet: list[str]) -> None:
+    """Card L#### D1: when the evidence line is missing, print the whole command line to add it."""
+    if any("證據" in u for u in unmet):
+        card_py = (HERE.parent / "card" / "card.py").as_posix()
+        out("WARN", "補 1 行證據（換掉 <> 內容）再重跑：")
+        print(f'python "{card_py}" log "{Path(p).as_posix()}" "{EVIDENCE_TEMPLATE}" --apply')
 
 
 def review_open(p: Path, prev: str, why: str, until: str) -> None:
@@ -600,6 +684,9 @@ def cmd_takeover(a, root: Path) -> int:
         body, warn = prev_usage(root, prev, PROJECTS, "lead" if c["head"].get("kind") == "lead" else "other")
         if body:
             bodies.append(body)
+        elif warn:
+            # card L#### (L#### S2): a missing usage line used to leave no trace in the card
+            bodies.append(f"用量：未寫，{warn}")
     lines: list[str] = []
 
     def fn(ct: C.CardText):
@@ -716,6 +803,7 @@ def cmd_release(a, root: Path) -> int:
     if unmet:
         for u in unmet:
             out("WARN", f"還不能關前任 {prev}：{u}")
+        evidence_hint(p, unmet)
         return 1
     cap = standby(root)[1]
     if elapsed > cap:
@@ -739,15 +827,22 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("check", help="交棒前檢查")
     s.add_argument("card")
     s.add_argument("--session", help="自己的 session 名（預設卡的 owner）")
-    s.add_argument("--reply", help="最後回覆檔（預設 records/raw/<session>.last.md）")
+    s.add_argument("--reply", help="最後回覆檔（預設 records/raw/<session>.last.md，hook 寫）")
 
     s = sub.add_parser("start", help="改 owner、記前任，印開接手者的指令")
     s.add_argument("card")
     s.add_argument("--to", required=True)
     s.add_argument("--as", dest="as_")
+    s.add_argument("--reply", metavar="檔",
+                   help="最後回覆檔（預設 records/raw/<session>.last.md，hook 寫）；"
+                        "寫不進 records/raw 時先寫 20_shared/20_work/scratch/<卡號>/last-reply.md 再指過來（卡 L####）")
     s.add_argument("--role")
     s.add_argument("--release-prev", action="store_true",
-                   help="卡上有待命前任時，先照 release 條件放行、關前任，再交棒")
+                   help="已是預設（卡 L####）：卡上有待命前任時，先照 release 條件放行、關前任，再交棒；留著相容舊指令")
+    s.add_argument("--next-from", metavar="檔",
+                   help="讀 UTF-8 檔當 State 的 Next；先算字數，超上限 FAIL 不動檔（卡 L####）")
+    s.add_argument("--reason", metavar="理由",
+                   help="context 未到交棒門檻仍交棒的理由；寫進 Log（卡 L####）")
     s.add_argument("--force", metavar="理由",
                    help="交棒前檢查不過仍交棒；理由寫進卡 Log（卡 L####）")
     s.add_argument("--user-order", metavar="HH:mm 原話摘要",

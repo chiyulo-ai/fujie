@@ -95,11 +95,10 @@ def test_release_prev_stop_failure_stops_before_start(root, monkeypatch, capsys)
     assert h["owner"] == "s-new" and h["previous"] == ""
 
 
-def test_without_flag_prints_both_commands(root, monkeypatch, stops, capsys):
+def test_without_flag_releases_prev_by_default(root, monkeypatch, stops, capsys):
+    # release-prev is the default; no flag needed
     p = handed(root, monkeypatch)
-    before = p.read_bytes()
-    capsys.readouterr()
-    assert run(root, "start", str(p), "--to", "s-3", "--apply") == 1
-    o = capsys.readouterr().out
-    assert "handoff.py\" release" in o and "session_stop.py" in o and "--as s-new" in o
-    assert p.read_bytes() == before
+    assert run(root, "start", str(p), "--to", "s-3", "--apply") == 0
+    h = C.read_card(p)["head"]
+    assert h["owner"] == "s-3" and h["previous"] == "s-new"
+    assert stops == [("s-old", "s-new", "s-new")]

@@ -78,13 +78,13 @@ def test_full_handoff_and_release(root, cardp, monkeypatch, capsys):
     capsys.readouterr()
     assert run(root, "start", str(cardp), "--to", "s-x", "--apply") == 1
     o = capsys.readouterr().out
-    assert "--release-prev" in o and "release" in o and "--name s-old" in o and "--as s-new" in o
+    assert "還不能關前任 s-old" in o and "未動檔" in o  # card L#### D1: release-prev runs by default
     assert C.read_card(cardp)["head"]["owner"] == "s-new"
 
     assert run(root, "release", str(cardp)) == 1
     assert run(root, "takeover", str(cardp), "--now", "讀完卡", "--next", "跑測試", "--apply") == 0
     logs = C.log_lines(C.read_card(cardp))
-    assert [t.split("：")[0] for _, t in logs[-3:]] == ["接手", "現況", "下一步"]
+    assert [t.split("：")[0] for _, t in logs[-4:]] == ["接手", "現況", "下一步", "用量"]  # no transcript: 用量：未寫
 
     set_time(monkeypatch, 10)
     capsys.readouterr()
@@ -283,7 +283,9 @@ def test_takeover_usage_missing(root, cardp, capsys):
     capsys.readouterr()
     assert run(root, "takeover", str(cardp), "--now", "a", "--next", "b", "--apply") == 0
     o = capsys.readouterr().out
-    assert "Log 3 行" in o and "WARN" in o and "未算 s-old 的用量" in o
+    assert "Log 4 行" in o and "[handoff] WARN" in o and "未算 s-old 的用量" in o
+    last = C.log_lines(C.read_card(cardp))[-1][1]
+    assert last.startswith("用量：未寫，沒有 ") and last.endswith("未算 s-old 的用量")
     (handoff.sessions_dir(root)).mkdir(parents=True, exist_ok=True)
     (handoff.sessions_dir(root) / "s-x.json").write_text('{"session_id": "nope"}', encoding="utf-8")
     assert handoff.prev_usage(root, "s-x", root / "projects")[0] is None
@@ -302,7 +304,8 @@ def test_takeover_usage_null_value(root, cardp, capsys):
     capsys.readouterr()
     assert run(root, "takeover", str(cardp), "--now", "a", "--next", "b", "--apply") == 0
     o = capsys.readouterr().out
-    assert "Log 3 行" in o and "WARN" in o
+    assert "Log 4 行" in o and "WARN" in o
+    assert C.log_lines(C.read_card(cardp))[-1][1].startswith("用量：未寫，算不出 s-old 的用量")
 
 
 def test_takeover_review_reminder_lead_only(root, cardp, capsys):
