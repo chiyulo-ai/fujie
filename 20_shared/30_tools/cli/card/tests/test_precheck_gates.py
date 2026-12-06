@@ -87,7 +87,9 @@ def test_accept_without_gitleaks_only_warns(root, lead, launcher, ss, monkeypatc
     monkeypatch.setattr(card_flow.shutil, "which", lambda name: None)
     capsys.readouterr()
     assert run(root, "accept", cid, "--verdict", "ok", "--apply") == 0
-    assert "找不到 gitleaks，沒做秘密掃描（不擋）" in capsys.readouterr().out
+    o = capsys.readouterr().out
+    # L#### N4: default shows the count only; the WARN text needs --verbose
+    assert "秘密掃描）：過；警告 1 項（細節加 --verbose）" in o and "找不到 gitleaks" not in o
     assert card.read_card(t)["head"]["status"] == "done"
 
 

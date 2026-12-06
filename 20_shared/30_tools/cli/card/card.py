@@ -1,5 +1,5 @@
 """Purpose: card: create, lint, read and update cards (lead / project / task) per contract section 7.
-Usage: python card.py [--root DIR] new|lint|show|list|stats|set|log|state|trim|do|review-header|dispatch|accept|reject|must|checks ...  (writers are dry-run unless --apply; do, review-header in card_do.py; dispatch, accept, reject in card_flow.py; must in card_must.py; checks in card_check.py)
+Usage: python card.py [--root DIR] new|lint|show|list|stats|set|log|state|trim|do|review-header|dispatch|accept|reject|scope|must|checks ...  (writers are dry-run unless --apply; do, review-header in card_do.py; dispatch, accept, reject, scope in card_flow.py; must in card_must.py; checks in card_check.py)
 Exit codes: 0 OK | 1 WARN, lint problems, or rejected without writing (bad arguments, card not found, lock timeout, do pre-checks) | 2 FAIL midway (do commit rejected after the card was written, dispatch/accept stopped partway)
 """
 from __future__ import annotations
@@ -71,6 +71,7 @@ USAGE_EXAMPLES = {
     "accept": 'python card.py accept L#### --verdict "D1–D5 過" --apply',
     "reject": 'python card.py reject L#### --reason "…" --apply',
     "send-review": "python card.py send-review L#### --reviewer reviewer-L#### --apply",
+    "scope": "python card.py scope L#### --add-path 20_shared/30_tools/cli/x/ --apply",
     "must": "python card.py must L0001 --summary",
 }
 
@@ -1630,7 +1631,7 @@ def main(argv: list[str] | None = None) -> int:
                 "do": _card_do().cmd_do, "review-header": _card_do().cmd_review_header,
                 "dispatch": _card_do("card_flow").cmd_dispatch, "accept": _card_do("card_flow").cmd_accept,
                 "reject": _card_do("card_flow").cmd_reject,
-                "send-review": _card_do("card_flow").cmd_send_review, "must": _card_do("card_must").cmd_must,
+                "send-review": _card_do("card_flow").cmd_send_review, "scope": _card_do("card_flow").cmd_scope, "must": _card_do("card_must").cmd_must,
                 "checks": _card_do("card_check").cmd_checks}[a.cmd](a, root)
     except CardError as e:
         out("FAIL", str(e))

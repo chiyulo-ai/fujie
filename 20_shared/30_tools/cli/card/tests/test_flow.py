@@ -242,7 +242,9 @@ def test_accept_short_output_by_default(root, lead, launcher, ss, monkeypatch, c
     assert run(root, "accept", cid, "--verdict", "ok", "--apply") == 0
     o = capsys.readouterr().out
     assert "10:00 done：x" not in o and "Result（前" not in o
-    assert [ln for ln in o.splitlines() if ln.strip()] == [f"[card] OK 已收 {cid}；已關 {sess}；lead 卡 {lead.name} Running、Log 已寫"]
+    # L#### N4: the accept gate adds 1 total line
+    assert [ln for ln in o.splitlines() if ln.strip()] == ["[card] OK 收件檢查%s：過" % "（lint、card-schema、report-format、秘密掃描）",
+                                                           f"[card] OK 已收 {cid}；已關 {sess}；lead 卡 {lead.name} Running、Log 已寫"]
 
 
 def test_accept_verbose_keeps_details(root, lead, launcher, ss, monkeypatch, capsys):
@@ -413,8 +415,8 @@ def test_reject_one_call(root, lead, launcher, capsys):
     assert card.lint_card(t) == []
     o = capsys.readouterr().out
     # L#### D4: one paste-ready SendMessage line
-    line = f'SendMessage({{"to": "{sess}", "message": "{cid} 退回，見卡 Next"}})'
-    assert f"[card] WARN 通知未送（card.py 沒有送訊管道）；照貼：{line}" in o.splitlines()
+    line = f'SendMessage({{"to": "{sess}", "message": "{cid} rejected, see card"}})'
+    assert f"[card] WARN 通知未送（沒有送訊器（環境變數 AI_SEND_CMD 沒設））；照貼：{line}" in o.splitlines()
 
 
 def test_reject_notice_without_owner(root, lead, launcher, capsys):
@@ -424,7 +426,7 @@ def test_reject_notice_without_owner(root, lead, launcher, capsys):
     assert run(root, "reject", cid, "--reason", "x", "--apply") == 0
     o = capsys.readouterr().out
     assert "通知 worker：" not in o
-    line = f'SendMessage({{"to": "<session>", "message": "{cid} 退回，見卡 Next"}})'
+    line = f'SendMessage({{"to": "<session>", "message": "{cid} rejected, see card"}})'
     assert f"[card] WARN 通知未送：卡的 owner 是空的；查 lead 卡 Running 找 session，換掉 <session> 照貼：{line}" in o
 
 

@@ -1,5 +1,5 @@
-"""Purpose: card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer. dispatch / accept also log one quota line on the task card (L####).
-Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--force-quota "<why>"] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply]  (--now / --next / --log go to the lead card)
+"""Purpose: card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer; `card.py scope` = add write paths to another card's Scope + Log. dispatch / accept also log one quota line on the task card (L####).
+Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--force-quota "<why>"] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply] | python card.py scope <id> --add-path <path>... [--reason "<line>"] [--apply]  (--now / --next / --log go to the lead card; reject sends its notice through env AI_SEND_CMD)
 Exit codes: 0 OK (dry run included) | 1 pre-check refused, nothing written | 2 failed midway (the FAIL lines say which steps are done and how to resume)
 """
 from __future__ import annotations
@@ -11,6 +11,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -84,7 +85,16 @@ def add_parser(sub) -> None:
     s.add_argument("--new-worker", action="store_true",
                    help="換人重做：清 owner，印 dispatch --card 指令（a2-F08）；原 session 不關")
     s.add_argument("--force", help="卡不是 review，或審查結果檔不在、是佔位時的理由；寫進卡 Log（卡 L####）")
+    s.add_argument("--sender", help=argparse.SUPPRESS)  # tests only; else env AI_SEND_CMD
     lead_state_args(s)
+    s.add_argument("--apply", action="store_true")
+
+    # card L#### N1: leads hand-edited worker cards' Scope repeatedly
+    s = sub.add_parser("scope", help="改別張卡 Scope 的可寫行（加路徑），卡 Log 記 1 行")
+    s.add_argument("id")
+    s.add_argument("--add-path", action="extend", nargs="+", required=True,
+                   help="加進可寫行的路徑，相對根目錄、逐檔或逐目錄全路徑（目錄以 / 結尾）")
+    s.add_argument("--reason", help="Log 附註 1 行")
     s.add_argument("--apply", action="store_true")
 
     s = sub.add_parser("send-review", help="送審 1 行：launch.py reviewer 之後在任務卡 Log 記 reviewer 名與結果檔路徑")
@@ -464,6 +474,7 @@ def cmd_dispatch(a, root: Path) -> int:
             probs.append(f"內容檔段名重複：{'、'.join(dups)}")
         fill = C.read_fill_file(src)
         probs += [f"內容檔缺 ## {n} 或是空的" for n in REQUIRED if not (fill.get(n) or "").strip()]
+        probs += [f"內容檔 Scope：{x}" for x in scope_write_problems(fill.get("Scope") or "")]
         t = a.tier.split("/")
         if len(t) != 2 or t[0] not in C.TIERS or t[1] not in C.EFFORTS:
             probs.append(f"--tier 應為 <等級>/<effort>：{a.tier}")
@@ -591,7 +602,7 @@ def result_head(p: Path, n: int) -> list[str]:
 
 
 # card L#### T1: lead<N> printed 13 accepts x ~1,387 chars that every later call carried; default keeps only these
-ACCEPT_KEEP_RE = re.compile(r"^\[\S+\] (?:WARN|FAIL|STOP|SKIP) |已收 |已提交 |乾跑：")
+ACCEPT_KEEP_RE = re.compile(r"^\[\S+\] (?:WARN|FAIL|STOP|SKIP) |收件檢查|已收 |已提交 |乾跑：")
 
 
 def cmd_accept(a, root: Path) -> int:
@@ -724,8 +735,13 @@ def _accept(a, root: Path) -> int:
         else:
             reviewers.append(name)
     gfails, gwarns = accept_gate_problems(root, p, [p, lead, root / D.REVIEW_DIR_REL / f"{cid}.md", *adds])
-    for x in gwarns:
-        C.out("WARN", x)
+    # card L#### N4: 1 total line + the FAIL lines; WARN details only with --verbose
+    nf, nw = (sum(1 for x in xs if not x.startswith("  ")) for xs in (gfails, gwarns))
+    C.out("FAIL" if nf else "OK", f"收件檢查（lint、{'、'.join(ACCEPT_CHECKS)}、秘密掃描）：{f'不過 {nf} 項' if nf else '過'}"
+          + (f"；警告 {nw} 項" if nw else "") + ("（細節加 --verbose）" if nw and not a.verbose else ""))
+    if a.verbose:
+        for x in gwarns:
+            C.out("WARN", x)
     probs += gfails
     if probs:
         for x in probs:
@@ -891,16 +907,125 @@ def cmd_reject(a, root: Path) -> int:
         if old_owner:
             C.out("WARN", f"原 session {old_owner} 未關：session_stop.py --name {old_owner} --card {card_id(lead)} --apply")
         return 0
-    # no program route reaches a live session: SendMessage is a session tool, the launcher only opens new ones (L####)
-    msg, owner = f"{cid} 退回，見卡 Next", C.read_card(p)["head"].get("owner", "")
-    C.out("WARN", f"通知未送（card.py 沒有送訊管道）；照貼：{send_line(owner or '<session>', msg)}" if owner
-          else f"通知未送：卡的 owner 是空的；查 lead 卡 Running 找 session，換掉 <session> 照貼：{send_line('<session>', msg)}")
+    # card L#### N3: one notice through the sender; a send that fails only warns (the card is already written)
+    msg, owner = f"{cid} rejected, see card", C.read_card(p)["head"].get("owner", "")
+    if not owner:
+        C.out("WARN", f"通知未送：卡的 owner 是空的；查 lead 卡 Running 找 session，換掉 <session> 照貼：{send_line('<session>', msg)}")
+        return 0
+    why = send_notice(root, getattr(a, "sender", None), owner, msg)
+    C.out("WARN", f"通知未送（{why}）；照貼：{send_line(owner, msg)}") if why else C.out("OK", f"已送 {owner}：{msg}")
     return 0
 
 
 def send_line(to: str, msg: str) -> str:
     """One SendMessage call the caller pastes as is (card L#### D4)."""
     return f"SendMessage({json.dumps({'to': to, 'message': msg}, ensure_ascii=False)})"
+
+
+SEND_ENV = "AI_SEND_CMD"
+SEND_TIMEOUT_S = 30
+
+
+def send_notice(root: Path, sender: str | None, to: str, msg: str) -> str:
+    """Card L#### N3: run the sender as `<sender> <to> <msg>`; '' when sent, else why not.
+    No sender ships with the repo (SendMessage is a session tool, L####); env AI_SEND_CMD names one."""
+    cmd = sender or os.environ.get(SEND_ENV, "")
+    if not cmd.strip():
+        return f"沒有送訊器（環境變數 {SEND_ENV} 沒設）"
+    argv = shlex.split(cmd, posix=os.name != "nt")
+    if argv and argv[0].endswith(".py"):
+        argv = [sys.executable] + argv
+    try:
+        r = subprocess.run(argv + [to, msg], cwd=root, capture_output=True, stdin=subprocess.DEVNULL,
+                           timeout=SEND_TIMEOUT_S)
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"送訊器跑不起來：{type(e).__name__}: {e}"
+    if r.returncode != 0:
+        tail = (r.stdout + r.stderr).decode("utf-8", "replace").strip().splitlines()
+        return f"送訊器結束碼 {r.returncode}" + (f"：{tail[-1]}" if tail else "")
+    return ""
+
+
+# ---------------------------------------------------------------- scope
+
+def scope_path_problem(path: str) -> str:
+    """Card L#### N2: a write path is one whole path from the repo root (file, or dir ending in /)."""
+    p = path.strip().replace("\\", "/")
+    if "到" in p:
+        return f"路徑含「到」（寫成範圍），要逐檔或逐目錄列全路徑：{path}"
+    if "/" not in p:
+        return f"不是全路徑（沒有 /），要寫相對根目錄的完整路徑：{path}"
+    if re.match(r"^[A-Za-z]:|^/", p):
+        return f"要相對根目錄，不寫磁碟路徑：{path}"
+    return ""
+
+
+def scope_write_problems(scope: str) -> list[str]:
+    """N2: `到` ranges and bare file names on the write line got blocked by scope-write later."""
+    probs: list[str] = []
+    for ln in scope.split("\n"):
+        if not C.WRITE_RE.match(ln):
+            continue
+        paths = re.findall(r"`([^`]+)`", ln)
+        rest = re.sub(r"`[^`]*`", "", ln)
+        if not paths:
+            probs.append(f"可寫行要用反引號逐一寫路徑：{ln.strip()[:60]}")
+        if "到" in rest:
+            probs.append(f"可寫行含「到」（寫成範圍），要逐檔或逐目錄列全路徑：{ln.strip()[:60]}")
+        probs += [x for x in (scope_path_problem(q) for q in paths) if x]
+    return probs
+
+
+def cmd_scope(a, root: Path) -> int:
+    p = C.find_card(root, a.id)
+    cid = card_id(p)
+    c = C.read_card(p)
+    probs: list[str] = []
+    if c["head"].get("status") == "done":
+        probs.append(f"{cid} 已是 done，不改 Scope")
+    if "Scope" not in c["sections"]:
+        probs.append(f"{cid} 缺段 ## Scope")
+    paths = list(dict.fromkeys(q.strip().replace("\\", "/") for q in a.add_path if q.strip()))
+    probs += [x for x in (scope_path_problem(q) for q in paths) if x]
+    lines = c["sections"].get("Scope", "").split("\n")
+    have = {q.replace("\\", "/") for ln in lines if C.WRITE_RE.match(ln) for q in re.findall(r"`([^`]+)`", ln)}
+    new = [q for q in paths if q not in have]
+    if probs:
+        for x in probs:
+            C.out("FAIL", x)
+        C.out("FAIL", "未動檔")
+        return 1
+    if not new:
+        C.out("SKIP", f"{cid} 可寫行已有：{' '.join(paths)}")
+        return 0
+    add = " ".join(f"`{q}`" for q in new)
+    note = f"；{C.one_line(a.reason)}" if a.reason and a.reason.strip() else ""
+    log = f"{C.stamp()} Scope 可寫加 {add}{note}"
+
+    def fn(ct: C.CardText):
+        i, end = ct._span("Scope")
+        for k in range(i + 1, end):
+            ln = ct.lines[k]
+            if C.WRITE_RE.match(ln):
+                m = re.search(r"([。.]?\s*)$", ln)
+                ct.lines[k] = ln[:m.start()] + ("、" if "`、`" in ln else " ") + add + m.group(1)
+                break
+        else:
+            ct.lines.insert(i + 1, f"- 可寫：{add}。")
+        ct.append("Log", log)
+    text = C.edit_card(p, fn, False)
+    lint = C._card_do().lint_text(p, text, C.state_field_limits(root))
+    if lint:
+        for x in lint:
+            C.out("FAIL", f"改後 lint：{x}")
+        C.out("FAIL", "未動檔")
+        return 1
+    if not a.apply:
+        C.out("OK", f"乾跑：會在 {p.name} Scope 可寫行加 {add}、Log 1 行；加 --apply 才做")
+        return 0
+    C.edit_card(p, fn, True)
+    C.out("OK", f"已改 {p.name}：Scope 可寫加 {add}；Log 1 行")
+    return 0
 
 
 # ---------------------------------------------------------------- send-review
