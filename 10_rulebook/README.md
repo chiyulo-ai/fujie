@@ -60,6 +60,7 @@ Precedence: Charter > rulebook > area rules > project definition > card. A lower
 | | research | rc | Research, selection, purchasing: list candidates first, conclusion first |
 | | documents | dc | Contracts, quotes, letters: set the format once, do not change a final version |
 | | machines | mc | Machine rules and scheduled jobs per machine |
+| | public-product | pb | Duties of products others use: licenses, personal data, store policies, by `audience` |
 
 ## Layers and who gets what
 - Charter: `charter.md`, every AI coming through the launcher gets it. Brief: 2–3 lines per part; Core: 10–20 rules per part, rule IDs are never reused (gv-05, gv-06). Size per setting `common.rules.size_limits`.

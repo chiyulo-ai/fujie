@@ -25,6 +25,7 @@ One name per thing; this table decides. Check it before using a new term; do not
 | opening bundle (開場包) | bundle file | Text the launcher builds from the bundle and the card and injects into a new session (gv-09, ex-17) | 開場 prompt、初始指令 |
 | inject (注入) | inject | The launcher puts the opening bundle into the launch arguments; "prompt" means a single prompt only (T15) | 把 prompt 塞進去 |
 | area rules (區規則) | `rules.md` | Rules of the company area or personal area; below the rulebook in precedence (gv-01, dc-15) | 區規章、部門規則 |
+| audience (受眾) | `audience` | Project definition field: who uses the product; decides which domains/public-product rules apply (pb-01) | 曝光等級、exposure |
 | project definition (專案定義) | `definition.md` + `spec.json` | What one project needs and when it counts as done (gv-03) | 專案規章、需求書 |
 | settings sub-table (設定子表) | `50_settings\<class>\<name>.json` | Values live here; the rulebook writes "per setting `<id>`" (gv-04) | 參數檔、config 表 |
 | merge-back list (待併清單) | `20_shared/20_work/inbox.md` | Lessons and long-term decisions go here first, then are merged into the rulebook (gv-11) | 收件匣、留言板 |
@@ -70,7 +71,7 @@ One name per thing; this table decides. Check it before using a new term; do not
 | changelog | git log | History comes from git; no copies of old versions (lc-06; T20) | 沿革檔 |
 | scratch | `20_shared/20_work/scratch/` | Temporary files go only here, in subfolders by card ID or date (pl-08, pl-17; T09) | 暫存區、tmp |
 | trash folder (垃圾夾) | `20_shared/90_trash/<YYYYMMDD>/` | Every deletion is a move into here, recoverable; only the user empties it (lc-01, lc-03) | 回收桶 |
-| archive (封存) | archive | 2 meanings: closing sessions shut in the claude.ai sidebar (ct-16); putting things no longer used in `90_archive\`, untidied (lc-15, lc-16) | 歸檔、備份 |
+| archive (封存) | archive | 2 meanings: closing sessions shut in the claude.ai sidebar (ct-16); putting things no longer used in `90_archive/`, untidied (lc-15, lc-16) | 歸檔、備份 |
 | source card (來源卡) | `source.md` | Registry card for each external original in the reference library (sr-05, sr-06) | 書目卡、出處檔 |
 | secret (機密) | secret | Keys, tokens, account passwords, certificate private keys, session cookies (sc-01) | 敏感資料（泛稱時） |
 | context window | context window | How much context a model can read at once (T24) | 窗、脈絡窗 |

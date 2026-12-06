@@ -41,7 +41,7 @@ Before writing a `.md`, see the checklist in Reference fm-16.
 - `type` values are not registered centrally; currently used: `Rule`, `Charter`, `Origins`, `Role`, `Skill`, `Reference`, `Readme`, `Note`, `Card`, `Project Definition`, `Record`, `Build Contract`, `Build Plan`, `Build Notes`, `Review`.
 - Files whose external spec defines its own front matter follow that spec, then add `type`, `title`, `status`: `SKILL.md` must have `name`, `description`.
 - Applies to documents the system writes itself. `10_rulebook/` (except `80_library\external\*\original\`, `private\`); folder READMEs, cards, skills, and tool READMEs in `20_shared/`; `README.md`, `definition.md`, `card.md`, `rules.md` at the root of each area and project in `30_workspace/`.
-- Not checked: project data and deliverables, `20_shared/20_work/records/legacy/`, `records\raw\`, `20_shared/20_work/build/`, `20_shared/60_review/history/`, `20_shared/90_trash/`, `90_archive\`.
+- Not checked: project data and deliverables, `20_shared/20_work/records/legacy/`, `records/raw/`, `20_shared/20_work/build/`, `20_shared/60_review/history/`, `20_shared/90_trash/`, `90_archive/`.
 - Enforcement: each `.md` starts with YAML wrapped in `---` that parses to a mapping, and the 3 required fields are non-empty.
 
 ### fm-03
@@ -55,6 +55,7 @@ Before writing a `.md`, see the checklist in Reference fm-16.
 | `sources` | list of sources, each with required `resource` | OKF |
 | `stale_after` | date by which it should be rechecked | OKF |
 | `superseded_by` | path of the replacement | OKF |
+| `audience` | `Project Definition` only: who uses the product, `personal`, `shared`, `public`, or `store`; required in new definitions, missing counts as `personal`; meaning in domains/public-product pb-01 | custom |
 | `volume` | the rulebook volume it belongs to | custom |
 
 - Borrow fields only; do not depend on OKF tools; OKF is still 0.x; evaluate full adoption at 1.0 or when mainstream tools support it natively.

@@ -265,7 +265,8 @@
       ],
       "impl": "20_shared/30_tools/cli/check/check.py#card-moves",
       "test": "20_shared/30_tools/cli/check/tests/test_card_moves.py",
-      "how": "事後找閘門擋不到的卡狀態轉換：(a) 卡 owner 自己收件或退回，(b) 收件的 lead 卡不是派工的 lead 卡，(c) 轉換表走不到的轉換（→done 多於收件行、離開 done 沒強制轉換）；WARN。"
+      "how": "事後找閘門擋不到的卡狀態轉換：(a) 卡 owner 自己收件或退回，(b) 收件的 lead 卡不是派工的 lead 卡，(c) 轉換表走不到的轉換（→done 多於收件行、離開 done 沒強制轉換）；WARN。",
+      "marker_exempt": "wf-02 Reference 以內文提到 check card-moves 補閘門缺口，不是條文要求的判定，不加〔check〕標記"
     },
     {
       "name": "evidence",
@@ -512,7 +513,8 @@
       "kind": "guard",
       "rules": [
         "au-08",
-        "sc-03"
+        "sc-03",
+        "sc-14"
       ],
       "impl": [
         "10_rulebook/denylist.json#identity-read",

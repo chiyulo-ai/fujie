@@ -16,13 +16,13 @@ Deliver release builds with R8 on. Mirror Chinese paths to an ASCII path for bui
 - **ad-03** Gradle runs only in all-ASCII paths; if the project path has non-ASCII characters, mirror or `subst` it to an ASCII path before building.
 - **ad-04** Ask the user before taking a drive letter with `subst`; release it with `subst /d` right after the build.
 - **ad-05** Builds always include unit tests; produce delivery files only with 0 errors.
-- **ad-06** Sign with the local debug keystore.
+- **ad-06** Sign with the local debug keystore; a project with `audience: store` follows domains/public-product pb-12 instead.
 - **ad-07** A new App uses a new applicationId and coexists with the old version; a released applicationId does not change.
 - **ad-08** Target device model, screen, and Android version per setting `tools.android.target_device`; minSdk and targetSdk follow the project's `build.gradle.kts`.
 - **ad-09** Before testing on the emulator, calibrate it to the target device's values with `adb shell wm size` and `wm density`.
 - **ad-10** Screenshots of required tests go in the card's Result or the project's `docs\`.
 - **ad-11** Delivery files go in the project's `output\`; file names are ASCII, without version or date.
-- **ad-14** Default install method is USB debugging plus `adb install -r`; follow the project definition if it says otherwise.
+- **ad-14** Default install method is USB debugging plus `adb install -r`; follow the project definition if it says otherwise; a project with `audience: store` follows domains/public-product pb-12.
 - **ad-15** Every delivery includes a 1-page install guide `output\install-guide.md` that the user can follow on the phone to install.
 - **ad-16** The install guide must cover 4 items: the path to turn off the security setting that blocks external installs, the steps to grant install permission, how coexistence with the old version looks, the fallback.
 - **ad-17** Changing computers or signing keys forces the phone to uninstall and wipe App data: tell the user before installing.

@@ -19,13 +19,13 @@ status: draft
 | ad-03 | 原作者出處未附（見 README.md） | |
 | ad-04 | 原作者出處未附（見 README.md） | |
 | ad-05 | 原作者出處未附（見 README.md） | |
-| ad-06 | 原作者出處未附（見 README.md） | |
+| ad-06 | 原作者出處未附（見 README.md） | 加 `audience: store` 例外句 |
 | ad-07 | 原作者出處未附（見 README.md） | |
 | ad-08 | 原作者出處未附（見 README.md） | |
 | ad-09 | 原作者出處未附（見 README.md） | |
 | ad-10 | 原作者出處未附（見 README.md） | |
 | ad-11 | 原作者出處未附（見 README.md） | |
-| ad-14 | 原作者出處未附（見 README.md） | |
+| ad-14 | 原作者出處未附（見 README.md） | 加 `audience: store` 例外句 |
 | ad-15 | 原作者出處未附（見 README.md） | |
 | ad-16 | 原作者出處未附（見 README.md） | |
 | ad-17 | 原作者出處未附（見 README.md） | |
@@ -144,6 +144,18 @@ status: draft
 | mc-14 | 原作者出處未附（見 README.md） | |
 | mc-16 | 原作者出處未附（見 README.md） | |
 | mc-17 | 原作者出處未附（見 README.md） | |
+| pb-01 | 原作者出處未附（見 README.md） | 新卷：依 `audience` 分 4 層 |
+| pb-02 | 原作者出處未附（見 README.md） |  |
+| pb-03 | 原作者出處未附（見 README.md） |  |
+| pb-04 | 原作者出處未附（見 README.md） |  |
+| pb-05 | 原作者出處未附（見 README.md） |  |
+| pb-06 | 原作者出處未附（見 README.md） |  |
+| pb-07 | 原作者出處未附（見 README.md） |  |
+| pb-08 | 原作者出處未附（見 README.md） | 補 fe-17 與 android 沒寫 alt 的缺口 |
+| pb-09 | 原作者出處未附（見 README.md） | 照一手來源改寫 |
+| pb-10 | 原作者出處未附（見 README.md） |  |
+| pb-11 | 原作者出處未附（見 README.md） | 照一手來源改寫 |
+| pb-12 | 原作者出處未附（見 README.md） | ad-06、ad-14 例外句的落點 |
 
 ## 表 2：退役條號 → 去向
 
