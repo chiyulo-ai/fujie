@@ -1,4 +1,5 @@
-"""check：AI 一致性檢查（目錄、命名、編碼、檔頭、規章、卡、角色、登記表、型號、舊路徑、文風、排程、git 追蹤範圍）。
+"""check
+用途：AI 一致性檢查（目錄、命名、編碼、檔頭、規章、卡、角色、登記表、型號、舊路徑、文風、排程、git 追蹤範圍）。
 用法：python check.py [--only <名>[,<名>]] [--precommit] [--strict] [--verbose] [--json] [--list] [--sync-registry [--apply]] [--save-baseline] [--paths <檔或夾>...] [--secrets <檔或夾或->...] [檔...]
 結束碼：0 沒有 FAIL｜1 有 FAIL、--secrets 查到疑似機密，或拒絕未動檔（參數錯、找不到根、沒裝 gitleaks、路徑不在）｜2 中途失敗（gitleaks 執行錯）
 """
@@ -860,6 +861,7 @@ def rule_xref(ctx: Ctx) -> Result:
                   f"{len(errs)} 處引用不存在")
 
 
+VENDOR_SKIP = "未裝，略過"
 SETTING_REF = re.compile(r"(?:設定|[Ss]etting)\s*`([a-z][\w-]*(?:\.[\w-]+){2,})`")
 
 
@@ -877,12 +879,20 @@ def settings_ref(ctx: Ctx) -> Result:
                 n += 1
                 if ctx.setting(m.group(1), MISSING) is MISSING:
                     errs.append(f"{rel}:{lineno} 設定 {m.group(1)} 查不到")
+    skipped = 0
+    if tool.status == WARN:
+        # settings.py marks refs into an uninstalled vendor layer as WARN; for this package alone that is expected
+        rest = [d for d in tool.details if not d.endswith(tool.summary)]
+        if rest and all(VENDOR_SKIP in d for d in rest):
+            skipped = len(rest)
+            tool = Result(tool.name, OK, tool.summary.replace(" WARN ", " OK ", 1))
     details = errs + ([f"settings.py：{tool.summary}"] + tool.details if tool.status != OK else [])
     if errs or tool.status == FAIL:
         return Result("settings-ref", FAIL, f"{len(errs)}/{n} 個設定引用查不到；settings.py {tool.status}", details)
     if tool.status == WARN:
         return Result("settings-ref", WARN, f"{n} 個設定引用都查得到；settings.py WARN", details)
-    return Result("settings-ref", OK, f"{n} 個設定引用都查得到；{tool.summary}")
+    note = f"；{skipped} 筆在未裝的廠商層，略過" if skipped else ""
+    return Result("settings-ref", OK, f"{n} 個設定引用都查得到；{tool.summary}{note}")
 
 
 @check
@@ -1045,8 +1055,8 @@ def enforcement_registry(ctx: Ctx) -> Result:
         elif sorted(as_list(seen[name].get("rules")), key=natural_key) != sorted(m["rules"], key=natural_key):
             warns.append(f"{name}：rules 欄與條文標記不同（跑 --sync-registry）")
     for name in seen:
-        if name not in marks:
-            warns.append(f"{name}：沒有條文引用")
+        if name not in marks and not seen[name].get("marker_exempt"):
+            warns.append(f"{name}：沒有條文引用（或在登記列加 marker_exempt 寫理由）")
     n = len(data["entries"])
     if skipped:
         n = f"{n} 筆（{skipped} 個路徑在未裝的 Claude Code 層，略過）"
@@ -1112,6 +1122,8 @@ def no_model_names(ctx: Ctx) -> Result:
                     break
     if hits:
         return Result("no-model-names", FAIL, f"{len(hits)} 處寫了型號" + (f"；{warn}" if warn else ""), hits)
+    if warn and not agent_layer_installed(ctx):
+        return Result("no-model-names", OK, f"沒有型號；型號清單在未裝的 Claude Code 層（{ctx.cfg['agent_layer_dir']}），只用內建樣式")
     if warn:
         return Result("no-model-names", WARN, f"沒有型號；{warn}")
     return Result("no-model-names", OK, "沒有型號")
@@ -2241,7 +2253,9 @@ def co_header(ctx: Ctx) -> Result:
 @check
 def co_no_abs_path(ctx: Ctx) -> Result:
     """程式檔（tests 除外）的字串不以磁碟代號、/home/、/Users/ 開頭。"""
-    files = [r for r in eng_files(ctx) if not in_tests(r) and PurePosixPath(r).suffix not in (".bat", ".cmd")]
+    allow = ctx.cfg.get("co_abs_path_allow", [])
+    files = [r for r in eng_files(ctx) if not in_tests(r) and PurePosixPath(r).suffix not in (".bat", ".cmd")
+             and not path_match(r, allow)]
     return regex_scan(ctx, "co-no-abs-path", files, [ABS_STR], "寫死絕對路徑")
 
 
@@ -2547,14 +2561,15 @@ def commit_changes(ctx: Ctx, limit: int) -> list[tuple[str, list[str]]] | None:
 
 @check
 def readme_drift(ctx: Ctx) -> Result:
-    """同一提交改了工具夾的程式（tests/ 除外）、同夾 README.md 沒改，列 WARN（BE5）；看最近 N 個提交，--precommit 看暫存區。"""
+    """同一提交改了工具夾的程式（tests/ 除外）、同夾 README.md 沒改，列 WARN（BE5）；之後的提交改過該 README 就不列；看最近 N 個提交，--precommit 看暫存區。"""
     c = ctx.cfg["readme_drift"]
     commits = commit_changes(ctx, int(c["commits"]))
     if commits is None:
         return Result("readme-drift", SKIP, "沒有 git")
     exts = tuple(c["code_exts"])
     hits = []
-    for label, paths in commits:
+    caught_up: set[str] = set()  # tools whose README a newer commit already updated
+    for label, paths in commits:  # newest first
         code, docs = set(), set()
         for p in paths:
             for pre in c["tool_prefixes"]:
@@ -2568,9 +2583,10 @@ def readme_drift(ctx: Ctx) -> Result:
                     docs.add(tool)
                 elif p.endswith(exts) and "tests" not in parts[1:-1]:
                     code.add(tool)
-        for tool in sorted(code - docs):
+        for tool in sorted(code - docs - caught_up):
             if (ctx.root / tool / "README.md").is_file():
                 hits.append(f"{label}：改了 {tool}/ 的程式，{tool}/README.md 沒改")
+        caught_up |= docs
     return result("readme-drift", hits, f"{len(commits)} 個提交沒有程式改了、README 沒改的工具夾",
                   f"{len(hits)} 處程式改了、README 沒改：確認用法、參數、結束碼是否要更新", status=WARN)
 
@@ -2661,6 +2677,8 @@ def sync_registry(ctx: Ctx, apply: bool) -> int:
     names = set()
     for e in data["entries"]:
         name = e.get("name")
+        if e.get("marker_exempt") and name not in marks:
+            continue  # cited only in prose on purpose; keep its hand-written rules
         names.add(name)
         new = sorted(marks.get(name, {}).get("rules", set()), key=natural_key)
         old = as_list(e.get("rules"))

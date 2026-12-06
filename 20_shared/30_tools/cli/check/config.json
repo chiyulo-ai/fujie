@@ -103,7 +103,8 @@
         "menu-page": "mp",
         "research": "rc",
         "documents": "dc",
-        "machines": "mc"
+        "machines": "mc",
+        "public-product": "pb"
       }
     }
   },
@@ -759,9 +760,23 @@
   "_strict_keep_warn_note_md_style": "md-body、path-sep 只提醒不擋（fm-16、pl-16）",
   "_strict_keep_warn_note": "--strict 不把這些項的 WARN 升成 FAIL：filename-chars 的 WARN 只來自 30_workspace（使用者的檔不改名，lead 裁決 1），提交前檢查才不會擋專案檔（W20a）",
   "te_real_path_allow": [
-    "20_shared/30_tools/components/ui/tests/edge-alttab.test.mjs"
+    "20_shared/30_tools/components/ui/tests/edge-alttab.test.mjs",
+    "20_shared/30_tools/cli/archive/tests/test_archive.py",
+    "20_shared/30_tools/cli/check/tests/test_check.py",
+    "20_shared/30_tools/cli/denylist/tests/test_denylist.py",
+    "20_shared/30_tools/cli/denylist/tests/test_project_exceptions.py",
+    "20_shared/30_tools/cli/folder-review/tests/test_folder_review.py",
+    "20_shared/30_tools/cli/handoff/tests/test_clean_review.py",
+    "20_shared/30_tools/cli/handoff/tests/test_full_review.py",
+    "20_shared/30_tools/cli/handoff/tests/test_full_transcript.py",
+    "20_shared/30_tools/cli/handoff/tests/test_worker_sample.py",
+    "20_shared/30_tools/components/transcript-digest/tests/test_transcript_digest.py"
   ],
-  "_te_real_path_allow_note": "edge-alttab.test.mjs 第 19 行的 40_identity 是掃描的排除清單（不讀帳密夾），不是使用真路徑（W17、W20a）",
+  "_te_real_path_allow_note": "edge-alttab.test.mjs 第 19 行的 40_identity 是掃描的排除清單（不讀帳密夾），不是使用真路徑（W17、W20a）；其餘 10 檔的磁碟代號、/home/、Path.home()、40_identity 都是假路徑 fixture：驗路徑偵測、遮蔽、權限規則本身，不讀寫真路徑",
+  "co_abs_path_allow": [
+    "20_shared/30_tools/cli/page-shot/Save-PageShot.ps1"
+  ],
+  "_co_abs_path_allow_note": "Save-PageShot.ps1 的 Edge 各平台預設安裝位置；可用 -EdgePath 覆寫，不是寫死本機路徑",
   "commit_msg_pattern": "^(?:(?:feat|fix|docs|chore|refactor|test):[^\\s-][^\\n]*-[^\\n]+|Merge |Revert \")",
   "readme_drift": {
     "tool_prefixes": [

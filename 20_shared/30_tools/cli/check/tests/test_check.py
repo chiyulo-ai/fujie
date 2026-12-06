@@ -388,6 +388,71 @@ def test_model_names_from_models_json(root):
     assert r.status == "FAIL" and "zeta-9x" in r.details[0] and "讀不到" not in r.summary
 
 
+# ---- vendor layer absent: expected WARNs become OK; exemptions ----
+def test_model_names_list_in_absent_agent_layer_is_ok(root):
+    r = run(root, "no-model-names")
+    assert r.status == "OK" and "未裝的 Claude Code 層" in r.summary
+    (root / "20_shared/10_agents/claude-code").mkdir(parents=True)
+    r = run(root, "no-model-names")
+    assert r.status == "WARN" and "讀不到型號清單" in r.summary
+
+
+SETTINGS_PY = "20_shared/30_tools/cli/settings/settings.py"
+VENDOR_LINE = "[settings] WARN settings-ref：a.md:1 引用的 claude-code.x.y：廠商層 claude-code 未裝，略過"
+
+
+def test_settings_ref_vendor_skips_only_is_ok(root):
+    w(root, SETTINGS_PY, f"print({VENDOR_LINE!r})\nprint({VENDOR_LINE!r})\nprint('[settings] WARN 3 張子表')\n")
+    r = run(root, "settings-ref")
+    assert r.status == "OK" and "2 筆在未裝的廠商層，略過" in r.summary and "[settings] OK 3 張子表" in r.summary
+
+
+def test_settings_ref_other_warn_stays_warn(root):
+    w(root, SETTINGS_PY, f"print({VENDOR_LINE!r})\nprint('[settings] WARN x 值超出範圍')\nprint('[settings] WARN 3 張子表')\n")
+    r = run(root, "settings-ref")
+    assert r.status == "WARN" and any("值超出範圍" in d for d in r.details)
+
+
+def test_registry_marker_exempt(root, capsys):
+    w(root, "20_shared/t/impl.py"); w(root, "20_shared/t/test_impl.py")
+    registry(root, [dict(entry("prose", rules=["wf-02"]), marker_exempt="只在內文提到"), entry("orphan")])
+    r = run(root, "enforcement-registry")
+    assert r.details == ["orphan：沒有條文引用（或在登記列加 marker_exempt 寫理由）"]
+    check.sync_registry(ctx(root), apply=True)
+    out = capsys.readouterr().out
+    assert "prose" not in out and "沒有條文引用：orphan" in out
+    reg = json.loads((root / "10_rulebook/enforcement.json").read_text(encoding="utf-8"))
+    assert reg["entries"][0]["rules"] == ["wf-02"]
+
+
+def test_abs_path_allow_list(root):
+    w(root, T + "a/edge.ps1", "$p = 'C:\\Program Files\\x.exe'\n")
+    w(root, T + "a/b.py", 'p = "C:/x"\n')
+    cfg = dict(CFG, co_abs_path_allow=[T + "a/edge.ps1"])
+    c = ctx(root, cfg=cfg)
+    assert [d.split(":")[0] for d in check.CHECKS["co-no-abs-path"](c).details] == [T + "a/b.py"]
+
+
+def test_config_exemptions_listed_with_notes():
+    """Each hard-coded exemption is listed exactly (te-06) and explained in its _note."""
+    assert CFG["co_abs_path_allow"] == ["20_shared/30_tools/cli/page-shot/Save-PageShot.ps1"]
+    assert CFG["te_real_path_allow"] == [
+        "20_shared/30_tools/components/ui/tests/edge-alttab.test.mjs",
+        "20_shared/30_tools/cli/archive/tests/test_archive.py",
+        "20_shared/30_tools/cli/check/tests/test_check.py",
+        "20_shared/30_tools/cli/denylist/tests/test_denylist.py",
+        "20_shared/30_tools/cli/denylist/tests/test_project_exceptions.py",
+        "20_shared/30_tools/cli/folder-review/tests/test_folder_review.py",
+        "20_shared/30_tools/cli/handoff/tests/test_clean_review.py",
+        "20_shared/30_tools/cli/handoff/tests/test_full_review.py",
+        "20_shared/30_tools/cli/handoff/tests/test_full_transcript.py",
+        "20_shared/30_tools/cli/handoff/tests/test_worker_sample.py",
+        "20_shared/30_tools/components/transcript-digest/tests/test_transcript_digest.py",
+    ]
+    assert CFG["_co_abs_path_allow_note"] and CFG["_te_real_path_allow_note"]
+    assert CFG["rule_volumes"]["40_domains"]["files"]["public-product"] == "pb"
+
+
 # ---- roles ----
 ROLE = "---\ntype: Role\ntitle: builder\nstatus: draft\ntier: strong/medium\nrules: [engineering/code]\n---\n## 用在\n## 不用在\n## 做事步驟\n"
 
@@ -1102,6 +1167,14 @@ def test_readme_drift(root):
     _git(root, "commit", "-qm", "c3 tests only")
     r = run(root, "readme-drift")
     assert r.status == "WARN" and len(r.details) == 1 and f"{tool}/README.md 沒改" in r.details[0]
+    w(root, f"{tool}/README.md", "r2")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "c4 readme catches up")
+    assert run(root, "readme-drift").status == "OK"
+    w(root, f"{tool}/foo.py", "c")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "c5 code after readme")
+    assert len(run(root, "readme-drift").details) == 1
 
 
 def test_warn_ratchet(root, capsys):
