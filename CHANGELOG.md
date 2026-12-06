@@ -21,7 +21,8 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - `30_workspace/30_projects/_template/` 加 `index.md` 索引範本。
 - 首頁文案（批 A）：`README.md`、`docs/index.html`、`docs/index.zh-TW.html` 加 3 包表與適用對象；「不必會寫程式」改成「不必寫程式，但要看懂 AI 回報」；新增 `llms.txt`；`docs/REFERENCE.md` 加已知限制（跨家派工未支援、20 個以上 session 並行未實測）並去重（commit ddfd076、062dcef）。原因：原措辭讓人以為完全不需技術背景，實際要能讀 AI 回報。
 - 卡工具與檢查（批 C）：`card.py` 的 dispatch、accept 改在 `edit_card` 鎖內讀寫 lead 卡 Running，加並行測試；`check.py` 新增 `bundle-triggers`：lead、sub-lead 會用到的規章檔要有 bundle 條目或 on_demand 觸發點；`10_rulebook/bundles.json` 照此補觸發點（commit 2dd8a19、4664530）。原因：多個 session 同時派工、收件時 Running 會互相覆蓋；bundle 漏列規章時 lead 讀不到。
-- 方案一覽：`README.md`、`docs/index.html`、`docs/index.zh-TW.html`、`llms.txt`、`repo-meta.md` 的「方案一覽：（待定）」改列 3 包與連結。原因：使用者 2026-12-06 09:57 定 3 包全列。
+- 方案一覽：`README.md`、`docs/index.html`、`docs/index.zh-TW.html`、`llms.txt`、`repo-meta.md` 的「方案一覽：（待定）」改列 3 包與連結。原因：3 包定案全列，原本寫待定。
+- `CHANGELOG.md` 原因欄去掉日期時刻與引述，改寫成通用原因。原因：公開包不留維護者私人對話紀錄。
 - `20_shared/30_tools/cli/usage/tests/fixtures/usage_screen_20261128.txt` 換成合成值（同檔名、同位元組格式；方案名、額度讀數、時區、日期皆假），`test_usage_screen.py` 預期值同步。原因：原檔是真實 `/usage` 畫面，含額度讀數與方案名，公開包白名單判為不該公開。
 - `CONTRIBUTING.md` 加「同步紀錄」段：上次整包匯出日期（2026-12-04，commit 2091ef6）與匯出時刻意剝除的類別。原因：本包從維護者私有工作區匯出，原本沒寫何時匯出、哪些檔是刻意不帶（backlog #13）。
 - `CONTRIBUTING.md` 同步紀錄補 1 行：規章條文的匿名（卡號、lead 任期號、時刻）與通用化（`machines.md`、`enforcement.json` 排程名與 pay_guard 說明）是刻意差異。原因：對照維護者自用版後判為刻意，不是漏同步；寫明免得讀者誤報（backlog #14、#15）。
