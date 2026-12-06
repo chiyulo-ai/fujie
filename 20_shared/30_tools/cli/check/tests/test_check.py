@@ -714,6 +714,36 @@ def test_reply_shape_worker_final(root):
                          "20_shared/20_work/records/raw/reviewer-L2.last.md：不合 worker 最後回覆樣式"]
 
 
+def test_reply_shape_bad_reply_listed_good_not(root):
+    # G13 counterexample: a non-conforming reply is named in details; a conforming one is not (status stays OK: count only)
+    d = "20_shared/20_work/records/sessions/"
+    w(root, d + "good.last.md", "10:00 結論\n")
+    w(root, d + "bad.last.md", "沒有時間\n" + "x\n" * 30)
+    r = run(root, "reply-shape", settings={"common.reply.max_lines": 10})
+    assert r.status == "OK" and "首行缺 HH:mm 1" in r.summary and "超過上限 1" in r.summary
+    assert r.details == [d + "bad.last.md：首行不是 HH:mm", d + "bad.last.md：31 行（上限 10）"]
+
+
+def test_verified_stale(root):
+    # G12: unreviewed, reviewed-then-committed, reviewed-then-dirty are listed; reviewed after last change is not
+    def rule(at: str) -> str:
+        return rule_text().replace("verified: {by: none, at: none}", f"verified: {{by: r, at: {at}}}")
+    g = "10_rulebook/00_general/"
+    _git(root, "init", "-q")
+    w(root, g + "a.md", rule_text())
+    w(root, g + "b.md", rule("2000-01-01"))
+    w(root, g + "c.md", rule("2999-01-01"))
+    w(root, g + "d.md", rule("2999-01-01"))
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "--no-verify", "-m", "chore:init")
+    w(root, g + "d.md", rule("2999-01-01") + "\n改\n")
+    r = run(root, "verified-stale")
+    assert r.status == "OK" and r.summary == "規章 4 份：未審 1、審後改過 2"
+    assert r.details[-1] == g + "a.md：未審"
+    assert sorted(x.split("：")[0] for x in r.details[:2]) == [g + "b.md", g + "d.md"]
+    assert not any(x.startswith(g + "c.md") for x in r.details)
+
+
 # ---- launch / machines / schedule ----
 def test_launch_settings(root):
     good = {"permissions": {"denyInsteadOfPrompting": True}, "autoContinueAtUsageLimit": True,
