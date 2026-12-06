@@ -51,6 +51,14 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - `backup` skill 補還原步驟（commit 67ad612）。原因：原本只寫怎麼備份，沒寫怎麼還原。
 - `check.py` readme-drift 新增 `ignore_commits` 忽略清單，每筆要附理由、hash 至少 7 字；登記只改 bundle 快取的提交；`warn-baseline.json` 重設為 0 項（commit 7d71e6c、7fac3b7、e17c4b3）。原因：只改檔頭註解等不需改 README 的提交一直列 WARN，要等 20 個提交滾出才消。
 - `bundle.py`：判斷是否裝 Claude Code 層時，同一路徑的 `check.py` 只載入 1 次（commit 5e833d5）。原因：原本每次判斷都重新執行整份 `check.py`。
+- `card.py`：卡檔頭新欄 `depends: [<id>, …]`，`list --ready` 只列 depends 都已 done 的 todo 卡；`list`、`show` 加 `--json`；新增 `search` 全文找卡；卡樣板 `20_shared/20_work/cards/_template.md` 加共通 Done when 行，`new`、`dispatch` 預設接在 `--done` 後，`--no-dod` 不附；README「lead 常用組合」段縮短，細節移到「do、state 細節」段（commit 27e8d64）。原因：派工要能用程式算出可開的卡；共通 Done when 省手寫、少漏；hook 與腳本讀卡不必解析表格；找舊決定、舊證據不必逐檔 grep。
+- `card.py`：stats 只認退回動作行；State 欄超上限時多給上限內最後句號或分號的截點（commit 137809c）。原因：「退回後補齊」等字樣原被誤算成退回；超長時要自己找截斷處。
+- `settings.py check`：沒裝選配廠商層時每個廠商印 1 行 SKIP 附引用數，摘要標 OK、結束碼不變；`docs/REFERENCE.md` 同步改寫；README 倉內路徑改 `/`（commit 92a1196、a713f25）。原因：原本逐筆印 12 行 WARN、摘要也標 WARN，新使用者以為有問題，且跟 `check.py` 同類項的 SKIP 不一致。
+- `docs/REFERENCE.md`「用別家 AI」前加最小用法：不接廠商層也能產開場包，當第一句貼給任何 AI；寫明守門與看門不生效、他家未實測（commit 5df8f9f）。原因：原本要先填 6 張廠商子表才起得了 lead。
+- `docs/INSTALL.md`：骨架描述改成附無依賴自檢 `check.py`，註明驗證時入口檔會讓 git status 不乾淨；`check.py` 預期結果改成 0 FAIL、SKIP 3；補測試時長與第 1 張卡的第一句範例（commit bf3fd6c）。原因：舊寫 3 項 FAIL 已過時；第 1 張卡全空時使用者不知怎麼開口。
+- `README.md` 快速開始：補裝 pytest、測試時長（AI 代跑常被 2 分鐘逾時中斷）與跑完後的下一步；骨架描述改成附無依賴自檢（commit de4594c）。原因：`run_tests.py` 用 pytest 跑，沒裝第一步就失敗；跑完測試不知道接著做什麼。
+- `10_rulebook/60_roles/lead.md`：縮字讓 lead 開場包回到 30000 上限內（單裝約 28400）；內部卡號引用改寫成規則本身；補回縮字誤刪的背景輪詢規則 reviewers 等 4 處（commit f4758c3、9df5dd3、3114fc1）。原因：開場包超過上限；公開包讀者查不到內部卡號；誤刪讓規則範圍變窄。
+- `10_rulebook/10_collaboration/workflow.md` wf-05：大型案產出加評估結論，`definition.md` 欄 `assessment` 填 `go｜needs-clarification｜kill` 加 1 行理由，只有 `go` 算談定，`kill` 照理由結卡（commit c6589e1）。原因：「談定」要有可查欄位。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。
