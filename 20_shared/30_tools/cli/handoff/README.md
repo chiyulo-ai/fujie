@@ -10,7 +10,7 @@ status: draft
 ## 6 步與指令
 | 步 | 誰 | 指令 |
 |---|---|---|
-| 1 | 舊的 | 照 `last-reply.template.md` 寫最後回覆（10 行內；沒內容的行不寫），同一則回應補齊卡的 State、commit。然後 `handoff.py check <卡>`。寫不進 `20_work\records\raw\` 的角色（sub-lead、worker）先把最後回覆存到 `20_shared\20_work\scratch\<卡號>\last-reply.md`，check、start 都帶 `--reply <該檔>`（卡 L####）。背景工作照 ct-07 第 1 步 |
+| 1 | 舊的 | 照 `last-reply.template.md` 寫最後回覆（10 行內；沒內容的行不寫），同一則回應補齊卡的 State、commit。然後 `handoff.py check <卡>`（寫不進 records\raw 時帶 `--reply`，見下）。背景工作照 ct-07 第 1 步 |
 | 2 | 舊的 | `handoff.py start <卡> --to <新 session 名> --apply`：`owner`→接手者、`previous`→自己、Log 1 行；印出開接手者的指令 |
 | 3 | 舊的 | 確認接手者起來；停掉自己的鬧鐘；待命：不派工、不改檔，只回答問題 |
 | 4 | 接手者 | 只讀卡；`handoff.py takeover <卡> --now <現況> --next <下一步> --apply`：Log 3 行（上任時刻、現況、下一步），有前任就加第 4 行「用量：」（算不出寫 `用量：未寫，<原因>`） |
