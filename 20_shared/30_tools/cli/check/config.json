@@ -751,8 +751,11 @@
   ],
   "strict_keep_warn": [
     "filename-chars",
-    "no-model-names"
+    "no-model-names",
+    "md-body",
+    "path-sep"
   ],
+  "_strict_keep_warn_note_md_style": "md-body、path-sep 只提醒不擋（fm-16、pl-16）",
   "_strict_keep_warn_note": "--strict 不把這些項的 WARN 升成 FAIL：filename-chars 的 WARN 只來自 30_workspace（使用者的檔不改名，lead 裁決 1），提交前檢查才不會擋專案檔（W20a）",
   "te_real_path_allow": [
     "20_shared/30_tools/components/ui/tests/edge-alttab.test.mjs"
@@ -790,5 +793,22 @@
   "_recheck_due_note": "PR9（卡 L####）：未結案的卡裡「YYYY-MM-DD 回查」到期列 WARN；Decisions、Log 只加不改，不掃",
   "warn_baseline": "20_shared/30_tools/cli/check/warn-baseline.json",
   "_warn_baseline_note": "AB12（卡 L####）：全量跑時各項 WARN 細項數比基準多就加 1 項 WARN warn-ratchet；--save-baseline 寫入現值",
-  "gitleaks_config": ".gitleaks.toml"
+  "gitleaks_config": ".gitleaks.toml",
+  "warn_ratchet_skip": [
+    "md-body",
+    "path-sep"
+  ],
+  "_warn_ratchet_skip_note": "只看改動檔的檢查，WARN 數隨工作區變，不進基準",
+  "path_sep": {
+    "_note": "path-sep（pl-16）：md_scope 內、skip_prefixes 外的 .md，以 path_heads 開頭且含 \\ 的倉內路徑列 WARN；卡與審查是歷史檔，不看",
+    "path_heads": [
+      "10_rulebook",
+      "20_shared",
+      "30_workspace",
+      "90_archive"
+    ],
+    "skip_prefixes": [
+      "20_shared/20_work/cards/"
+    ]
+  }
 }

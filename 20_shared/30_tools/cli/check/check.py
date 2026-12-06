@@ -601,6 +601,75 @@ def md_frontmatter(ctx: Ctx) -> Result:
                   f"{len(badf)}/{len(files)} 份檔頭有問題（{top_count(badf)}）")
 
 
+def changed_md(ctx: Ctx) -> tuple[list[str], str]:
+    """Files for WARN-only style checks: given files; else work tree vs HEAD + untracked; no git = all."""
+    if ctx.files is not None:
+        return [r for r in ctx.scoped() if r.endswith(".md")], "指定檔"
+    diff = ctx.git("diff", "--name-only", "-z", "--diff-filter=ACMR", "HEAD")
+    new = ctx.git("ls-files", "-z", "--others", "--exclude-standard")
+    if diff is None or new is None:
+        return [r for r in ctx.versioned() if r.endswith(".md")], "全部（沒有 git）"
+    got = {f for f in (diff + new).split("\0") if f.endswith(".md") and (ctx.root / f).is_file()}
+    return sorted(got), "相對 HEAD 有改動的檔"
+
+
+HEADING = re.compile(r"^(#{1,6})\s")
+BAD_BULLET = re.compile(r"^\s*([*+])\s+\S")
+THEMATIC_BREAK = re.compile(r"^\s*([*+-])(\s*\1){2,}\s*$")
+
+
+def numbered_body(text: str) -> list[tuple[int, str]]:
+    """(line number, line) after front matter, fenced code dropped."""
+    lines = text.lstrip("﻿").splitlines()
+    skip = 0
+    if lines and lines[0].strip() == "---":
+        skip = next((i + 1 for i in range(1, len(lines)) if lines[i].strip() == "---"), 0)
+    return [(n + skip, ln) for n, ln in numbered_unfenced("\n".join(lines[skip:]))]
+
+
+@check
+def md_body(ctx: Ctx) -> Result:
+    """fm-16（只 WARN）：Markdown 內文 # 標題至多 1 個、不跳級、清單用 -；只看改動的檔（給檔時看給的檔）。"""
+    files, how = changed_md(ctx)
+    pdirs = project_dirs(ctx)
+    files = [r for r in files if md_scope(ctx, r, pdirs)]
+    warns: list[str] = []
+    for rel in files:
+        h1, prev = 0, 0
+        for n, ln in numbered_body(ctx.text(rel) or ""):
+            m = HEADING.match(ln)
+            if m:
+                lv = len(m.group(1))
+                h1 += lv == 1
+                if lv == 1 and h1 == 2:
+                    warns.append(f"{rel}:{n} 第 2 個 # 標題")
+                if (prev and lv > prev + 1) or (not prev and lv > 2):
+                    warns.append(f"{rel}:{n} 標題跳級（{'#' * prev or '開頭'} → {'#' * lv}）")
+                prev = lv
+            elif BAD_BULLET.match(ln) and not THEMATIC_BREAK.match(ln):
+                warns.append(f"{rel}:{n} 清單用 {BAD_BULLET.match(ln).group(1)}，應用 -")
+    return result("md-body", warns, f"{how} {len(files)} 份 Markdown 內文骨架合 fm-16",
+                  f"{how} {len(files)} 份中 {len({w.split(':')[0] for w in warns})} 份內文骨架不合 fm-16", WARN)
+
+
+@check
+def path_sep(ctx: Ctx) -> Result:
+    """pl-16（只 WARN）：倉內路徑用 /，不用 \\；歷史檔（卡、審查）不看；只看改動的檔（給檔時看給的檔）。"""
+    sc = ctx.cfg["path_sep"]
+    files, how = changed_md(ctx)
+    pdirs = project_dirs(ctx)
+    files = [r for r in files if md_scope(ctx, r, pdirs) and not under(r, sc["skip_prefixes"])]
+    pat = re.compile(r"(?<![\w.-])(?:" + "|".join(map(re.escape, sc["path_heads"])) + r")(?=[\\/])[^\s`'\"<>|]*\\")
+    warns: list[str] = []
+    for rel in files:
+        for n, ln in numbered_body(ctx.text(rel) or ""):
+            m = pat.search(ln)
+            if m:
+                warns.append(f"{rel}:{n} {m.group(0)}")
+    return result("path-sep", warns, f"{how} {len(files)} 份倉內路徑都用 /",
+                  f"{how} {len(files)} 份中 {len({w.split(':')[0] for w in warns})} 份倉內路徑用 \\", WARN)
+
+
 def status_domain(cfg: dict, typ: str) -> list[str] | None:
     """Allowed status values for a front-matter type (formats fm-04); None = only non-empty required."""
     for row in cfg["status_by_type"]:
@@ -2489,14 +2558,15 @@ def readme_drift(ctx: Ctx) -> Result:
 
 # ---------- warn ratchet (AB12) ----------
 
-def warn_counts(results: list[Result]) -> dict[str, int]:
-    return {r.name: max(len(r.details), 1) for r in results if r.status == WARN}
+def warn_counts(results: list[Result], skip: list[str] = ()) -> dict[str, int]:
+    return {r.name: max(len(r.details), 1) for r in results if r.status == WARN and r.name not in skip}
 
 
 def warn_ratchet(ctx: Ctx, results: list[Result], save: bool) -> Result:
     """Compare WARN detail counts with the baseline file; --save-baseline writes the current counts."""
     p = ctx.root / ctx.cfg["warn_baseline"]
-    now = warn_counts(results)
+    # checks that only look at changed files vary with the work tree, so they stay out of the baseline
+    now = warn_counts(results, ctx.cfg.get("warn_ratchet_skip", []))
     old = None
     if p.is_file():
         try:

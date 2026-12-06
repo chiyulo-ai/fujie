@@ -24,6 +24,7 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - `CONTRIBUTING.md` 加「同步紀錄」段：上次整包匯出日期（2026-12-04，commit 2091ef6）與匯出時刻意剝除的類別。原因：本包從維護者私有工作區匯出，原本沒寫何時匯出、哪些檔是刻意不帶（backlog #13）。
 - `CONTRIBUTING.md` 同步紀錄補 1 行：規章條文的匿名（卡號、lead 任期號、時刻）與通用化（`machines.md`、`enforcement.json` 排程名與 pay_guard 說明）是刻意差異。原因：對照維護者自用版後判為刻意，不是漏同步；寫明免得讀者誤報（backlog #14、#15）。
 - `20_shared/30_tools/skills/new-project/chapter-index.html` 加範本說明：`c1-definition.html`、`c2-architecture.html` 是檔名示例、本夾沒有，並指向 `example-menu.html`。原因：範本頁的這 2 個連結點了會找不到（backlog #12）。
+- `check.py` 新增 `md-body`（fm-16：內文 `#` 標題至多 1 個、不跳級、清單用 `-`）、`path-sep`（pl-16：倉內路徑用 `/`）2 項，只 WARN、`--strict` 不升 FAIL、不進 warn 基準、不在提交前子集，只看相對 HEAD 改動的 `.md`；加 `tests/test_md_style.py`。規章同步：`formats.md` 加 fm-16 與「寫 `.md` 檢查清單」表、fm-02 範圍改「系統寫的 `.md`」（專案資料可自訂欄，仍要能解析）；`placement.md` pl-16 改成一律用 `/`；`enforcement.json` 登記 2 項。原因：維護者自用版已定全倉 `.md` 一種寫法並落地這 2 項檢查，公開包同步；只看改動檔，舊檔不洗版。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。
