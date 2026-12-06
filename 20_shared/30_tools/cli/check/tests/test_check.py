@@ -1244,7 +1244,7 @@ def test_warn_ratchet_config_values():
     assert CFG["warn_baseline"] == "20_shared/30_tools/cli/check/warn-baseline.json"
     assert CFG["readme_drift"]["tool_prefixes"] == ["20_shared/30_tools/cli/"]
     assert CFG["readme_drift"]["commits"] == 20
-    assert list(CFG["readme_drift"]["ignore_commits"]) == ["1d4c80c", "5e833d5", "79588a4"]
+    assert list(CFG["readme_drift"]["ignore_commits"]) == ["1d4c80c", "5e833d5", "79588a4", "440350f"]
     assert all(v.strip() for v in CFG["readme_drift"]["ignore_commits"].values())
     assert CFG["recheck_due"]["skip_sections"] == ["Decisions", "Log"]
     assert CFG["gitleaks_config"] == ".gitleaks.toml"
