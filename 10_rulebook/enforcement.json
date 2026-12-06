@@ -58,6 +58,26 @@
       "how": "每個 .md 有可解析的檔頭；type、title、status 有值；status 在值域；deprecated 要有 superseded_by。"
     },
     {
+      "name": "md-body",
+      "kind": "check",
+      "rules": [
+        "fm-16"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#md-body",
+      "test": "20_shared/30_tools/cli/check/tests/test_md_style.py",
+      "how": "只 WARN：改動的 .md（fm-02 範圍）# 標題至多 1 個、不跳級、清單用 -。"
+    },
+    {
+      "name": "path-sep",
+      "kind": "check",
+      "rules": [
+        "pl-16"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#path-sep",
+      "test": "20_shared/30_tools/cli/check/tests/test_md_style.py",
+      "how": "只 WARN：改動的 .md（fm-02 範圍，卡與審查除外）倉內路徑不用 \\。"
+    },
+    {
       "name": "git-forbidden-files",
       "kind": "guard",
       "rules": [
