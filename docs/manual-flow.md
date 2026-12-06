@@ -26,7 +26,7 @@ The worker sets the card to `review` and sends the lead 1 line (relay it yoursel
 
 ## 3. 收件與關 session Accept and close
 1. lead 跑 `python 20_shared/30_tools/cli/card/card.py accept L#### --verdict "<1 行>" --commit "<訊息>" --apply`。
-2. 關 session 那步找不到行程時印 SKIP「非 Claude agent 請手動關」，收件照做；你手動關掉該 worker 與 reviewer 的視窗。
+2. 關 session 那步找不到行程時印 `SKIP 不關 session：<名> 的行程已不在或不是 Claude 行程；Claude 不用關，非 Claude agent 請手動關`，收件照做；你手動關掉該 worker 與 reviewer 的視窗。
 - Log：任務卡「收件（<lead 名>）：<驗收 1 行>」；lead 卡「收 L####：<驗收 1 行>」。
 
 `card.py accept` marks the card done and commits. When it cannot find the process it prints SKIP (非 Claude agent 請手動關); close the worker and reviewer windows yourself.

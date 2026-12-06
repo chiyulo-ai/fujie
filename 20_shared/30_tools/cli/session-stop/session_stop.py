@@ -117,6 +117,12 @@ def is_claude(p: dict) -> bool:
     return p["name"].lower().startswith("claude") or bool(CLAUDE_RE.search(p["cmd"] or ""))
 
 
+def gone_message(name: str, why: str = "") -> str:
+    """W06: the one sentence for 'no process found' (stop and card.py accept both print it)."""
+    return (f"{name} 的行程已不在或不是 Claude 行程{f'（{why}）' if why else ''}；"
+            f"Claude 不用關，非 Claude agent 請手動關")
+
+
 def ancestors(procs: list[dict], pid: int) -> set[int]:
     by = {p["pid"]: p for p in procs}
     seen, cur = set(), pid
@@ -318,7 +324,7 @@ def running_children(running: str, procs: list[dict]) -> list[str]:
 def pick(procs: list[dict], target: str, self_pid: int) -> tuple[dict | None, str]:
     hits = [p for p in procs if is_claude(p) and session_name(p["cmd"]) == target]
     if not hits:
-        return None, f"找不到 session {target} 的行程"
+        return None, gone_message(target)
     if len(hits) > 1:
         return None, f"{target} 對到 {len(hits)} 個行程：{', '.join(str(p['pid']) for p in hits)}"
     if hits[0]["pid"] in ancestors(procs, self_pid):
@@ -415,9 +421,7 @@ def stop(a, root: Path, lister=list_processes, killer=kill_tree, self_pid: int |
     if not any(is_claude(x) and session_name(x["cmd"]) == a.name for x in procs):
         # a permitted target whose process is gone needs no stop; SKIP so handoff chains go on
         done = closed_card_of(root, a.name)
-        # W06: only Claude Code processes are matched; other agents' sessions must be closed by hand
-        out("SKIP", f"{a.name} 的行程已不在或不是 Claude 行程（{f'卡 {done} 已 done' if done else why}）；"
-                    f"Claude 不用關，非 Claude agent 請手動關")
+        out("SKIP", gone_message(a.name, f"卡 {done} 已 done" if done else why))
         if a.apply:
             clear_after_stop(cp, c, a.name)
         return 0
