@@ -41,6 +41,7 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - `safe_delete.py --apply` 搬完印垃圾夾總大小，量不到只 WARN；`page-shot` 測試在 browser-driver 未 `npm install` 時實截各項 SKIP，參數拒收項照跑（commit 6d371a1）。原因：方便使用者決定何時清垃圾夾；沒裝選用套件不該整組失敗。
 - cli 6 檔（`library.py`、`office_com.py`、`records.py`、`run_tests.py`、`safe_delete.py`、`usage_screen.py`）檔頭補「用途」／`Purpose:`、`Exit codes:` 標籤，內容不變。原因：`check.py` co-header 認標籤，缺標籤報 WARN。
 - skill 範例 2 檔（`deliverable-methods/examples/budget_flow.py`、`xlsx/examples/budget_example.py`）檔頭補 `Purpose:`、`Exit codes:` 標籤。原因：同上，co-header 報 WARN。
+- `bundle.py`：notes 檔不存在且沒裝 Claude Code 層時印 `SKIP`、不算警告，判法用 `check.py` 的 `agent_layer_installed`（1 處定義）；裝了層卻缺 notes 仍 WARN；補 2 個測試。原因：只裝本包時 notes 在 fujie-claude-code，必然不存在，`check.py` bundles 每次報 WARN 屬預期狀況。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。

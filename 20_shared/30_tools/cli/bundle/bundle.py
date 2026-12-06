@@ -2,14 +2,18 @@
 # 用法：python bundle.py <minimal|baseline|worker|reviewer|sub-lead|lead> [--card <路徑>] [--type <worker 型>] [--session <名>] [--out <檔>] [--agent claude-code] [--check] [--force]
 # 結束碼：0 已寫檔（--check 時只量不寫）｜1 拒絕且未動檔（超過上限、角色不明、對照表壞）｜2 中途失敗
 import argparse
+import importlib.util
 import json
 import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 TOOL = 'bundle'
+CHECK_TOOL = '20_shared/30_tools/cli/check/check.py'
+CHECK_CONFIG = '20_shared/30_tools/cli/check/config.json'
 ROLES = ('minimal', 'baseline', 'worker', 'reviewer', 'sub-lead', 'lead')
 DEFAULT_WORKER_TYPE = 'builder'  # worker without --type (lead decision 2026-11-22, W09 #2)
 
@@ -35,6 +39,20 @@ def read(path):
         return Path(path).read_text(encoding='utf-8-sig')
     except OSError:
         return None
+
+
+def agent_layer_installed(root):
+    """Same rule as check.py (one definition); no check tool or config counts as installed."""
+    root = Path(root)
+    try:
+        cfg = json.loads((root / CHECK_CONFIG).read_text(encoding='utf-8-sig'))
+        spec = importlib.util.spec_from_file_location('check_for_bundle', root / CHECK_TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+    except (OSError, ValueError, AttributeError, ImportError):
+        return True
+    return mod.agent_layer_installed(SimpleNamespace(root=root, cfg=cfg))
 
 
 def front_matter(text):
@@ -117,11 +135,16 @@ class Builder:
         self.root = Path(root)
         self.table = table
         self.warnings = []
+        self.skips = []
         self.segments = []   # (kind, label, text)
 
     def warn(self, msg):
         if msg not in self.warnings:
             self.warnings.append(msg)
+
+    def skip(self, msg):
+        if msg not in self.skips:
+            self.skips.append(msg)
 
     def add(self, kind, label, text):
         text = (text or '').strip('\n')
@@ -339,7 +362,7 @@ def build(root, role, card=None, wtype=None, session=None, agent='claude-code', 
     table = table or load_table(root)
     b = Builder(root, table)
     res = {'ok': False, 'text': '', 'combo': None, 'limit': 0, 'counted': 0, 'total': 0, 'rows': [],
-           'tokens': None, 'limit_total': 0, 'warnings': b.warnings, 'errors': []}
+           'tokens': None, 'limit_total': 0, 'warnings': b.warnings, 'skips': b.skips, 'errors': []}
     combos = table.get('combos', {})
     role_path = b.role_file(role, wtype)
     role_meta, role_body = front_matter(read(role_path) or '') if role_path else ({}, '')
@@ -456,7 +479,9 @@ def build(root, role, card=None, wtype=None, session=None, agent='claude-code', 
     if combo.get('notes'):
         np = root / table.get('notes', '20_shared/10_agents/{agent}/notes.md').format(agent=agent)
         nt = read(np)
-        if nt is None:
+        if nt is None and not agent_layer_installed(root):
+            b.skip('notes 不存在且沒裝 Claude Code 層，略過：%s' % np.relative_to(root).as_posix())
+        elif nt is None:
             b.warn('notes 不存在，略過：%s' % np.relative_to(root).as_posix())
         else:
             nb = re.sub(r'^#[ \t]+.*\n', '', front_matter(nt)[1].strip('\n'), count=1)
@@ -535,6 +560,8 @@ def report(res, out=None):
     lines = []
     for kind, label, n, c in res['rows']:
         lines.append('  %-9s %6d %s %s' % (kind, n, '計' if c else '  ', label))
+    for s in res.get('skips', []):
+        lines.append('[%s] SKIP %s' % (TOOL, s))
     for w in res['warnings']:
         lines.append('[%s] WARN %s' % (TOOL, w))
     for e in res['errors']:

@@ -34,6 +34,7 @@ status: draft
 - 對照表：`10_rulebook\bundles.json`。改組合、上限、條號清單都改那個檔，不改程式。
 - 組合由角色檔頭的 `bundle` 決定（例：型 `reviewer` → 組合 `reviewer`）；沒有角色檔就用角色名。
 - 來源檔不存在：列 `WARN`、略過那一段，不當掉。
+- notes 不存在且沒裝 Claude Code 層（`check.py` 的 `agent_layer_installed`，看 check 設定 `agent_layer_dir`）：列 `SKIP`、不算警告；裝了層卻缺 notes 仍 `WARN`。
 - `minimal` 只有 100 字版 Charter，沒有標題與文風段。
 - 精簡用的可選鍵（卡 L####；組合沒寫就照原樣全給）：`role_rules: "brief"`、`type_core`、`role_sections`、`strip_provenance`、`partial[].ref`／`ref_lines`／`ref_match`、`on_demand`、`notes_sections`、`review_carry_own`／`review_carry_fields`／`review_carry_lines`、`skills: "names"`、`card_tail`、`card_drop_done`。說明在 `bundles.json` 的 `fields`。
 - 開場沒給的內容，觸發點寫在組合的 `on_demand`，組成「用到才讀」段。

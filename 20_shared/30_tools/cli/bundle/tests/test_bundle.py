@@ -223,6 +223,32 @@ def test_missing_files_warn_but_do_not_crash(root):
     assert '角色檔不存在，略過：builder' in joined and 'notes 不存在' in joined and '設定工具不存在' in joined
 
 
+def agent_layer(root, installed):
+    """Copy the real check.py and a config naming the Claude Code layer; create the layer folder when installed."""
+    d = root / '20_shared' / '30_tools' / 'cli' / 'check'
+    d.mkdir(parents=True)
+    shutil.copy(REAL / b.CHECK_TOOL, d / 'check.py')
+    (d / 'config.json').write_text(json.dumps({'agent_layer_dir': '20_shared/10_agents/claude-code'}), encoding='utf-8')
+    if installed:
+        (root / '20_shared' / '10_agents' / 'claude-code').mkdir(parents=True)
+
+
+def test_missing_notes_without_agent_layer_is_skip_not_warn(root, capsys):
+    agent_layer(root, installed=False)
+    res = b.build(root, 'worker', card(root))
+    assert res['ok'] and not any('notes' in w for w in res['warnings'])
+    assert any('notes 不存在且沒裝 Claude Code 層' in s for s in res['skips'])
+    out = b.report(res)
+    assert '[bundle] SKIP notes 不存在且沒裝 Claude Code 層' in out
+    assert not [ln for ln in out.splitlines() if 'WARN' in ln and 'notes' in ln]
+
+
+def test_missing_notes_with_agent_layer_still_warns(root):
+    agent_layer(root, installed=True)
+    res = b.build(root, 'worker', card(root))
+    assert any('notes 不存在，略過' in w for w in res['warnings']) and not res['skips']
+
+
 def test_over_limit_fails_and_lists_segments(root, capsys):
     p = root / '10_rulebook' / 'bundles.json'
     t = json.loads(p.read_text(encoding='utf-8'))
