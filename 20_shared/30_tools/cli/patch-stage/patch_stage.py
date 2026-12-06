@@ -1,6 +1,6 @@
 """patch-stage
 用途：worker 不能直接改的檔，在 scratch 副本改、由副本與 HEAD 的差出 patch、對現行樹 git apply --check 並印 --stat。
-用法：python patch_stage.py export --card <卡號> <檔>... [--apply]｜make --card <卡號> [--name <名>] [--apply]｜check <patch>
+用法：python patch_stage.py export --card <卡號> <檔>... [--apply]｜make --card <卡號> [--name <名>] [--apply]｜check <patch>｜paste --out <貼上檔> <patch>... [--apply]
 結束碼：0 成功｜1 拒絕且未動檔、check 不過｜2 中途失敗（git 錯誤、寫檔失敗）
 """
 from __future__ import annotations
@@ -167,6 +167,34 @@ def cmd_check(root: Path, patch_arg: str) -> int:
     return check_bytes(root, p.read_bytes())
 
 
+def cmd_paste(root: Path, out_arg: str, patches: list[str], apply: bool) -> int:
+    """Card L####: pasted patches failed on a moved HEAD, so: the user's paste file gets one
+    `git apply` line per patch that passes --check against the tree right now; failures are listed, not written."""
+    ok, bad = [], []
+    for arg in patches:
+        p = Path(arg) if Path(arg).is_absolute() else (Path.cwd() / arg).resolve()
+        r = subprocess.run(["git", "-C", str(root), "apply", "--check", str(p)], capture_output=True) \
+            if p.is_file() else None
+        if r is None or r.returncode != 0:
+            why = "找不到檔" if r is None else r.stderr.decode("utf-8", "replace").strip().replace("\n", "｜")
+            say("FAIL", f"不進貼上檔：{p.as_posix()}：{why}")
+            bad.append(p)
+            continue
+        try:
+            shown = p.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            shown = p.as_posix()
+        ok.append(f"git apply {shown}")
+    out = Path(out_arg) if Path(out_arg).is_absolute() else (Path.cwd() / out_arg).resolve()
+    say("OK", f"貼上檔 {out.as_posix()}：{len(ok)} 行過 check，{len(bad)} 份不過")
+    if apply and ok:
+        out.write_text("\n".join(ok) + "\n", encoding="utf-8", newline="\n")
+        say("OK", f"已寫 {out.as_posix()}")
+    elif not apply:
+        say("SKIP", "乾跑；加 --apply 才寫")
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="patch_stage.py", description="副本改、出 patch、git apply --check")
     ap.add_argument("--root", help="git 根目錄；預設由本檔位置往上找")
@@ -181,6 +209,10 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--apply", action="store_true")
     c = sub.add_parser("check", help="對現行樹 git apply --check 並印 --stat")
     c.add_argument("patch")
+    s = sub.add_parser("paste", help="多份 patch 逐份對現行樹 check，過的才寫進使用者貼上檔")
+    s.add_argument("--out", required=True)
+    s.add_argument("patches", nargs="+")
+    s.add_argument("--apply", action="store_true")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve() if a.root else find_root(Path(__file__).resolve().parent)
     if root is None:
@@ -195,6 +227,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_export(root, a.card, a.files, a.apply)
         if a.cmd == "make":
             return cmd_make(root, a.card, a.name, a.apply)
+        if a.cmd == "paste":
+            return cmd_paste(root, a.out, a.patches, a.apply)
         return cmd_check(root, a.patch)
     except (GitError, OSError) as ex:
         say("FAIL", str(ex))

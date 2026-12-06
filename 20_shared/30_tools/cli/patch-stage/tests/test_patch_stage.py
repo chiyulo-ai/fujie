@@ -146,6 +146,23 @@ def test_make_fails_on_duplicate_target(root, capsys):
     assert not (root / "20_shared/20_work/scratch/LT01/p1.patch").exists()
 
 
+def test_paste_keeps_only_patches_that_check(root, capsys):
+    # a batch of handed-over patches where some no longer apply on the moved HEAD
+    run(root, "export", "--card", "LT01", str(root / RULE), "--apply")
+    (stage(root) / FLAT).write_bytes(b"line1\nLINE2\nline3\n")
+    run(root, "make", "--card", "LT01", "--apply")
+    good = root / "20_shared/20_work/scratch/LT01/p1.patch"
+    bad = root / "20_shared/20_work/scratch/LT01/bad.patch"
+    bad.write_bytes(good.read_bytes().replace(b"-line2", b"-gone2"))
+    out = root / "20_shared/20_work/scratch/LT01/paste.txt"
+    assert run(root, "paste", "--out", str(out), str(good), str(bad)) == 1
+    assert not out.exists()
+    assert run(root, "paste", "--out", str(out), str(good), str(bad), "--apply") == 1
+    o = capsys.readouterr().out
+    assert "不進貼上檔" in o and "bad.patch" in o and "1 行過 check，1 份不過" in o
+    assert out.read_bytes() == b"git apply 20_shared/20_work/scratch/LT01/p1.patch\n"
+
+
 def test_constants():
     assert ps.SCRATCH_REL == "20_shared/20_work/scratch"
     assert ps.TOOL == "[patch-stage]"
