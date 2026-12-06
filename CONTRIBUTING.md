@@ -8,8 +8,8 @@ status: draft
 Issues and pull requests are welcome in Chinese or English. Describe what you did and what you saw.
 
 ## 維護狀況 Maintenance
-- 1 人維護，不承諾時程；會讀每個 issue，但不保證回應時間。
-- Maintained by one person; no schedule promised. Every issue is read; response time is not guaranteed.
+- 1 人維護，無固定時數，盡力維護；會讀每個 issue，但不保證回應時間。本段是 3 包維護說法的唯一出處。
+- Maintained by one person, best effort with no fixed hours. Every issue is read; response time is not guaranteed. This section is the one place the maintenance terms of all three packages are stated.
 
 ## 同步紀錄 Sync record
 - 本包從維護者自用的私有工作區匯出；上次整包匯出：2026-12-04（commit `2091ef6`）。之後文件（README、PORTING、`docs/INSTALL.md`、`docs/REFERENCE.md`、說明頁、`repo-meta.md`）由維護者工作區的文件來源同步，其餘改動在本 repo 逐筆提交；變更見 `CHANGELOG.md`。
