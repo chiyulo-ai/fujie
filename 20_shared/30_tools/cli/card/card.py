@@ -1,5 +1,5 @@
 """Purpose: card: create, lint, read and update cards (lead / project / task) per contract section 7.
-Usage: python card.py [--root DIR] new|lint|show|list|stats|set|log|state|trim|do|review-header|dispatch|accept|reject|scope|must|checks ...  (writers are dry-run unless --apply; do, review-header in card_do.py; dispatch, accept, reject, scope in card_flow.py; must in card_must.py; checks in card_check.py)
+Usage: python card.py [--root DIR] new|lint|show|list|search|stats|set|log|state|trim|do|review-header|dispatch|accept|reject|scope|must|checks ...  (writers are dry-run unless --apply; do, review-header in card_do.py; dispatch, accept, reject, scope in card_flow.py; must in card_must.py; checks in card_check.py)
 Exit codes: 0 OK | 1 WARN, lint problems, or rejected without writing (bad arguments, card not found, lock timeout, do pre-checks) | 2 FAIL midway (do commit rejected after the card was written, dispatch/accept stopped partway)
 """
 from __future__ import annotations
@@ -60,7 +60,8 @@ USAGE_EXAMPLES = {
     "new": 'python card.py new --kind task --title "…" --short kebab-name --from 20_shared/20_work/scratch/x/content.md --apply',
     "lint": "python card.py lint 20_shared/20_work/cards/L0001_lead.md",
     "show": "python card.py show L0001 --brief",
-    "list": "python card.py list --status doing",
+    "list": "python card.py list --ready",
+    "search": 'python card.py search "關鍵字"',
     "set": "python card.py set L0001 --status review --apply",
     "log": 'python card.py log L0001 "測試 12 passed（證據：pytest 輸出）" --apply',
     "state": 'python card.py state L0001 --now "…" --next "…" --apply',
@@ -540,6 +541,12 @@ def lint_card(path: Path) -> list[str]:
     for k in ("rules", "rules_ref"):
         if k in h and not isinstance(h[k], list):
             probs.append(f"{k} 應為清單 [..]：{h[k]}")
+    # optional: depends (list of card ids, may be empty or absent; list --ready reads it)
+    if "depends" in h and h["depends"] not in ("", None):
+        if not isinstance(h["depends"], list):
+            probs.append(f"depends 應為清單 [L####, …]（可空）：{h['depends']}")
+        else:
+            probs += [f"depends 的卡號格式錯：{d}" for d in h["depends"] if not ID_RE.match(str(d))]
     # optional: skills (list, may be empty or absent)
     if "skills" in h and h["skills"] not in ("", None) and not isinstance(h["skills"], list):
         probs.append(f"skills 應為清單 [..]（可空）：{h['skills']}")
@@ -1106,12 +1113,19 @@ def read_fill_file(path: Path) -> dict:
     return fill
 
 
-def fill_card(text: str, fill: dict) -> str:
+def fill_card(text: str, fill: dict, dod: bool = True) -> str:
+    """dod: keep the template's Done when lines (common Done when defaults) after the given Done when."""
     ct = CardText(text)
+    i, end = ct._span("Done when")
+    defaults = [ln for ln in ct.lines[i + 1:end] if ln.strip() and not ln.lstrip().startswith("<!--")]
+    if not dod:
+        ct.lines[i + 1:end] = [x for x in ct.lines[i + 1:end] if x not in defaults]
+        defaults = []
     for name in FILL_SECTIONS.values():
         if fill.get(name):
             i, end = ct._span(name)
-            ct.lines[i + 1:end] = fill[name].strip("\n").split("\n") + [""]
+            extra = defaults if name == "Done when" else []
+            ct.lines[i + 1:end] = fill[name].strip("\n").split("\n") + extra + [""]
     for item, value in (fill.get("state") or {}).items():
         if value:
             ct.set_state(item, "\n  ".join(x.strip() for x in str(value).strip().split("\n")))
@@ -1189,8 +1203,8 @@ def cmd_new(a, root: Path) -> int:
     if dest is None:
         dest = cards_dir(root) / f"{cid}_{name}.md"
     text = render_card(root, cid=cid, title=a.title, kind=a.kind, drive=a.drive, tier=a.tier, rules=rules)
-    if fill:
-        text = fill_card(text, fill)
+    if fill or a.no_dod:
+        text = fill_card(text, fill, dod=not a.no_dod)
     if not a.apply:
         filled = "、".join(k for k in [*FILL_SECTIONS.values(), "State"] if fill.get(k if k != "State" else "state"))
         out("OK", f"乾跑：會建 {dest}（{cid}，{a.kind}{'；寫入 ' + filled if filled else ''}）；加 --apply 才建")
@@ -1258,6 +1272,9 @@ def cmd_show(a, root: Path) -> int:
     p = find_card(root, a.id)
     fm, body = split_front(p.read_text(encoding="utf-8"))
     c = read_card(p)
+    if a.json:
+        print(json.dumps(card_json(c), ensure_ascii=False))
+        return 0
     print(f"# {p}")
     if a.brief:
         cid = c["head"].get("id") or a.id
@@ -1270,24 +1287,77 @@ def cmd_show(a, root: Path) -> int:
     return 0
 
 
+def card_depends(head: dict) -> list[str]:
+    """Front-matter `depends: [L####, …]` (optional); "" or absent -> []."""
+    v = head.get("depends", [])
+    return [str(x) for x in v] if isinstance(v, list) else []
+
+
+def card_json(c: dict) -> dict:
+    """read_card() result as JSON-ready data (path as str)."""
+    return {"path": str(c["path"]), "head": c["head"], "state": c["state"], "sections": c["sections"]}
+
+
 def cmd_list(a, root: Path) -> int:
-    n = 0
+    heads = []
     for p in all_cards(root):
         try:
-            h = read_card(p)["head"]
+            heads.append((p, read_card(p)["head"]))
         except (OSError, UnicodeDecodeError):
             continue
+    status_of = {str(h.get("id")): h.get("status") for _, h in heads}
+    rows = []
+    for p, h in heads:
         if a.status and h.get("status") != a.status:
             continue
         if a.owner is not None and h.get("owner", "") != a.owner:
             continue
         if a.kind and h.get("kind") != a.kind:
             continue
-        n += 1
-        print(f"{h.get('id', '?')}｜{h.get('kind', '?')}｜{h.get('status', '?')}｜{h.get('owner', '') or '-'}｜"
-              f"{h.get('title', '')}｜{p}")
-    out("OK", f"{n} 張")
+        deps = card_depends(h)
+        # ready: todo, and every depends card exists and is done (unknown id = not ready)
+        if a.ready and (h.get("status") != "todo" or any(status_of.get(d) != "done" for d in deps)):
+            continue
+        rows.append({"id": h.get("id", ""), "kind": h.get("kind", ""), "status": h.get("status", ""),
+                     "owner": h.get("owner", ""), "title": h.get("title", ""), "depends": deps, "path": str(p)})
+    if a.json:
+        print(json.dumps(rows, ensure_ascii=False))
+        return 0
+    for r in rows:
+        print(f"{r['id'] or '?'}｜{r['kind'] or '?'}｜{r['status'] or '?'}｜{r['owner'] or '-'}｜{r['title']}｜{r['path']}")
+    out("OK", f"{len(rows)} 張")
     return 0
+
+
+def cmd_search(a, root: Path) -> int:
+    """Case-insensitive substring over whole card text (head, State, Decisions, Log, Result)."""
+    word = a.text.casefold()
+    hits = []
+    for p in all_cards(root):
+        try:
+            text = p.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        lines = [(n, ln.strip()) for n, ln in enumerate(text.replace("\r\n", "\n").split("\n"), 1)
+                 if word in ln.casefold()]
+        if lines:
+            h = parse_head(split_front(text)[0] or "")
+            hits.append({"id": h.get("id", ""), "status": h.get("status", ""), "title": h.get("title", ""),
+                         "path": str(p), "lines": [{"line": n, "text": t} for n, t in lines]})
+    if a.json:
+        print(json.dumps(hits, ensure_ascii=False))
+        return 0
+    for hit in hits:
+        print(f"{hit['id'] or '?'}｜{hit['status'] or '?'}｜{hit['title']}｜{hit['path']}")
+        for ln in hit["lines"][:a.max_lines]:
+            print(f"  {ln['line']}: {ln['text'][:SEARCH_LINE_CHARS]}")
+        if len(hit["lines"]) > a.max_lines:
+            print(f"  （另 {len(hit['lines']) - a.max_lines} 行）")
+    out("OK", f"{len(hits)} 張含「{a.text}」")
+    return 0
+
+
+SEARCH_LINE_CHARS = 120
 
 
 # only the return action line counts: 退回：…／退回（換人）：…／退回 L####：…, optionally after 1 actor word ("lead 退回：");
@@ -1559,7 +1629,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--drive", default="auto", choices=DRIVES)
     s.add_argument("--from", dest="from_file", help="Markdown 檔：## Goal、## Done when、## Scope、## State 段寫進新卡")
     s.add_argument("--goal")
-    s.add_argument("--done", help="Done when 段")
+    s.add_argument("--done", help="Done when 段；樣板 Done when 的共通預設行接在後面")
+    s.add_argument("--no-dod", action="store_true", help="不附樣板 Done when 的共通預設行")
     s.add_argument("--scope")
     for i in STATE_ITEMS:
         s.add_argument(f"--{i.lower()}", help=f"State 的 {i}")
@@ -1572,11 +1643,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("id")
     s.add_argument("--brief", action="store_true",
                    help="只印 Now、Result 首行與證據等行、審查檔的結論行與編號問題行")
+    s.add_argument("--json", action="store_true", help="印 JSON：path、head、state、sections")
 
     s = sub.add_parser("list", help="列卡")
     s.add_argument("--status", choices=STATUSES)
     s.add_argument("--owner")
     s.add_argument("--kind", choices=KINDS)
+    s.add_argument("--ready", action="store_true", help="只列 todo 且 depends 的卡都 done 的卡")
+    s.add_argument("--json", action="store_true", help="印 JSON 陣列")
+
+    s = sub.add_parser("search", help="全文找卡（檔頭、State、Decisions、Log、Result；不分大小寫）")
+    s.add_argument("text")
+    s.add_argument("--max-lines", type=int, default=3, help="每張卡印幾行命中（預設 3）")
+    s.add_argument("--json", action="store_true", help="印 JSON 陣列（含全部命中行）")
 
     s = sub.add_parser("stats", help="退回率：審過的任務卡中 Log 有退回的比例；強制轉換、不審收件、退回未附審查次數（唯讀）")
     s.add_argument("--since", help="只算 created 在此日（YYYY-MM-DD）以後的卡")
@@ -1634,7 +1713,7 @@ def main(argv: list[str] | None = None) -> int:
     a = build_parser().parse_args(argv)
     try:
         root = a.root.resolve() if a.root else find_root()
-        return {"new": cmd_new, "lint": cmd_lint, "show": cmd_show, "list": cmd_list,
+        return {"new": cmd_new, "lint": cmd_lint, "show": cmd_show, "list": cmd_list, "search": cmd_search,
                 "stats": cmd_stats, "set": cmd_set, "log": cmd_log, "state": cmd_state, "trim": cmd_trim,
                 "do": _card_do().cmd_do, "review-header": _card_do().cmd_review_header,
                 "dispatch": _card_do("card_flow").cmd_dispatch, "accept": _card_do("card_flow").cmd_accept,
