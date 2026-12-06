@@ -623,7 +623,19 @@ def state_over(vals: dict, limits: dict) -> list[str]:
         if cap is not None and len(s) > cap:
             res.append(f"State 的 {item} {len(s)} 字，超出 {len(s) - cap} 字（上限 {cap}）；"
                        f"建議截到 {int(cap * STATE_TRIM_RATIO)} 字：{s[:int(cap * STATE_TRIM_RATIO)]}")
+            res += sentence_cut_hint(item, s, cap)
     return res
+
+
+SENTENCE_ENDS = "。；;"  # card L#### D2: cut at a sentence end instead of mid-word
+
+
+def sentence_cut_hint(item: str, s: str, cap: int) -> list[str]:
+    """1 line with s cut after the last 。 or ； within cap chars; [] when s fits or has none."""
+    if len(s) <= cap:
+        return []
+    i = max(s.rfind(c, 0, cap) for c in SENTENCE_ENDS)
+    return [f"State 的 {item} 建議截點（上限內最後一個句號或分號，{i + 1} 字）：{s[:i + 1]}"] if i >= 0 else []
 
 
 # ---------------------------------------------------------------- trim (move old Decisions / Log lines to a history file)
@@ -1270,7 +1282,9 @@ def cmd_list(a, root: Path) -> int:
     return 0
 
 
-RETURN_RE = re.compile(r"(?<![不未沒無免])退回|(?<!not )\brejected\b", re.I)  # 「不退回」「未退回」不算（卡 L#### D6 b）
+# only the return action line counts: 退回：…／退回（換人）：…／退回 L####：…, optionally after 1 actor word ("lead 退回：");
+# 「收件：退回後補齊」「退回項補完」「不退回」「退回未附審查（」 are not returns (card L#### D1, L#### D6 b)
+RETURN_RE = re.compile(r"^(?:\S+ )?退回(?:[：:（(]|\s+L\d+)|^(?:(?!not\b)\S+ )?rejected\b", re.I)
 REVIEWED_RE = re.compile(r"審完|收件|退回|\b(?:reviewed|accepted|rejected)\b", re.I)
 
 
@@ -1303,7 +1317,8 @@ def cmd_stats(a, root: Path) -> int:
         texts = [t for _, t in log_lines(c)]
         hist = cards_dir(root) / "history" / ("_" + p.name)
         if hist.is_file():
-            texts += [ln for ln in hist.read_text(encoding="utf-8", errors="replace").split("\n") if TS_RE.match(ln)]
+            texts += [TS_RE.sub("", ln, count=1).strip() for ln in hist.read_text(encoding="utf-8", errors="replace").split("\n")
+                      if TS_RE.match(ln)]
         exception_counts([t for _, t in log_lines(c)], exc)
         n_ret = sum(1 for t in texts if RETURN_RE.search(t))
         rv = (cards_dir(root) / "reviews" / f"{h.get('id', '')}.md").is_file() or any(REVIEWED_RE.search(t) for t in texts)

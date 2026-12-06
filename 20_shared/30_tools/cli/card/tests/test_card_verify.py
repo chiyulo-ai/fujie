@@ -94,6 +94,21 @@ def test_stats_not_return(root, capsys):
     assert card.RETURN_RE.search("lead 退回：補 D3")
 
 
+def test_stats_counts_only_return_action_lines(root, capsys):
+    """Card L#### D1: 「收件：退回後補齊」「退回項補完」 are not returns; L#### was counted 3, really 1."""
+    a = new_task(root, "d")
+    a.write_text(a.read_text(encoding="utf-8").replace("## Result", "2026-12-05 02:37 退回：補來源\n"
+                 "2026-12-05 02:42 退回項補完，狀態 review\n2026-12-05 02:43 收件（lead83）：退回後補齊\n## Result"),
+                 encoding="utf-8")
+    capsys.readouterr()
+    assert run(root, "stats") == 0
+    assert "審過 1 張，退回過 1 張（退回率 100%），退回 1 次" in capsys.readouterr().out
+    for t in ("退回 L0642：補", "退回（換人）：x", "lead 退回：補 D3", "rejected: x"):
+        assert card.RETURN_RE.search(t), t
+    for t in ("收件：退回後補齊", "退回項補完", "退回未附審查（x）", "not rejected", "審完，不退回"):
+        assert not card.RETURN_RE.search(t), t
+
+
 def test_paths_use_forward_slash(root):
     """F070/F071 (L####): printed repo paths and the dispatch command use '/', valid on every OS."""
     import card_check

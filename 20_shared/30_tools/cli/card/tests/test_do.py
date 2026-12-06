@@ -238,6 +238,21 @@ def test_other_long_item_does_not_block_decision_or_log(root, capsys):
     assert "使用者：照做" in c["sections"]["Decisions"] and card.log_lines(c)[-1][1] == "記"
 
 
+def test_next_over_limit_prints_sentence_cut(root, capsys):
+    """Card L#### D2: besides the 90% cut, print a cut after the last 。 or ； within the cap; written and already-long items."""
+    p = new_task(root)
+    nxt = "甲" * 500 + "。" + "乙" * 50 + "；" + "丙" * 100
+    assert run(root, "do", p.stem.split("_")[0], "--next", nxt, "--apply") == 1
+    o = capsys.readouterr().out
+    assert "State 的 Next 建議截點（上限內最後一個句號或分號，552 字）：" + nxt[:552] + "\n" in o
+    card.edit_card(p, lambda ct: ct.set_state("Next", nxt), True)
+    assert run(root, "do", p.stem.split("_")[0], "--log", "記", "--apply") == 0
+    o = capsys.readouterr().out
+    assert "WARN State 的 Next 建議截點（上限內最後一個句號或分號，552 字）：" + nxt[:552] in o
+    assert card.sentence_cut_hint("Next", "x" * 700, 600) == [] and card.sentence_cut_hint("Next", "x。", 600) == []
+    assert card.SENTENCE_ENDS == "。；;"
+
+
 def test_state_over_constants():
     assert card.STATE_TRIM_RATIO == 0.9
     assert card.state_over({"Now": "x" * 11}, {"now": 10}) == ["State 的 Now 11 字，超出 1 字（上限 10）；建議截到 9 字：" + "x" * 9]
@@ -375,17 +390,27 @@ def test_ignored_add_rejected_before_write(root, capsys):
     assert "--add 在 .gitignore 排除範圍，git 不收：scratch/r.md" in o and "沒有變更" not in o
 
 
-def test_add_folder_rejected_before_write(root, capsys):
-    """Card L#### row 12: --add <folder> takes every changed file under it (6eb4c8a6); FAIL, rc 1, nothing written."""
+def test_add_folder_expands_to_changed_files(root, capsys):
+    """Card L#### D3 (replaces L#### row 12 refusal): --add <folder> takes only its git-changed files and lists them;
+    a folder with no changed file is refused, rc 1, nothing written."""
     p = new_task(root)
     (root / "tool").mkdir()
-    (root / "tool" / "a.py").write_text("x\n", encoding="utf-8")
+    (root / "tool" / "same.py").write_text("s\n", encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "init:x-z")
     before, n = p.read_bytes(), head_count(root)
     rc = run(root, "do", p.stem.split("_")[0], "--log", "x", "--add", "tool", "--commit", "docs:cards-x", "--apply")
     o = capsys.readouterr().out
     assert rc == 1, o
-    assert "--add 是目錄，只收檔" in o and "tool" in o and "未動檔" in o
+    assert "FAIL --add 目錄內沒有 git 改動的檔：tool" in o and "未動檔" in o
     assert p.read_bytes() == before and head_count(root) == n
+    (root / "tool" / "a.py").write_text("x\n", encoding="utf-8")
+    rc = run(root, "do", p.stem.split("_")[0], "--log", "x", "--add", "tool", "--commit", "docs:cards-x", "--apply")
+    o = capsys.readouterr().out
+    assert rc == 0, o
+    assert "--add 目錄 tool 展開為 1 個改動檔：tool/a.py" in o
+    files = git(root, "show", "--name-only", "--format=", "HEAD")[1].split()
+    assert "tool/a.py" in files and "tool/same.py" not in files
 
 
 def test_commit_missing_add_file_fails(root, capsys, monkeypatch):

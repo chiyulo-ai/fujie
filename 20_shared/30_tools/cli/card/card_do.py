@@ -367,6 +367,20 @@ def cmd_do(a, root: Path) -> int:
         if not q.exists():
             probs.append(f"--add 找不到：{q}")
             continue
+        if q.is_dir():
+            # card L#### D3: a folder expands to its git-changed files, listed so another card's file is visible (L#### row 12)
+            rel = rel_posix(root, q)
+            files = dirty(root, [rel])
+            if not files:
+                probs.append(f"--add 目錄內沒有 git 改動的檔：{rel}")
+                continue
+            C.out("OK", f"--add 目錄 {rel} 展開為 {len(files)} 個改動檔：{'、'.join(files)}")
+            for f in files:
+                fq = (root / f).resolve()
+                if not fq.is_file() or fq == p.resolve() or fq in adds:
+                    continue
+                (skipped if not explicit and other_card(root, fq, p) else adds).append(fq)
+            continue
         if not explicit and other_card(root, q, p):
             skipped.append(q)
             continue
@@ -433,8 +447,12 @@ def cmd_do(a, root: Path) -> int:
             C.out("FAIL", x)
         C.out("FAIL", "未動檔")
         return 1
+    old_state = C.read_card(p)["state"] if keep_long else {}
     for x in keep_long:
         C.out("WARN", f"{x}（本次沒改這欄，不擋）")
+        item = STATE_LONG_RE.match(x).group(1)
+        for h in C.sentence_cut_hint(item, C.one_line(old_state.get(item, "")), limits.get(item.lower(), 0)):
+            C.out("WARN", h)
     for q in skipped:
         C.out("WARN", f"略過別張卡 {rel_posix(root, q)}：do 只提交自己的卡與 --add 的檔（a2-F18）；"
                       f"確定要一起提交改用 --add-card {rel_posix(root, q)}")
