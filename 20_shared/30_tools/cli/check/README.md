@@ -37,10 +37,11 @@ status: draft
 - 呼叫別的工具（檔不存在報 SKIP）：`denylist`（denylist.py check）、`bundles`（bundle.py <6 種組合> --check）、`bundle-triggers`（config.json `bundle_triggers.groups` 的組合（預設 lead、sub-lead）：每份規章不是開場就給（core、partial、brief、type_core），就是 on_demand 寫到該檔或該卷資料夾，否則列 WARN；不呼叫 bundle.py）、`source-card`（library.py check）、`library-index`（library.py index 乾跑，會更新就 FAIL）、`settings-ref` 也跑 settings.py check。
 
 ## 提交前
-`git-hooks/pre-commit`：gitleaks 掃暫存區（`gitleaks git --pre-commit --staged`，`.gitleaks.toml`），過了跑 `check.py --precommit --strict`。`git-hooks/commit-msg`：`check.py --commit-msg`。git 直接跑，不經 pre-commit 框架：框架提交前把未暫存的改動收成 patch 並 `git checkout -- .`，別的 session 這段時間讀到 HEAD 內容（卡 L####、L####）。
-- 安裝（根目錄，1 次）：`git config core.hooksPath 20_shared/30_tools/cli/check/git-hooks`。驗：`git config --get core.hooksPath` 印這個路徑。
-- 退路（回到 pre-commit 框架）：`git config --unset core.hooksPath`。`.git/hooks/pre-commit`、`commit-msg` 是框架裝的，unset 後就生效；不在了就再跑 `pre-commit install --hook-type pre-commit --hook-type commit-msg`（裝前要先 unset，設著 `core.hooksPath` 時框架拒裝）。根目錄 `.pre-commit-config.yaml` 留著當退路與手動全查（`pre-commit run --all-files`）。
-- 輸出：只有 gitleaks 的 3 行 `INF` 與 check 的 WARN、FAIL 行，沒有框架的 `Passed` 行。
+安裝路徑只有 1 條：pre-commit 框架，照根目錄 `.pre-commit-config.yaml`：gitleaks 掃暫存區（`.gitleaks.toml`）、`check.py --precommit --strict`、`check.py --commit-msg`。
+- 安裝（根目錄，1 次）：`pre-commit install --hook-type pre-commit --hook-type commit-msg`。驗：`.git/hooks/pre-commit`、`.git/hooks/commit-msg` 存在；提交時印 3 行 `Passed`。
+- 手動全查：`pre-commit run --all-files`。
+- 替代（多 session 同時提交時才用）：`git config core.hooksPath 20_shared/30_tools/cli/check/git-hooks`，git 直接跑 `git-hooks/pre-commit`、`commit-msg` 兩支腳本，內容同上。理由：框架提交前把未暫存的改動收成 patch 並 `git checkout -- .`，別的 session 這段時間讀到 HEAD 內容。腳本版只印 gitleaks 的 3 行 `INF` 與 check 的 WARN、FAIL 行；gitleaks 擋下時不再跑 check。退回框架：`git config --unset core.hooksPath`（設著時框架拒裝）。
+- 測試：`tests/test_git_hooks.py` 兩條都在暫存 repo 實跑。
 - 沒擋的：純 `git commit`（不帶路徑）跑 hook 時不鎖 `index.lock`，別的 session 這時 `git add` 的檔會一起進這筆提交（卡 L#### D2 重現）。
 
 ## 測試

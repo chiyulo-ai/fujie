@@ -1,6 +1,7 @@
-"""git-hooks/pre-commit, commit-msg (card L####): run in a temp repo via core.hooksPath; nothing outside tmp_path is written."""
+"""Commit hooks in a temp repo, both ways: `pre-commit install` (the install path) and core.hooksPath to git-hooks/ (alternative); nothing outside tmp_path is written."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -35,8 +36,10 @@ SH = find_sh()
 
 
 def git(repo: Path, *a: str, check: bool = True) -> subprocess.CompletedProcess:
+    # PRE_COMMIT_HOME inside tmp_path: the framework's cache stays out of the user's home
+    env = {**os.environ, "PRE_COMMIT_HOME": str(repo.parent / "pre-commit-home")}
     return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@example.invalid", "-c", "user.name=t", *a],
-                          capture_output=True, check=check)
+                          capture_output=True, check=check, env=env)
 
 
 def w(repo: Path, rel: str, data: bytes | str) -> None:
@@ -45,8 +48,9 @@ def w(repo: Path, rel: str, data: bytes | str) -> None:
     p.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
 
 
-@pytest.fixture
-def repo(tmp_path: Path) -> Path:
+@pytest.fixture(params=["pre-commit", "hooksPath"])
+def repo(request, tmp_path: Path) -> Path:
+    """G11: `pre-commit install` is the one install path (INSTALL step); core.hooksPath is the documented alternative."""
     # missing tools fail, not skip: a skipped run would hide that the fake-secret test never ran (review L####)
     assert shutil.which("gitleaks"), "gitleaks not on PATH"
     assert SH, "sh not found (PATH or Git for Windows bin/sh.exe)"
@@ -69,9 +73,24 @@ def repo(tmp_path: Path) -> Path:
         w(r, f"{CHECK_REL}/git-hooks/{n}", (TOOL / "git-hooks" / n).read_bytes())
     git(r, "init", "-q")
     git(r, "add", "-A")
+    shutil.copy2(ROOT / ".pre-commit-config.yaml", r / ".pre-commit-config.yaml")
+    # the framework stashes unstaged edits through git; without the pack's `* -text` autocrlf turns them into CRLF
+    shutil.copy2(ROOT / ".gitattributes", r / ".gitattributes")
+    git(r, "add", "-A")
     git(r, "commit", "-q", "-m", "init:x-y", "--no-verify")
-    git(r, "config", "core.hooksPath", f"{CHECK_REL}/git-hooks")
+    if request.param == "hooksPath":
+        git(r, "config", "core.hooksPath", f"{CHECK_REL}/git-hooks")
+    else:
+        assert shutil.which("pre-commit"), "pre-commit not on PATH (pip install pre-commit)"
+        env = {**os.environ, "PRE_COMMIT_HOME": str(tmp_path / "pre-commit-home")}
+        p = subprocess.run(["pre-commit", "install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"],
+                           cwd=r, capture_output=True, env=env)
+        assert p.returncode == 0, p.stdout + p.stderr
     return r
+
+
+def uses_hooks_path(repo: Path) -> bool:
+    return git(repo, "config", "--get", "core.hooksPath", check=False).returncode == 0
 
 
 def commit(repo: Path, msg: str = GOOD_MSG) -> subprocess.CompletedProcess:
@@ -101,7 +120,9 @@ def test_fake_secret_blocked(repo):
     r = commit(repo)
     assert r.returncode != 0 and head(repo) == old
     out = r.stdout + r.stderr
-    assert b"leaks found: 1" in out and b"[check]" not in out  # gitleaks stopped it before check.py ran
+    assert b"leaks found: 1" in out
+    if uses_hooks_path(repo):
+        assert b"[check]" not in out  # the script stops at gitleaks; the framework runs every hook and fails after
 
 
 def test_secret_only_in_worktree_not_blocked(repo):

@@ -26,4 +26,6 @@ def test_gone_predecessor_is_skip_exit_0(root, capsys, apply):
     C.edit_card(p, lambda ct: (ct.set_head("owner", "s-new"), ct.set_head("previous", "s-old")), True)
     a = argparse.Namespace(name="s-old", card=str(p), as_="s-new", apply=apply)
     assert S.stop(a, root, lister=lambda: [], killer=lambda procs, pid: pytest.fail("no kill"), self_pid=1) == 0
-    assert "[session-stop] SKIP s-old 的行程已不在" in capsys.readouterr().out
+    o = capsys.readouterr().out
+    assert "[session-stop] SKIP s-old 的行程已不在" in o
+    assert "非 Claude agent 請手動關" in o  # W06

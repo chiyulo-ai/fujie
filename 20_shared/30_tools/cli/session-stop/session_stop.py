@@ -415,7 +415,9 @@ def stop(a, root: Path, lister=list_processes, killer=kill_tree, self_pid: int |
     if not any(is_claude(x) and session_name(x["cmd"]) == a.name for x in procs):
         # a permitted target whose process is gone needs no stop; SKIP so handoff chains go on
         done = closed_card_of(root, a.name)
-        out("SKIP", f"{a.name} 的行程已不在（{f'卡 {done} 已 done' if done else why}）；不用關")
+        # W06: only Claude Code processes are matched; other agents' sessions must be closed by hand
+        out("SKIP", f"{a.name} 的行程已不在或不是 Claude 行程（{f'卡 {done} 已 done' if done else why}）；"
+                    f"Claude 不用關，非 Claude agent 請手動關")
         if a.apply:
             clear_after_stop(cp, c, a.name)
         return 0
