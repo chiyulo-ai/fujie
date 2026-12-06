@@ -45,6 +45,12 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - `bundle.py`：notes 檔不存在且沒裝 Claude Code 層時印 `SKIP`、不算警告，判法用 `check.py` 的 `agent_layer_installed`（1 處定義）；裝了層卻缺 notes 仍 WARN；補 2 個測試。原因：只裝本包時 notes 在 fujie-claude-code，必然不存在，`check.py` bundles 每次報 WARN 屬預期狀況。
 - `20_shared/30_tools/cli/check/warn-baseline.json` 重設：co-header 8、bundles 4 清為 0，只剩 readme-drift 6（只加檔頭標籤的那次提交沒改各工具 README，最近 20 個提交滾出後消失）。原因：清完 WARN 後基準仍是舊數，新 WARN 會被蓋住。
 - `docs/index.zh-TW.html`：規章各檔重點改每檔 1 句中文，註記改為「條文原文仍是英文」；補漏列的 `public-product.md`（commit 9b06103）。原因：中文頁原本放英文 Brief，中文讀者看不懂。
+- `card.py` 同步維護者版：accept、dispatch 寫入前把關；新增 `scope` 子指令；reject 送通知；stats 計退回次數；`do --add` 目錄展開、指到別張卡改 FAIL；lint 查卡號；`state --value`；檢查卡歸屬改看派工行；README 補 checks 段 pending 卡歸屬（commit 137809c、da32ec8、3fd43f7、e3f97cf、6083686、cfd4af2、e3c0b4f、1c72bc2）。原因：交件把關落後維護者版。
+- `handoff.py`：check 擋 Running 列到已 done 的卡；`--next-from` 超長時截斷並附全文；takeover 的 `--next` 省略時用卡上 Next；README 第 1 步去重（commit e4f53f6、f445284）。原因：交棒時 Running 殘留已結案的卡、Next 過長或要重打。
+- `patch-stage` 新增 `paste`：只把對現行樹 check 過的 patch 寫進貼上檔（commit 3ab6dcb）。原因：一次交多份 patch 時 HEAD 已前進，部分 patch 貼上才失敗。
+- `backup` skill 補還原步驟（commit 67ad612）。原因：原本只寫怎麼備份，沒寫怎麼還原。
+- `check.py` readme-drift 新增 `ignore_commits` 忽略清單，每筆要附理由、hash 至少 7 字；登記只改 bundle 快取的提交；`warn-baseline.json` 重設為 0 項（commit 7d71e6c、d691d23、e17c4b3）。原因：只改檔頭註解等不需改 README 的提交一直列 WARN，要等 20 個提交滾出才消。
+- `bundle.py`：判斷是否裝 Claude Code 層時，同一路徑的 `check.py` 只載入 1 次（commit 5e833d5）。原因：原本每次判斷都重新執行整份 `check.py`。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。
