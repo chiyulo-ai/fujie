@@ -37,7 +37,7 @@ A typical day: start the lead and say what you want in a sentence or two. The le
 ## 選配：Claude Code 層 Optional Claude Code layer
 本包單獨能跑：規章、設定表、工具、skill、測試都在。Claude Code 專屬的部分另成第 3 包 [fujie-claude-code](https://github.com/chiyulo-ai/fujie-claude-code)：啟動器、hooks、看門 `cli/watch/`、Claude Code 設定表 `10_rulebook/50_settings/agents/claude-code/`、`.claude/settings.json`。
 用 Claude Code 才裝：先照「安裝細節」裝好本包、跑完測試，再照第 3 包 README 的「選配安裝」疊上去。不用 Claude 見「用別家 AI」。
-沒裝第 3 包時，規章與設定表裡指到 `claude-code.*`、`20_shared/10_agents/claude-code/` 的地方是懸空的參照；`settings.py check` 對這些印 WARN（廠商層未裝），不算 FAIL。
+沒裝第 3 包時，規章與設定表裡指到 `claude-code.*`、`20_shared/10_agents/claude-code/` 的地方是懸空的參照；`settings.py check` 對這些每個廠商印 1 行 SKIP（廠商層未裝），不算 FAIL，摘要仍標 OK。
 `check.py` 沒裝第 3 包時固定 3 項 FAIL：`enforcement-registry`（指到第 3 包的 hooks）、`launch-settings`、`denylist`（讀不到角色設定檔）；這 3 項是預期，其餘 0 FAIL 就算過。疊上第 3 包後全部 0 FAIL。pre-commit 用的 `check.py --precommit --strict` 不含這 3 項，照常能 commit。
 Without the third pack, `check.py` always reports 3 FAILs (`enforcement-registry`, `launch-settings`, `denylist`); they are expected. With the third pack installed it reports 0 FAIL.
 
