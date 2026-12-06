@@ -288,8 +288,8 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
   <tbody>
     <tr><th scope="row"><code>architecture.md</code> 架構</th><td>依賴單向：專案、skill → 共用元件 → 外部套件；反過來就抽成元件。</td></tr>
     <tr><th scope="row"><code>backend.md</code> 後端</th><td>不常駐：做完就停；要常駐是紅線。</td></tr>
-    <tr><th scope="row"><code>code.md</code> 程式碼</th><td>檔頭寫用途、用法、結束碼；輸出 `[工具] OK｜WARN｜FAIL｜STOP｜SKIP`。</td></tr>
-    <tr><th scope="row"><code>delivery.md</code> 交付</th><td>每個專案有固定的建置、執行、測試指令，寫在 `spec.json`；依賴釘版本。</td></tr>
+    <tr><th scope="row"><code>code.md</code> 程式碼</th><td>檔頭寫用途、用法、結束碼；輸出 <code>[工具] OK｜WARN｜FAIL｜STOP｜SKIP</code>。</td></tr>
+    <tr><th scope="row"><code>delivery.md</code> 交付</th><td>每個專案有固定的建置、執行、測試指令，寫在 <code>spec.json</code>；依賴釘版本。</td></tr>
     <tr><th scope="row"><code>frontend.md</code> 前端</th><td>不靠說明文字也會用；層次靠留白、字重、對齊。</td></tr>
     <tr><th scope="row"><code>testing.md</code> 測試</th><td>元件要能單獨測；測試資料只用測試自己建的，不用真資料。</td></tr>
   </tbody>
@@ -301,10 +301,10 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
   <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>formats.md</code> 格式</th><td>文字用 Markdown（含 front matter），結構資料用 JSON、CSV，資料庫用 SQLite；開放格式優先。</td></tr>
-    <tr><th scope="row"><code>lifecycle.md</code> 生命週期</th><td>刪除一律進垃圾桶夾 `20_shared/90_trash/`，可還原；只有使用者清垃圾桶。</td></tr>
+    <tr><th scope="row"><code>lifecycle.md</code> 生命週期</th><td>刪除一律進垃圾桶夾 <code>20_shared/90_trash/</code>，可還原；只有使用者清垃圾桶。</td></tr>
     <tr><th scope="row"><code>naming.md</code> 命名</th><td>資料夾名、檔名、識別字、設定鍵用英文；程式檔照各語言慣例。</td></tr>
     <tr><th scope="row"><code>placement.md</code> 放置</th><td>每樣東西只有 1 個位置，照歸屬放。</td></tr>
-    <tr><th scope="row"><code>secrets.md</code> 機密</th><td>金鑰與憑證只放 `20_shared/40_identity/`；AI 不讀、不印、不摘要、不外送金鑰內容。</td></tr>
+    <tr><th scope="row"><code>secrets.md</code> 機密</th><td>金鑰與憑證只放 <code>20_shared/40_identity/</code>；AI 不讀、不印、不摘要、不外送金鑰內容。</td></tr>
     <tr><th scope="row"><code>sources.md</code> 來源</th><td>查證要打開原頁讀過；記完整網址與日期。</td></tr>
   </tbody>
 </table>
@@ -319,7 +319,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
     <tr><th scope="row"><code>documents.md</code> 文件</th><td>格式定義 1 次；每份文件只改內容。</td></tr>
     <tr><th scope="row"><code>machines.md</code> 機器</th><td>每台機器 1 套機器規則：用途、shell、路徑、電源、更新；每台只跑 1 種 shell。</td></tr>
     <tr><th scope="row"><code>menu-page.md</code> 選單頁</th><td>規則在上、畫面在下；規則編號，寫條件、動作、例外，每條都能檢查。</td></tr>
-    <tr><th scope="row"><code>public-product.md</code></th><td>給別人用的產品的義務：授權、個資、無障礙、商店政策；適用哪些照專案定義的 `audience`。</td></tr>
+    <tr><th scope="row"><code>public-product.md</code> 公開產品</th><td>給別人用的產品的義務：授權、個資、無障礙、商店政策；適用哪些照專案定義的 <code>audience</code>。</td></tr>
     <tr><th scope="row"><code>report-page.md</code> 報表頁</th><td>只在使用者要看證據才能決定、或主動要時才做；選項 4 個以下用文字。</td></tr>
     <tr><th scope="row"><code>research.md</code> 研究</th><td>選型與採購先列候選：名稱、價格、規格、完整網址；結論在前，證據在後。</td></tr>
   </tbody>
