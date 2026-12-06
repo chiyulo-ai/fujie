@@ -12,6 +12,7 @@ status: draft
 - `python safe_delete.py --list-file <清單檔> --reason <一句> [--apply]`（UTF-8，可帶 BOM；1 行 1 路徑；空行與 `#` 開頭略過）
 - `python safe_delete.py clear --older-than <天> [--apply]`：清掉早於 N 天的日期夾。只給使用者用（清垃圾由使用者做）。
 - 預設乾跑，`--apply` 才搬或清。`--reason` 必填。
+- 搬的 `--apply` 跑完在最後 1 行前多印 `OK 垃圾夾 20_shared/90_trash/ 共 <n> GiB`；量不到只印 WARN，不影響結束碼。
 - 輸出 `[safe-delete] OK｜WARN｜FAIL｜STOP …`。結束碼：0 全成｜1 有拒或敗、參數錯｜2 中途失敗（log 寫不進、搬後比對不符）。
 
 ## 拒

@@ -28,6 +28,15 @@ $r = Run @('-Page', $page, '-Out', $png, '-Width', '50');              Check '�
 $r = Run @('-Page', $page, '-Out', $png, '-EdgePath', (Join-Path $Tmp 'no.exe')); Check '無 Edge 拒 1' ($r.Code -eq 1)
 Check '拒後未產檔' (-not (Test-Path -LiteralPath $png))
 
+# Same lookup as browser-driver/playwright-entry.mjs (env override, else bundled node_modules)
+$pwEntry = if ($env:DSH_PLAYWRIGHT_ENTRY) { $env:DSH_PLAYWRIGHT_ENTRY } else {
+    Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent) 'components\browser-driver\node_modules\playwright\index.mjs'
+}
+if (-not (Test-Path -LiteralPath $pwEntry -PathType Leaf)) {
+    Write-Output "[page-shot.test] SKIP 實截各項（browser-driver 未 npm install，找不到 $pwEntry）"
+    exit ([int]($fail -gt 0))
+}
+
 $r = Run @('-Page', $page, '-Out', $png, '-Width', '640', '-Height', '480')
 Check '實截 0' ($r.Code -eq 0 -and $r.Text -match '\[page-shot\] OK')
 $ok = $false

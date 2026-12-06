@@ -16,7 +16,7 @@ description: headless Edge 截頁面 PNG（視窗 1 張或整頁切段），供 
 ## 用法
 - `pwsh -NoProfile -File 20_shared\30_tools\cli\page-shot\Save-PageShot.ps1 -Page <絕對路徑|網址> -Out <png 絕對路徑> [-Width 1280] [-Height 900] [-WaitSelector <css>] [-WaitGone <css>] [-WaitMs 0] [-FullPage [-SegmentHeight 1600] [-Overlap 80] [-MaxSegments 20]] [-Force]`
 - 等資料載入（儀表板）：`pwsh -NoProfile -File 20_shared\30_tools\cli\page-shot\Save-PageShot.ps1 -Page "http://127.0.0.1:47888/#/cards" -Out <png 絕對路徑> -WaitGone ".state.loading" -WaitMs 300`
-- 測：`pwsh -NoProfile -File 20_shared\30_tools\cli\page-shot\tests\Save-PageShot.test.ps1 -Tmp <scratch 新夾絕對路徑>`（每次給不存在的新夾；會開真瀏覽器）
+- 測：`pwsh -NoProfile -File 20_shared\30_tools\cli\page-shot\tests\Save-PageShot.test.ps1 -Tmp <scratch 新夾絕對路徑>`（每次給不存在的新夾；會開真瀏覽器）；browser-driver 未 `npm install` 時參數拒收項照跑、實截各項印 SKIP 附原因，結束碼不變
 
 ## 參數
 - `-Page`：存在的絕對路徑或 http(s) 網址

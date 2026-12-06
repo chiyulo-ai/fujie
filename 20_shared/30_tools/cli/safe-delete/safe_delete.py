@@ -178,6 +178,29 @@ def dest_for(trash: Path, rel: str, full: Path, now: datetime) -> Path:
     return dest
 
 
+def tree_bytes(top: Path) -> int:
+    """Total size of regular files under top; symlinks and junctions are not followed. Raises OSError."""
+    def fail(e: OSError) -> None:
+        raise e
+    total = 0
+    for d, _, names in os.walk(top, onerror=fail):
+        for n in names:
+            st = os.lstat(os.path.join(d, n))
+            if stat.S_ISREG(st.st_mode):
+                total += st.st_size
+    return total
+
+
+def report_trash_size(trash: Path) -> None:
+    # Informational only; a failed measurement never changes the exit code
+    try:
+        if not trash.is_dir():
+            raise OSError(f"不是資料夾：{trash}")
+        emit("OK", f"垃圾夾 {TRASH_REL}/ 共 {tree_bytes(trash) / 1024 ** 3:.2f} GiB")
+    except OSError as e:
+        emit("WARN", f"量不到垃圾夾大小：{' '.join(str(e).split())}")
+
+
 def read_list_file(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8-sig")
     return [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
@@ -326,6 +349,8 @@ def main(argv: list[str] | None = None, root: Path | None = None, cwd: Path | No
             else:
                 emit("FAIL", f"敗 {raw}：{msg}")
             bad += 1
+    if a.apply:
+        report_trash_size(trash)
     emit("FAIL" if bad else "OK", f"成 {good}、敗 {bad}" + ("" if a.apply else "（乾跑；加 --apply 才搬）"))
     if mismatch:
         return 2

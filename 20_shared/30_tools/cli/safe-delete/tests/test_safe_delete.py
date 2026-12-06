@@ -229,3 +229,29 @@ def test_move_failure_logs_fail_line(root, capsys, monkeypatch):
     code, out = call(root, capsys, str(root / "30_workspace/locked.txt"), "--reason", "t", "--apply")
     assert code == 1 and "搬中已記" in out[0]
     assert "\t敗\t30_workspace/locked.txt\t" in (root / "20_shared/90_trash/delete.log").read_text(encoding="utf-8")
+
+
+# --apply prints the trash total; measurement failure is WARN only (tmp root, never the real trash)
+def test_apply_prints_trash_size(root, capsys):
+    w(root / "20_shared/90_trash/20200101/old.bin", "x" * 2048)
+    f = w(root / "30_workspace/p/one.txt", "abc")
+    code, out = call(root, capsys, str(f), "--reason", "t", "--apply")
+    assert code == 0 and out[-1] == "[safe-delete] OK 成 1、敗 0"
+    assert out[-2] == "[safe-delete] OK 垃圾夾 20_shared/90_trash/ 共 0.00 GiB"
+    assert sd.tree_bytes(root / "20_shared/90_trash") == 2048 + 3 + (root / "20_shared/90_trash/delete.log").stat().st_size
+
+
+def test_dry_run_prints_no_trash_size(root, capsys):
+    f = w(root / "30_workspace/p/one.txt")
+    code, out = call(root, capsys, str(f), "--reason", "t")
+    assert code == 0 and not any("垃圾夾" in ln and "GiB" in ln for ln in out)
+
+
+def test_trash_size_failure_is_warn_only(root, capsys, monkeypatch):
+    def boom(_top):
+        raise OSError("拒絕存取")
+    monkeypatch.setattr(sd, "tree_bytes", boom)
+    f = w(root / "30_workspace/p/one.txt")
+    code, out = call(root, capsys, str(f), "--reason", "t", "--apply")
+    assert code == 0 and out[-1] == "[safe-delete] OK 成 1、敗 0"
+    assert out[-2] == "[safe-delete] WARN 量不到垃圾夾大小：拒絕存取"
