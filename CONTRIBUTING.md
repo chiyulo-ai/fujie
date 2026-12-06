@@ -11,6 +11,13 @@ Issues and pull requests are welcome in Chinese or English. Describe what you di
 - 1 人維護，不承諾時程；會讀每個 issue，但不保證回應時間。
 - Maintained by one person; no schedule promised. Every issue is read; response time is not guaranteed.
 
+## 同步紀錄 Sync record
+- 本包從維護者自用的私有工作區匯出；上次整包匯出：2026-12-04（commit `2091ef6`）。之後的改動在本 repo 逐筆提交，見 `CHANGELOG.md`。
+- This package is exported from the maintainer's private workspace; last full export 2026-12-04 (commit `2091ef6`). Later changes are committed here one by one; see `CHANGELOG.md`.
+- 匯出時刻意剝除（依維護者的公開白名單）：個人區與公司區內容、實際工作卡與紀錄、額度讀數、金鑰與身分、本機設定與備份、碰憑證的工具、個人用途的 skill、上游授權未核的 skill、未清乾淨的試驗功能、只測已移除功能的測試。真實畫面錄製的測試樣本換成合成值。
+- Deliberately stripped on export (per the maintainer's public whitelist): personal and company areas, real task cards and records, usage readings, keys and identity, machine settings and backups, credential tools, personal-use skills, skills with unverified upstream licenses, unfinished experimental features, and tests for removed features. Recorded screen samples were replaced with synthetic values.
+- 所以本包少了這些檔是刻意的，不是漏掉；要回報缺檔請先對照上一行。Missing files in these categories are intentional.
+
 ## 回報問題 Reporting a problem
 - 用 issue 範本：Bug 回報、建議。Use the issue templates (bug report, suggestion).
 - 附上：作業系統、用哪家 AI、哪一包（`fujie`、`fujie-claude-code`、`fujie-skeleton`）、`check.py` 輸出。
