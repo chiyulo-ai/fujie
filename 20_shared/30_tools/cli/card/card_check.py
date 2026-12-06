@@ -28,10 +28,13 @@ RUN_SEP = "；"
 # card L#### D1: rule 4b (stop_gate reads `checks --json`) no longer asks for a check card when the problem is handled
 # Chinese and English labels both match (card L####)
 WAIT_RE = re.compile(r"待使用者|等\s*L\d{4}|waiting on (?:user|L\d{4})", re.I)
-DISPOSE_RE = re.compile(r"處置|不另?開檢查卡|\bresolved\b|no check card", re.I)
+# card L####: 「已轉 L#### 處理 L####」 hands the card to a sub-lead; L#### was still dispatched
+DISPOSE_RE = re.compile(r"處置|不另?開檢查卡|免開|轉給?\s*L\d{4}|\bresolved\b|no check card|handed to L\d{4}", re.I)
 REJECT_LOG = ("退回：", "rejected:", "Rejected:")
 LOG_TIME_RE = re.compile(r"^\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})")
 REVIEW_DIR_REL = Path("20_shared") / "20_work" / "cards" / "reviews"
+# card L####: the dispatch line `card.py dispatch` writes on the worker card names the dispatching lead card
+DISPATCH_RE = re.compile(r"派工（([A-Z]\d{4,})[\s）]")
 
 
 def add_parser(sub) -> None:
@@ -173,10 +176,22 @@ def mark_dispatched(path: Path, new_id: str, key: str) -> None:
     C.edit_card(path, fn, True)
 
 
+def dispatcher(c: dict) -> str:
+    """Id of the lead card that dispatched this read card (last 派工 Log line), '' when none."""
+    ids = DISPATCH_RE.findall(c["sections"].get("Log", ""))
+    return ids[-1] if ids else ""
+
+
 def candidates(root: Path, lead: Path) -> list[Path]:
-    """Cards on the lead card's Running plus every card marked checked_by: pending."""
+    """Cards on the lead card's Running plus cards marked checked_by: pending that this lead card dispatched.
+    Card L####: a pending card dispatched by sub-lead L#### was asked of L#### and the main lead;
+    a pending card with no 派工 line goes to the main lead only."""
     out: list[Path] = []
-    run = C.read_card(lead)["state"].get("Running") or ""
+    lc = C.read_card(lead)
+    lid = lc["head"].get("id") or lead.stem.split("_")[0]
+    # not find_lead(): it returns the caller's own card under AI_CARD; main vs sub-lead by short name as card_flow
+    is_main = lc["head"].get("kind") == "lead" and not lead.stem.split("_", 1)[-1].startswith("lead-")
+    run = lc["state"].get("Running") or ""
     for item in run.split(RUN_SEP):
         ref = item.strip().split(" ")[0] if item.strip() else ""
         if C.ID_RE.match(ref):
@@ -186,10 +201,13 @@ def candidates(root: Path, lead: Path) -> list[Path]:
                 continue
     for p in C.all_cards(root):
         try:
-            h = C.read_card(p)["head"]
+            c = C.read_card(p)
         except (OSError, UnicodeDecodeError):
             continue
-        if parse_mark(h.get(FIELD))[0] == PENDING:
+        if parse_mark(c["head"].get(FIELD))[0] != PENDING:
+            continue
+        by = dispatcher(c)
+        if by == lid or (not by and is_main):
             out.append(p)
     return list(dict.fromkeys(q.resolve() for q in out))
 

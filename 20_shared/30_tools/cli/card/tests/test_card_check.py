@@ -59,6 +59,14 @@ def test_problem_lines():
     assert card_check.problem(c("", "doing")) == ""
 
 
+def test_dispose_matches_handover_line():
+    # card L####: a lead card Log line handed L#### to its sub-lead; the check card L#### was still dispatched
+    rx = card_check.DISPOSE_RE
+    assert rx.search("已轉 L0680 處理 L0725") and rx.search("轉給 L0680") and rx.search("免開檢查卡")
+    assert rx.search("處置") and rx.search("不開檢查卡") and rx.search("resolved") and rx.search("handed to L0680")
+    assert not rx.search("派 L0730（builder-L0730）：檢查 L0725") and not rx.search("轉檔完成")
+
+
 def test_accept_partial_opens_no_check_card(root, lead, launcher, ss, monkeypatch, capsys):
     # card L#### D1 (review blocking): accepting is the lead's disposition -> no WARN, no draft, no pending mark
     t, cid = accept(root, launcher, ss, monkeypatch, lead)
@@ -282,3 +290,27 @@ def test_template_placeholders_all_filled(root):
     fill_path.write_text(text, encoding="utf-8")
     fill = card.read_fill_file(fill_path)
     assert all(fill.get(n) for n in ("Goal", "Done when", "Scope"))
+
+
+def test_checks_pending_goes_to_dispatching_lead_only(root, lead, launcher, ss, monkeypatch, capsys):
+    # card L####: L####, dispatched by sub-lead L#### and marked pending, was asked of sub-lead L####
+    # and of the main lead; a pending card belongs to the lead card on its 派工 Log line
+    t, cid = report(root, launcher, lead)
+    assert mark(t).startswith("pending#")
+    assert run(root, "new", "--kind", "lead", "--title", "s1", "--name", "lead-s1", "--apply") == 0
+    assert run(root, "new", "--kind", "lead", "--title", "s2", "--name", "lead-s2", "--apply") == 0
+    s1, s2 = (card.read_card(sorted(card.cards_dir(root).glob(f"*_lead-{n}.md"))[0])["head"]["id"] for n in ("s1", "s2"))
+    lid = card.read_card(lead)["head"]["id"]
+    card.edit_card(lead, lambda ct: ct.set_state("Running", ""), True)
+
+    def need_of(ref):
+        capsys.readouterr()
+        assert run(root, "checks", ref, "--json") == 0
+        return [x["id"] for x in json.loads(capsys.readouterr().out.strip().splitlines()[-1])["need"]]
+
+    assert need_of(lid) == [cid] and need_of(s1) == [] and need_of(s2) == []
+    text = t.read_text(encoding="utf-8").replace(f"派工（{lid} ", f"派工（{s1} ")
+    t.write_text(text, encoding="utf-8")
+    assert need_of(s1) == [cid] and need_of(s2) == [] and need_of(lid) == []
+    t.write_text(text.replace(f"派工（{s1} ", "派工 "), encoding="utf-8")   # no dispatch line: main lead only
+    assert need_of(lid) == [cid] and need_of(s1) == []
