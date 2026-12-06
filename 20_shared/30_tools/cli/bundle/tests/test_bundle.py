@@ -249,6 +249,15 @@ def test_missing_notes_with_agent_layer_still_warns(root):
     assert any('notes 不存在，略過' in w for w in res['warnings']) and not res['skips']
 
 
+def test_agent_layer_check_module_loaded_once(root, monkeypatch):
+    agent_layer(root, installed=True)
+    calls = []
+    real = b.importlib.util.spec_from_file_location
+    monkeypatch.setattr(b.importlib.util, 'spec_from_file_location', lambda *a, **k: calls.append(a) or real(*a, **k))
+    assert b.agent_layer_installed(root) and b.agent_layer_installed(root)
+    assert len(calls) <= 1  # 0 when an earlier test in this run already cached this root's check.py
+
+
 def test_over_limit_fails_and_lists_segments(root, capsys):
     p = root / '10_rulebook' / 'bundles.json'
     t = json.loads(p.read_text(encoding='utf-8'))

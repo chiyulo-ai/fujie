@@ -41,15 +41,25 @@ def read(path):
         return None
 
 
+_CHECK_MODULES = {}  # check.py path -> loaded module, so a run execs check.py at most once per root
+
+
+def _check_module(path):
+    if path not in _CHECK_MODULES:
+        spec = importlib.util.spec_from_file_location('check_for_bundle', path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        _CHECK_MODULES[path] = mod
+    return _CHECK_MODULES[path]
+
+
 def agent_layer_installed(root):
     """Same rule as check.py (one definition); no check tool or config counts as installed."""
     root = Path(root)
     try:
         cfg = json.loads((root / CHECK_CONFIG).read_text(encoding='utf-8-sig'))
-        spec = importlib.util.spec_from_file_location('check_for_bundle', root / CHECK_TOOL)
-        mod = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = mod
-        spec.loader.exec_module(mod)
+        mod = _check_module(str((root / CHECK_TOOL).resolve()))
     except (OSError, ValueError, AttributeError, ImportError):
         return True
     return mod.agent_layer_installed(SimpleNamespace(root=root, cfg=cfg))
