@@ -55,10 +55,11 @@ def test_gone_process_with_done_card_is_skip(root, capsys):
     assert lead.read_bytes() == before
 
 
-def test_gone_process_with_open_card_still_stops(root, capsys):
+def test_gone_process_with_open_card_skips(root, capsys):
+    # gone is SKIP, exit 0, even when the target's card is not done
     lead = new_card(root, "lead", "lead", "lead")
     w = new_card(root, "task", "w")
     set_status(w, "review")
     launch_rec(root, "builder-L0001", "worker", w)
-    assert run(root, lead, "builder-L0001") == 1
-    assert "找不到 session" in capsys.readouterr().out
+    assert run(root, lead, "builder-L0001") == 0
+    assert "SKIP builder-L0001 的行程已不在" in capsys.readouterr().out

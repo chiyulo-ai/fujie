@@ -185,10 +185,12 @@ def test_lead_refuses_self_by_process(root, capsys):
     assert "呼叫者自己" in refused(capsys, args("builder-L0099", p, "lead"), root, self_pid=51)
 
 
-def test_lead_refuses_no_process(root, capsys):
+def test_lead_skips_no_process(root, capsys):
+    # A gone process is SKIP, exit 0 (was a refusal)
     p = lead_card(root, "lead", "lead")
     launch_rec(root, "w-none", "worker")
-    assert "找不到 session w-none" in refused(capsys, args("w-none", p, "lead"), root)
+    assert S.stop(args("w-none", p, "lead"), root, lambda: LEAD_PROCS, None, self_pid=41) == 0
+    assert "SKIP w-none 的行程已不在" in capsys.readouterr().out
 
 
 def test_lead_refuses_ambiguous(root, capsys):

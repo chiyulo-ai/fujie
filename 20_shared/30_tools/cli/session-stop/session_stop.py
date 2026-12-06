@@ -1,7 +1,7 @@
 """session-stop
 Purpose: end one Claude Code session process found by session name; only the same card's predecessor, the successor the caller opened, or (lead card owner) a launcher-started worker/reviewer, or (main lead card owner) a sub-lead with no running children or an earlier lead of the same card that already handed over.
-Usage: python session_stop.py (--name <session> [--name …] | --all-closed-cards) --card <card id|path> [--as <caller session>; default the owner of a lead --card] [--apply] [--root DIR]
-Exit codes: 0 OK (dry run included; SKIP when the process is gone and its card is done) | 1 refused (not permitted, not found, ambiguous, self) | 2 still running after stop; batch = worst of all
+Usage: python session_stop.py (--name <session> [--name …] | --all-closed-cards) --card <card id|path> | --stale-predecessors (each card's owner closes its predecessor past the standby max) [--as <caller session>; default the owner of a lead --card] [--apply] [--root DIR]
+Exit codes: 0 OK (dry run included; SKIP whenever the target process is gone) | 1 refused (not permitted, ambiguous, self) | 2 still running after stop; batch = worst of all
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -38,21 +39,32 @@ def out(level: str, msg: str) -> None:
 
 # ---------------------------------------------------------------- processes
 
+def parse_ps_json(raw: bytes) -> list[dict]:
+    """Win32_Process JSON from pwsh -> [{pid, ppid, name, cmd}]; unreadable output -> WARN and []."""
+    try:
+        data = json.loads(raw.decode("utf-8", errors="replace") or "[]")
+        if isinstance(data, dict):
+            data = [data]
+        return [{"pid": int(d["ProcessId"]), "ppid": int(d.get("ParentProcessId") or 0),
+                 "name": d.get("Name") or "", "cmd": d.get("CommandLine") or ""} for d in data]
+    except (ValueError, TypeError, KeyError, AttributeError) as e:
+        out("WARN", f"行程清單讀不懂，當作沒有行程：{type(e).__name__} {e}")
+        return []
+
+
 def list_processes() -> list[dict]:
     """[{pid, ppid, name, cmd}] for every process visible to this user."""
     if os.name == "nt":
         exe = shutil.which("pwsh") or shutil.which("powershell")
         if not exe:
             return []
-        ps = ("Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine "
+        # Without this pwsh writes the console code page (cp950); a CJK trail byte 0x5C reads as a bad JSON escape
+        ps = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
+              "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine "
               "| ConvertTo-Json -Compress")
         r = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-Command", ps],
                            capture_output=True, timeout=60)
-        data = json.loads(r.stdout.decode("utf-8", errors="replace") or "[]")
-        if isinstance(data, dict):
-            data = [data]
-        return [{"pid": int(d["ProcessId"]), "ppid": int(d.get("ParentProcessId") or 0),
-                 "name": d.get("Name") or "", "cmd": d.get("CommandLine") or ""} for d in data]
+        return parse_ps_json(r.stdout)
     if not Path("/proc").is_dir():
         return ps_processes()
     res = []
@@ -400,21 +412,15 @@ def stop(a, root: Path, lister=list_processes, killer=kill_tree, self_pid: int |
         out("STOP", f"拒：{why}")
         return 1
     procs = procs if procs is not None else lister()
+    if not any(is_claude(x) and session_name(x["cmd"]) == a.name for x in procs):
+        # a permitted target whose process is gone needs no stop; SKIP so handoff chains go on
+        done = closed_card_of(root, a.name)
+        out("SKIP", f"{a.name} 的行程已不在（{f'卡 {done} 已 done' if done else why}）；不用關")
+        if a.apply:
+            clear_after_stop(cp, c, a.name)
+        return 0
     p, err = pick(procs, a.name, self_pid)
     if p is None:
-        gone = not any(is_claude(x) and session_name(x["cmd"]) == a.name for x in procs)
-        done = closed_card_of(root, a.name) if gone else None
-        if gone and why == OLD_LEAD_WHY:
-            out("SKIP", f"{a.name} 的行程已不在（{why}）；不用關")
-            if a.apply:
-                clear_after_stop(cp, c, a.name)
-            return 0
-        if done:
-            # card L#### row 11: accept already closed it; lead<N> and lead<N> got STOP here
-            out("SKIP", f"{a.name} 的行程已不在，卡 {done} 已 done；不用關")
-            if a.apply:
-                clear_after_stop(cp, c, a.name)
-            return 0
         out("STOP", f"拒：{err}")
         return 1
     if why == SUB_LEAD_WHY:
@@ -505,6 +511,59 @@ def stop_many(a, root: Path, lister=list_processes, killer=kill_tree, self_pid: 
     return worst
 
 
+STANDBY_KEY = "common.session.standby_minutes"  # handoff.STANDBY_KEY; {"min": 20, "max": 55}
+STANDBY_MAX_DEFAULT = 55
+HANDOFF_PREFIXES = ("交棒：", "Handoff: ")
+
+
+def standby_max(root: Path) -> int:
+    v = C.load_setting(root, STANDBY_KEY, None)
+    try:
+        return int(v.get("max", STANDBY_MAX_DEFAULT)) if isinstance(v, dict) else STANDBY_MAX_DEFAULT
+    except (TypeError, ValueError):
+        return STANDBY_MAX_DEFAULT
+
+
+def stale_predecessors(root: Path, ref, cap: int) -> list[tuple[str, Path, str, int]]:
+    """(previous, card, owner, minutes) for cards whose previous handed over to the owner at least cap minutes ago
+    (release only prints the stop command, so an idle successor could leave the predecessor open for hours)."""
+    res = []
+    for p in C.all_cards(root):
+        try:
+            c = C.read_card(p)
+        except (OSError, UnicodeDecodeError):
+            continue
+        prev, owner = c["head"].get("previous", ""), c["head"].get("owner", "")
+        if not prev or not owner or prev == owner:
+            continue
+        marks = [s for s, t in C.log_lines(c) if t.startswith(tuple(f"{x}{prev} → {owner}" for x in HANDOFF_PREFIXES))]
+        if not marks:
+            continue
+        try:
+            mins = int((ref - datetime.strptime(marks[-1], "%Y-%m-%d %H:%M")).total_seconds() // 60)
+        except ValueError:
+            continue
+        if mins >= cap:
+            res.append((prev, p, owner, mins))
+    return res
+
+
+def stop_stale(a, root: Path, lister=list_processes, killer=kill_tree, ref=None) -> int:
+    """Close every predecessor on standby past the max; the successor (card owner) is the caller."""
+    cap = standby_max(root)
+    found = stale_predecessors(root, ref or C.now(), cap)
+    if not found:
+        out("OK", f"沒有待命超過 {cap} 分的前任")
+        return 0
+    procs = lister()
+    codes = []
+    for prev, p, owner, mins in found:
+        out("WARN", f"{p.name}：前任 {prev} 待命 {mins} 分，超過 {cap} 分")
+        sub = argparse.Namespace(name=prev, card=str(p), as_=owner, apply=a.apply)
+        codes.append(stop(sub, root, lister, killer, procs=procs))
+    return max(codes)
+
+
 def default_caller(root: Path, card: str) -> str:
     """card L#### D2a: --as left out -> the owner of a lead --card; other cards still need --as ('' = refused)."""
     h = C.read_card(C.find_card(root, card))["head"]
@@ -522,7 +581,9 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--name", action="append", help="要關的 session 名；可重複給，逐個關")
     g.add_argument("--all-closed-cards", action="store_true",
                    help="關全部卡已結案（status: done）、行程還在、啟動器開的 worker、reviewer")
-    ap.add_argument("--card", required=True, help="卡號或卡的路徑；lead 關 worker 時給 lead 卡")
+    g.add_argument("--stale-predecessors", action="store_true",
+                   help="關全部卡上待命超過 common.session.standby_minutes max 分的前任（由該卡 owner 關）")
+    ap.add_argument("--card", help="卡號或卡的路徑；lead 關 worker 時給 lead 卡（--stale-predecessors 不用）")
     ap.add_argument("--as", dest="as_", help="呼叫者自己的 session 名（--card 是 lead 卡時預設它的 owner）")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--root", type=Path, default=None)
@@ -533,6 +594,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         root = a.root.resolve() if a.root else C.find_root(HERE)
+        if a.stale_predecessors:
+            return stop_stale(a, root)
+        if not a.card:
+            out("STOP", "拒：要給 --card")
+            return 1
         if not a.as_:
             a.as_ = default_caller(root, a.card)
             if not a.as_:

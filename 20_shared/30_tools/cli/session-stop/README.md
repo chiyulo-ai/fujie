@@ -23,8 +23,8 @@ status: draft
 - 關法：父行程是命令列含 `launch` 的殼（pwsh、cmd、bash）時連殼一起關，終端機窗跟著關；Windows `taskkill /T /F`，Linux、macOS 先 SIGTERM 再 SIGKILL（含子行程）。關完重查，仍在＝結束碼 2。
 - 關成功後在卡的 Log 加「已關 session <名>（pid …，由 <呼叫者>）」；對象是 `previous` 就清空。
 - `--card` 是 lead 卡（`kind: lead`）時，關成功或行程已不在而 SKIP（帶 `--apply`）後，同步清該卡 State：Running 拿掉第 2 欄是對象名的項（`<卡號> <名>`，以「；」分）；Waiting 在「｜until:」前以「、」分項，拿掉含對象名（整個詞）的項，全拿光就清空含 until（卡 L####，a2-F19）。批次、`card.py accept` 呼叫也照做。乾跑不寫。回復：從 git 還原卡的 State 行。
-- 找不到行程、而啟動紀錄的卡已 `status: done`（例：`card.py accept` 已收件關掉）：印 `SKIP <名> 的行程已不在，卡 <卡檔> 已 done；不用關`，結束碼 0、不動卡（卡 L####）。
-- 結束碼：0 成（含乾跑、上一條的 SKIP）｜1 拒｜2 停後仍在。
+- 權限過、而目標行程已不在：一律印 `SKIP <名> 的行程已不在（<卡 <卡檔> 已 done｜權限理由>）；不用關`，結束碼 0；帶 `--apply` 時照上條清 lead 卡 State。權限不過照拒（結束碼 1）。
+- 結束碼：0 成（含乾跑、上一條的 SKIP）｜1 拒（權限不過、對到多個行程、是呼叫者自己）｜2 停後仍在。
 - lead 關自己派的 worker、reviewer：`--card` 給 lead 卡（例 `L0001`），不是 worker 的卡；`--as` 給 lead 自己的 session 名。
 - 總 lead 關 sub-lead（卡 L####）：`python session_stop.py --name sub-lead-<範圍> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
 - 總 lead 關已交棒的舊 lead（卡 L####）：`python session_stop.py --name lead<N> --card L0001 --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡且 owner＝呼叫者、啟動紀錄 `role: lead` 且 `card` 指向同一張卡、對象不是任何總 lead 卡的 owner 或 previous（現任與待命中的前任走 `handoff.py release`）、對象不在卡的 Running、對象啟動紀錄的 `started_epoch` 早於呼叫者的。行程已不在時印 `SKIP`、結束碼 0、不動卡。
@@ -33,6 +33,10 @@ status: draft
 `python session_stop.py --name <a> --name <b> … --card <lead 卡> --as <自己> [--apply]`
 `python session_stop.py --all-closed-cards --card <lead 卡> --as <自己> [--apply]`
 - `--name` 可重複；重複的名字只算 1 次。`--all-closed-cards`：`usage\launch\*.json` 中 `role` 是 worker、reviewer，紀錄的卡 `status: done`，行程還在的全部。兩者擇一。
+
+`python session_stop.py --stale-predecessors [--apply]`
+- 不用 `--card`、`--as`：掃全部卡，`previous` 非空、Log 最後一行 `交棒：<previous> → <owner>` 已滿設定 `common.session.standby_minutes` 的 max（讀不到 55）分的，各以該卡 owner 為呼叫者關前任；權限同「同一張卡的前任」。關後清 `previous`、卡 Log 寫 `已關 session`。行程已不在印 SKIP。沒有符合的印 `OK 沒有待命超過 N 分的前任`。與 `--name`、`--all-closed-cards` 擇一。
+- 由誰跑：lead 或看門程式定時呼叫；裝了 Claude Code 層時 worker 跑會被 hook session-open 擋。
 - 行程表開頭掃 1 次；每個對象照上面的准許條件各自判，逐個印結果，最後 1 行 `共 N 個：已關 x、拒 y、停後仍在 z`。
 - 卡的 Log 只加 1 行「已關 session a、b（N 個，由 <呼叫者>）」；乾跑不寫。
 - 結束碼取最差的：有任何停後仍在＝2，否則有任何拒＝1，全成＝0。
