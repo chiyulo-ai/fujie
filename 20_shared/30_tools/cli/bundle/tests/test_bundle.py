@@ -255,7 +255,7 @@ def test_agent_layer_check_module_loaded_once(root, monkeypatch):
     real = b.importlib.util.spec_from_file_location
     monkeypatch.setattr(b.importlib.util, 'spec_from_file_location', lambda *a, **k: calls.append(a) or real(*a, **k))
     assert b.agent_layer_installed(root) and b.agent_layer_installed(root)
-    assert len(calls) <= 1  # 0 when an earlier test in this run already cached this root's check.py
+    assert len(calls) == 1  # each test has its own tmp root, so the first call loads and the second hits the cache
 
 
 def test_over_limit_fails_and_lists_segments(root, capsys):

@@ -2567,8 +2567,8 @@ def readme_drift(ctx: Ctx) -> Result:
     if commits is None:
         return Result("readme-drift", SKIP, "沒有 git")
     exts = tuple(c["code_exts"])
-    # entries without a reason are not honoured, so every skip stays explained
-    ignore = [h for h, why in c.get("ignore_commits", {}).items() if str(why).strip()]
+    # entries without a reason, or with a hash under 7 chars (would match many commits), are not honoured
+    ignore = [h for h, why in c.get("ignore_commits", {}).items() if str(why).strip() and len(h) >= 7]
     hits = []
     caught_up: set[str] = set()  # tools whose README a newer commit already updated
     for label, paths in commits:  # newest first

@@ -790,7 +790,8 @@
     ],
     "commits": 20,
     "ignore_commits": {
-      "1d4c80c": "只補 6 個工具的檔頭 docstring（用途、結束碼標籤），用法、參數、結束碼未變，README 不需改"
+      "1d4c80c": "只補 6 個工具的檔頭 docstring（用途、結束碼標籤），用法、參數、結束碼未變，README 不需改",
+      "5e833d5": "bundle 內部快取 check 模組，用法、參數、結束碼未變，README 不需改"
     }
   },
   "_readme_drift_note": "BE5（卡 L####）：同一提交改了 <前綴><工具>/ 的程式（tests/ 除外），同夾 README.md 沒改，列 WARN；只看最近 commits 個提交，--precommit 看暫存區；ignore_commits 是 {短 hash: 理由}，理由空白不算",
