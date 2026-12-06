@@ -84,7 +84,13 @@ macOS、Linux 在第 1 次用前先看 `PORTING.md`：權限規則、刪除防�
 | 規章裡的出處 | 各卷 Reference；`10_rulebook/origins/README.md` | 「維護者 <日期>」是原作者的決定出處；出處檔與原話沒附，設定表的 source、note 欄留有日期。照你的需要改，改法照 `10_rulebook/00_general/governance.md` |
 
 ## 用別家 AI Other vendors
-不用 Claude 就不裝第 3 包。照 skill `20_shared/30_tools/skills/add-agent/SKILL.md` 把另一家 AI（例：Codex、Gemini CLI）接上；每步有可重跑的檢查，總檢查 `python 20_shared/30_tools/skills/add-agent/check_agent.py <vendor>`。前 2 步：
+最小用法（不接廠商層、不填子表）：在根跑
+```
+python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/cards/L0001_lead.md
+```
+最後一行印出開場包檔路徑（`20_shared/20_work/usage/bundles/lead-<時間>.md`），整份當第一句貼給任何 AI。這樣只帶規章與卡：守門（權限規則、hooks）與看門（`cli/watch/`）都不生效，刪檔、push、付費要自己把關。原作者只在 Claude Code 實跑過，他家未實測。
+
+完整接法：不用 Claude 就不裝第 3 包。照 skill `20_shared/30_tools/skills/add-agent/SKILL.md` 把另一家 AI（例：Codex、Gemini CLI）接上；每步有可重跑的檢查，總檢查 `python 20_shared/30_tools/skills/add-agent/check_agent.py <vendor>`。前 2 步：
 1. 複製 2 個樣板夾（`<vendor>` 換成這家的 id，英文小寫、數字、連字號）：
    ```
    python -c "import shutil; shutil.copytree('20_shared/10_agents/_template', '20_shared/10_agents/<vendor>'); shutil.copytree('10_rulebook/50_settings/agents/_template', '10_rulebook/50_settings/agents/<vendor>')"
