@@ -382,7 +382,8 @@ def _num(v) -> float | None:
 
 
 def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
-    """(stops, warns): 5h quota >= setting QUOTA_STOP_KEY or CPU > LOAD_LIMITS_KEY.cpu_pct stops a new worker.
+    """(stops, warns): 5h quota >= setting QUOTA_STOP_KEY or CPU >= LOAD_LIMITS_KEY.cpu_pct stops a new worker
+    (card L####: >= as in the setting note "CPU 使用率 ≥ cpu_pct", same as hooks/turn_line.py).
     A missing setting key or an unknown reading only warns; no threshold is hard-coded."""
     stops: list[str] = []
     warns: list[str] = []
@@ -413,8 +414,8 @@ def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
         cpu = CPU_READER()
         if cpu is None:
             warns.append("CPU 讀不到，不看 CPU")
-        elif cpu > cpu_lim:
-            stops.append(f"CPU {cpu:.0f}% > {cpu_lim:g}%（{LOAD_LIMITS_KEY}.{LOAD_CPU_FIELD}）：不開新 worker")
+        elif cpu >= cpu_lim:
+            stops.append(f"CPU {cpu:.0f}% ≥ {cpu_lim:g}%（{LOAD_LIMITS_KEY}.{LOAD_CPU_FIELD}）：不開新 worker")
     return stops, warns
 
 

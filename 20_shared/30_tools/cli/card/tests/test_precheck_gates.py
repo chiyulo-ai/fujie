@@ -135,16 +135,27 @@ def test_dispatch_stops_on_cpu(root, lead, launcher, monkeypatch, capsys):
     write_quota(root, five=10.0)
     capsys.readouterr()
     assert dispatch(root, launcher, "--apply") == 1
-    assert f"[card] STOP CPU 92% > 85%（{LOAD_KEY}.cpu_pct）" in capsys.readouterr().out
+    assert f"[card] STOP CPU 92% ≥ 85%（{LOAD_KEY}.cpu_pct）" in capsys.readouterr().out
     assert task_cards(root) == []
 
 
 def test_dispatch_below_thresholds_goes(root, lead, launcher, monkeypatch, capsys):
     settings(monkeypatch, {QUOTA_KEY: 85, LOAD_KEY: {"cpu_pct": 85}})
-    monkeypatch.setattr(card_flow, "CPU_READER", lambda: 85.0)  # equal is not above
+    monkeypatch.setattr(card_flow, "CPU_READER", lambda: 84.9)  # L####: below; equal now stops
     write_quota(root, five=84.9)
     assert dispatch(root, launcher, "--apply") == 0
     assert len(task_cards(root)) == 1
+
+
+def test_dispatch_stops_on_cpu_equal_limit(root, lead, launcher, monkeypatch, capsys):
+    """L####: CPU equal to cpu_pct stops, as the setting note says "≥ cpu_pct" (hooks/turn_line.py uses >= too)."""
+    settings(monkeypatch, {QUOTA_KEY: 85, LOAD_KEY: {"cpu_pct": 85}})
+    monkeypatch.setattr(card_flow, "CPU_READER", lambda: 85.0)
+    write_quota(root, five=10.0)
+    capsys.readouterr()
+    assert dispatch(root, launcher, "--apply") == 1
+    assert f"[card] STOP CPU 85% ≥ 85%（{LOAD_KEY}.cpu_pct）：不開新 worker" in capsys.readouterr().out
+    assert task_cards(root) == []
 
 
 def test_dispatch_dry_run_only_warns(root, lead, launcher, monkeypatch, capsys):

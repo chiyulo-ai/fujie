@@ -29,6 +29,14 @@ PC_MSG_LINES = 5  # message lines kept per failed hook
 HOOK_PATH_RE = re.compile(r"(?<![\w/.-])(\d\d_[\w.-]+/[^\s：:，,（）()]+)")
 REVIEW_LOG = "交 review"  # Log line do writes on a move to review (a2-F18)
 MAX_DIRTY_HINT = 10  # changed files under cards/ listed as --add hints when do --commit has nothing to commit
+# card L#### (L#### S6): do --add-card of 64 files printed every path; above this only the count is printed
+MAX_LIST_FILES = 10
+
+
+def listed(xs) -> str:
+    """'：a、b' for up to MAX_LIST_FILES names, else a note that the names are left out."""
+    xs = list(xs)
+    return f"（超過 {MAX_LIST_FILES} 檔不列名）" if len(xs) > MAX_LIST_FILES else "：" + "、".join(xs)
 # check id or git message -> what to fix; printed after the FAIL lines of a rejected commit
 FIX_HINTS = [
     ("card-schema", "卡格式或 State 字數：跑 card.py lint <卡路徑> 看哪一項"),
@@ -54,9 +62,9 @@ def add_parser(sub) -> None:
     s.add_argument("--decision", action="append", help="Decisions 加 1 行（自動加時刻；可重複，每個 1 行）")
     s.add_argument("--result", help="Result 段整段換成這段；首行開頭的 HH:mm 由工具填當下時刻")
     s.add_argument("--result-from", help="同 --result，從 UTF-8 檔讀（多行、含 \\ $ 的內容用這個）")
-    s.add_argument("--add", action="extend", nargs="+", help="一起提交的檔（1 個 --add 可接多個，也可重複）；卡有改就自動帶卡；別張卡略過")
+    s.add_argument("--add", action="extend", nargs="+", help="一起提交的檔（1 個 --add 可接多個，也可重複）；卡有改就自動帶卡；指到別張卡 FAIL，目錄展開到的別張卡略過")
     s.add_argument("--add-card", action="extend", nargs="+",
-                   help="一起提交的別張卡（--add 指到別張卡會略過，a2-F18：會連帶提交別人未提交的改動）")
+                   help="一起提交的別張卡（--add 指到別張卡會 FAIL，a2-F18：會連帶提交別人未提交的改動）")
     s.add_argument("--commit", help="提交訊息首行；先檢查格式")
     s.add_argument("--body", action="append", help="提交訊息的後續段落（可重複）")
     s.add_argument("--by", help="審查結果檔自動補檔頭時寫進 reviewer 欄")
@@ -374,7 +382,7 @@ def cmd_do(a, root: Path) -> int:
             if not files:
                 probs.append(f"--add 目錄內沒有 git 改動的檔：{rel}")
                 continue
-            C.out("OK", f"--add 目錄 {rel} 展開為 {len(files)} 個改動檔：{'、'.join(files)}")
+            C.out("OK", f"--add 目錄 {rel} 展開為 {len(files)} 個改動檔{listed(files)}")
             for f in files:
                 fq = (root / f).resolve()
                 if not fq.is_file() or fq == p.resolve() or fq in adds:
@@ -382,7 +390,10 @@ def cmd_do(a, root: Path) -> int:
                 (skipped if not explicit and other_card(root, fq, p) else adds).append(fq)
             continue
         if not explicit and other_card(root, q, p):
-            skipped.append(q)
+            # card L#### (N5): a named file used to be skipped silently enough to lose the intended commit
+            rel = rel_posix(root, q)
+            probs.append(f"--add 指到別張卡 {rel}：do 只提交自己的卡與 --add 的檔（a2-F18）；"
+                         f"確定要一起提交改用 --add-card {rel}")
             continue
         adds.append(q)
     at = C.now()
@@ -453,6 +464,9 @@ def cmd_do(a, root: Path) -> int:
         item = STATE_LONG_RE.match(x).group(1)
         for h in C.sentence_cut_hint(item, C.one_line(old_state.get(item, "")), limits.get(item.lower(), 0)):
             C.out("WARN", h)
+    if len(skipped) > MAX_LIST_FILES:
+        C.out("WARN", f"略過別張卡 {len(skipped)} 檔：do 只提交自己的卡與 --add 的檔（a2-F18）；確定要一起提交改用 --add-card")
+        skipped = []
     for q in skipped:
         C.out("WARN", f"略過別張卡 {rel_posix(root, q)}：do 只提交自己的卡與 --add 的檔（a2-F18）；"
                       f"確定要一起提交改用 --add-card {rel_posix(root, q)}")
@@ -524,8 +538,9 @@ def cmd_do(a, root: Path) -> int:
     if rc != 0:
         for x in explain_git_failure(text, paths):
             C.out("FAIL", x)
-        again = f"card.py do {a.id} " + " ".join(
+        again = (f"card.py do {a.id} " + " ".join(
             f"--add-card {x}" if other_card(root, root / x, p) else f"--add {x}" for x in paths) + ' --commit "<訊息>" --apply'
+            if len(paths) <= MAX_LIST_FILES else f"同一指令的 {len(paths)} 檔（不含 State 等改卡參數）")
         C.out("FAIL", ("卡已寫入；" if touch_card else "未提交；") + f"修好後只提交：{again}")
         return 2
     _, h = git(root, "log", "-1", "--format=%h")
@@ -534,8 +549,8 @@ def cmd_do(a, root: Path) -> int:
     rc, names = git(root, "-c", "core.quotePath=false", "show", "--name-only", "--format=", h)
     miss = [x for x in paths if not covered(x, names.splitlines())] if rc == 0 else paths
     if miss:
-        C.out("FAIL", f"提交缺 {len(miss)} 檔：{'、'.join(miss)}")
-        C.out("FAIL", f"提交 {h} 只含：{'、'.join(names.split()) or '（讀不到）'}；缺的檔和 HEAD 相同，或提交期間有人改回"
+        C.out("FAIL", f"提交缺 {len(miss)} 檔{listed(miss)}")
+        C.out("FAIL", f"提交 {h} 只含 {len(names.split())} 檔{listed(names.split()) if names.split() else '（讀不到）'}；缺的檔和 HEAD 相同，或提交期間有人改回"
                       f"（例：別的 session 的提交前檢查暫存了未暫存的改動）")
         C.out("FAIL", f"核對工作樹：git diff HEAD -- {' '.join(miss)}；內容對了再補提交，不要 revert 已含卡的 {h}")
         return 2

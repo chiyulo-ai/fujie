@@ -413,6 +413,28 @@ def test_add_folder_expands_to_changed_files(root, capsys):
     assert "tool/a.py" in files and "tool/same.py" not in files
 
 
+def test_listed_cap_is_10():
+    """L#### (L#### S6): up to 10 names are listed, 11 prints only the note."""
+    assert card_do.MAX_LIST_FILES == 10
+    assert card_do.listed(["a", "b"]) == "：a、b"
+    assert card_do.listed([str(i) for i in range(10)]).count("、") == 9
+    assert card_do.listed([str(i) for i in range(11)]) == "（超過 10 檔不列名）"
+
+
+def test_add_many_files_prints_count_only(root, capsys):
+    """L####: do --add of a folder with 11 changed files prints the count, not 11 paths; all 11 are committed."""
+    p = new_task(root)
+    (root / "tool").mkdir()
+    for i in range(11):
+        (root / "tool" / f"f{i:02d}.py").write_text("x\n", encoding="utf-8")
+    rc = run(root, "do", p.stem.split("_")[0], "--log", "x", "--add", "tool", "--commit", "docs:cards-x", "--apply")
+    o = capsys.readouterr().out
+    assert rc == 0, o
+    assert "--add 目錄 tool 展開為 11 個改動檔（超過 10 檔不列名）" in o and "tool/f00.py" not in o
+    files = git(root, "show", "--name-only", "--format=", "HEAD")[1].split()
+    assert sum(f.startswith("tool/") for f in files) == 11
+
+
 def test_commit_missing_add_file_fails(root, capsys, monkeypatch):
     """L#### D2: file reverted between the pre-check and git add (another session) -> FAIL, rc 2, names the file."""
     p = new_task(root)
@@ -640,20 +662,34 @@ def other_card_setup(root):
     return p, q
 
 
-def test_do_skips_other_card_in_add(root, capsys):
-    """L#### D3 / a2-F18: --add of another card is skipped with a hint; it stays uncommitted."""
+def test_do_fails_on_other_card_in_add(root, capsys):
+    """L#### (N5, was L#### D3 skip): --add naming another card fails with the --add-card hint; nothing written."""
     p, q = other_card_setup(root)
     out_f = root / "20_shared" / "out.txt"
     out_f.write_text("x\n", encoding="utf-8")
     qrel = str(q.relative_to(root)).replace("\\", "/")
+    before, card_before = head_count(root), p.read_bytes()
     rc = run(root, "do", p.stem.split("_")[0], "--log", "x", "--add", qrel, "20_shared/out.txt",
              "--commit", "docs:cards-x", "--apply")
     o = capsys.readouterr().out
-    assert rc == 0, o
-    assert f"[card] WARN 略過別張卡 {qrel}" in o and f"--add-card {qrel}" in o
-    files = git(root, "show", "--name-only", "--format=", "HEAD")[1].split()
-    assert qrel not in files and "20_shared/out.txt" in files
+    assert rc == 1, o
+    assert (f"[card] FAIL --add 指到別張卡 {qrel}：do 只提交自己的卡與 --add 的檔（a2-F18）；"
+            f"確定要一起提交改用 --add-card {qrel}") in o
+    assert "[card] FAIL 未動檔" in o and "略過別張卡" not in o
+    assert head_count(root) == before and p.read_bytes() == card_before
     assert qrel in git(root, "status", "--porcelain")[1]
+
+
+def test_do_folder_add_still_skips_other_card(root, capsys):
+    """L####: only a named file fails; a folder that expands onto another card keeps skipping it (L#### D3)."""
+    p, q = other_card_setup(root)
+    qrel = str(q.relative_to(root)).replace("\\", "/")
+    drel = str(q.parent.relative_to(root)).replace("\\", "/")
+    rc = run(root, "do", p.stem.split("_")[0], "--log", "x", "--add", drel, "--commit", "docs:cards-x", "--apply")
+    o = capsys.readouterr().out
+    assert rc == 0, o
+    assert f"[card] WARN 略過別張卡 {qrel}" in o
+    assert qrel not in git(root, "show", "--name-only", "--format=", "HEAD")[1].split()
 
 
 def test_do_add_card_takes_other_card(root, capsys):
@@ -672,7 +708,7 @@ def test_do_only_other_card_nothing_to_commit(root, capsys):
     before = head_count(root)
     assert run(root, "do", p.stem.split("_")[0], "--add", qrel, "--commit", "docs:cards-x", "--apply") == 1
     o = capsys.readouterr().out
-    assert "略過別張卡" in o and "沒有要提交的檔" in o
+    assert f"[card] FAIL --add 指到別張卡 {qrel}" in o  # L####: was skip + 沒有要提交的檔
     assert head_count(root) == before
 
 
