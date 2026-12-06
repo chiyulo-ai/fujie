@@ -11,7 +11,7 @@ status: draft
 | 指令 | 做什麼 |
 |---|---|
 | `python denylist.py build` | 乾跑：列出 6 個設定檔和清單的差異 |
-| `python denylist.py build --apply` | 寫入 5 份角色設定檔的 `permissions.allow`、`permissions.deny`、`autoMode` 4 個清單、清單指定的鍵（例 `fastModePerSessionOptIn`），與 `.claude\settings.json` 的 `permissions.deny`。其餘鍵不動 |
+| `python denylist.py build --apply` | 寫入 5 份角色設定檔的 `permissions.allow`、`permissions.deny`、`autoMode` 4 個清單、清單指定的鍵（例 `fastModePerSessionOptIn`），與 `.claude/settings.json` 的 `permissions.deny`。其餘鍵不動 |
 | `python denylist.py check` | 比對；不一致列出缺哪幾條、多哪幾條。另查：角色設定檔 `denyInsteadOfPrompting` 是 true；專案設定沒有 `autoMode`、`autoContinueAtUsageLimit`、`hooks`、`statusLine`、`permissions.ask` |
 | `python denylist.py show <project|角色>` | 印出這個對象算出來的規則 |
 | `python denylist.py exceptions [--role 角色]` | 唯讀：列每個專案例外生效或不生效與原因、到期複查提醒 |

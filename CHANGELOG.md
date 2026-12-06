@@ -28,10 +28,21 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - `CONTRIBUTING.md` 同步紀錄補 1 行：規章條文的匿名（卡號、lead 任期號、時刻）與通用化（`machines.md`、`enforcement.json` 排程名與 pay_guard 說明）是刻意差異。原因：對照維護者自用版後判為刻意，不是漏同步；寫明免得讀者誤報（backlog #14、#15）。
 - `20_shared/30_tools/skills/new-project/chapter-index.html` 加範本說明：`c1-definition.html`、`c2-architecture.html` 是檔名示例、本夾沒有，並指向 `example-menu.html`。原因：範本頁的這 2 個連結點了會找不到（backlog #12）。
 - `check.py` 新增 `md-body`（fm-16：內文 `#` 標題至多 1 個、不跳級、清單用 `-`）、`path-sep`（pl-16：倉內路徑用 `/`）2 項，只 WARN、`--strict` 不升 FAIL、不進 warn 基準、不在提交前子集，只看相對 HEAD 改動的 `.md`；加 `tests/test_md_style.py`。規章同步：`formats.md` 加 fm-16 與「寫 `.md` 檢查清單」表、fm-02 範圍改「系統寫的 `.md`」（專案資料可自訂欄，仍要能解析）；`placement.md` pl-16 改成一律用 `/`；`enforcement.json` 登記 2 項。原因：維護者自用版已定全倉 `.md` 一種寫法並落地這 2 項檢查，公開包同步；只看改動檔，舊檔不洗版。
+- `10_rulebook/` 同步維護者版通用條文：外部內容 2 條、同層衝突取新、te-16（測試失敗改程式不改測試）、nm-03 編號檔、sr-18、pl-08/13/16 路徑一律用 `/`、wf-11/20、au-06 授權傳遞、ex-18 首行時刻、lead 4 段（commit 96ae20e）。原因：維護者自用版已改這些通用條，公開包落後；個人流程（貼上檔例外）不收。
+- `bundle.py` 新增 `card_drop_done`：lead 卡 Must 段每列都已 done 時，開場包只留 1 行指回卡檔（commit 47d8795）。原因：段落已全部完成仍整段附上，浪費開場 token。
+- `session_stop.py`：目標行程已不在一律 SKIP；新增 `--stale-predecessors` 關待命超過上限的前任；Windows 行程清單強制 UTF-8，讀不懂時 WARN、當作沒有行程（commit 8979506）。原因：行程不在時被拒會中斷交接鏈；前任閒置長開；中文字元讓 JSON 解析失敗。
+- `card.py`：worker 不可改 owner；owner 對不到行程時照啟動紀錄關唯一的 worker；accept 遇壞的啟動紀錄或讀不懂的行程清單 WARN 照收；trim 保留看不懂到期寫法的授權行與 denylist consent 引用的句；README 補 dispatch 乾跑、並行派工、owner 規則（commit 42bdd49）。原因：worker 改 owner 會讓 accept 找不到行程而漏關。
+- `handoff.py start`：預設先放行並關前任，行程已不在視為 SKIP；`--next-from` 讀檔當 Next 並查長度；未到交棒門檻要 `--reason` 寫進 Log；`--reply` 讓寫不進 `records/raw` 的角色用 scratch 草稿交棒；takeover 算不出前任用量時 Log 記 1 行原因（commit 7c83cdb）。原因：前任待命時要另跑 release 與 session_stop，常漏或重送。
+- `10_rulebook/bundles.json` 加 `card_drop_done` 與授權行設定（commit cfee9ac）。原因：bundle 工具已支援這 2 項，設定檔要有對應條目才生效。
+- `check.py`：只裝本包時 settings-ref、no-model-names 的預期 WARN 改 OK（同 agent layer 判法，疊上該層照常檢查）；co-no-abs-path、te-no-real-path 登記 Edge 預設路徑與路徑偵測 fixture 為例外並附理由；登記表新欄 `marker_exempt`；`rule_volumes` 加卷代號 pb；readme-drift 在之後提交改過 README 就不再列舊提交；README 路徑改 `/`（commit b4caae2）。原因：照 README 只裝本包時 WARN 全是預期狀況，新 WARN 被蓋住。
+- `20_shared/30_tools/cli/check/warn-baseline.json` 重設為清完誤報後的現值，超基準剩 co-header、bundles、enforcement-registry 3 項（commit 6e51b6b）。原因：基準仍是舊數，超基準 6 項蓋住新 WARN。
+- 新增 `10_rulebook/40_domains/public-product.md`（卷代號 pb：公開前檢查、隱私、授權），在 `10_rulebook/README.md`、`glossary.md`、`origins/domains.md` 登記；`enforcement.json` 補只在內文提到的檢查例外；WARN 基準重設（commit e954509）。原因：本包給外人用，對外產品條文原只在維護者版。
+- `denylist.py`：沒裝 Claude Code 層的判法改用 `check.py` 的 `agent_layer_installed`（1 處定義），刪 `AGENT_LAYER` 後備常數，沒有 check 設定檔算已裝；README 路徑改用 `/`（commit 87b7b34）。原因：同一判法 2 處定義會分歧。
+- `safe_delete.py --apply` 搬完印垃圾夾總大小，量不到只 WARN；`page-shot` 測試在 browser-driver 未 `npm install` 時實截各項 SKIP，參數拒收項照跑（commit 6d371a1）。原因：方便使用者決定何時清垃圾夾；沒裝選用套件不該整組失敗。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。
-2. 本段只有新增與文件改動，沒有改設定值、檔名、資料格式；不必做其他事。
+2. 本段改了 `10_rulebook/bundles.json`、`10_rulebook/enforcement.json`、`20_shared/30_tools/cli/check/config.json`、`20_shared/30_tools/cli/check/warn-baseline.json`；自己改過這 4 檔的人，pull 有衝突時保留新增的鍵再合併自己的值；沒改過的不必做其他事。
 3. 跑 `python 20_shared/30_tools/cli/check/check.py`，結果照 `docs/INSTALL.md` 第 5 步判讀。
 
 ### 已知問題 Known issues
