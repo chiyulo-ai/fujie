@@ -13,7 +13,7 @@
     "collaboration": ["roles", "workflow", "continuity", "autonomy", "resources"],
     "engineering": ["architecture", "code", "testing", "frontend", "backend", "delivery"],
     "data": ["placement", "naming", "formats", "lifecycle", "secrets", "sources"],
-    "domains": ["android", "dashboard", "report-page", "menu-page", "research", "documents", "machines"]
+    "domains": ["android", "dashboard", "report-page", "menu-page", "research", "documents", "machines", "public-product"]
   },
   "charter": {
     "file": "10_rulebook/charter.md",
@@ -173,6 +173,7 @@
         "- Before the first dispatch, intake, or handoff｜sections \"Writing cards\", \"Acceptance\", \"Saving quota\", \"Handoff\" of `10_rulebook\\60_roles\\lead.md`, and `## Core` of `10_rulebook\\10_collaboration\\workflow.md`, read once in full; handoff replacements are in the \"Handoff\" section of `10_rulebook\\60_roles\\sub-lead.md`",
         "- Council, user leaving or returning, closing a scope｜the same-named section of `10_rulebook\\60_roles\\sub-lead.md`",
         "- Dispatching engineering, data, or domain cards｜`## Brief` of the matching file in `10_rulebook\\20_engineering\\`, `10_rulebook\\30_data\\`, `10_rulebook\\40_domains\\`; put it in the card's `rules`, the worker gets Core",
+        "- Dispatching a card for a project whose definition `audience` is not `personal`｜add `domains/public-product` to the card's `rules` (pb-01)",
         "- Unsure whether an action is allowed｜`10_rulebook\\00_general\\authority.md` `### au-01`",
         "- Deciding how many to open and at what tier from quota｜`## Core` of `10_rulebook\\10_collaboration\\resources.md`"
       ],
@@ -205,13 +206,15 @@
         "- Handoff, opening a sub-lead, council, user leaving or returning, archiving｜the same-named section of `10_rulebook\\60_roles\\lead.md`",
         "- Deciding how many to open and at what tier from quota｜`## Core` of `10_rulebook\\10_collaboration\\resources.md`",
         "- Dispatching engineering, data, or domain cards｜`## Brief` of the matching file in `10_rulebook\\20_engineering\\`, `10_rulebook\\30_data\\`, `10_rulebook\\40_domains\\`; put it in the card's `rules`, the worker gets Core",
+        "- Dispatching a card for a project whose definition `audience` is not `personal`｜add `domains/public-product` to the card's `rules` (pb-01)",
         "- Changing rules, settings, or the pending-merge list｜`## Core` of `10_rulebook\\00_general\\governance.md`",
         "- Unsure whether an action is allowed｜`10_rulebook\\00_general\\authority.md` `### au-01`",
-        "- The card shows only the last 5 Decisions lines and the last 15 Log lines; before asking the user or changing rules or settings, Grep the card file's Decisions and 「使用者授權」 lines (cd-11); older lines are in `20_shared\\20_work\\cards\\history\\_<card file name>`｜that section of the card file"
+        "- The card shows only the last 5 Decisions lines and the last 5 Log lines, and leaves out Must when every row is done; before asking the user or changing rules or settings, Grep the card file's Decisions and 「使用者授權」 lines (cd-11); older lines are in `20_shared\\20_work\\cards\\history\\_<card file name>`｜that section of the card file"
       ],
       "card": true,
       "card_rules": true,
-      "card_tail": {"Decisions": 5, "Log": 15},
+      "card_tail": {"Decisions": 5, "Log": 5},
+      "card_drop_done": ["Must"],
       "settings": true,
       "skills": "names",
       "commands": true,
@@ -243,6 +246,7 @@
     "on_demand": "「用到才讀」段：每行 觸發點｜讀哪裡。開場沒給的內容都要在這裡有觸發點",
     "card_rules": "true 時併入卡的 rules（Core）與 rules_ref（Core＋Reference），以及專案定義 definition.md 檔頭的 rules",
     "card_tail": "卡的指定段只附最後 N 行（非空行），並註明略掉幾行",
+    "card_drop_done": "卡的指定段每個「- 」行都含「｜done｜」時整段換成 1 行註明（lead 卡 Must）",
     "skills": "all 全表｜names 只列名稱與夾｜card 只列卡檔頭 skills 點名的｜none 不列",
     "commands": "true 時附「可用 worker 型與常用指令」段：worker 型由程式從 role_files 第 1 個夾列出，指令取頂層 commands.lines；超過 commands.max_chars 只警告",
     "card_sections": "有寫時卡只附這幾段（不附檔頭與其他段）；沒寫附全卡。reviewer 只拿 Goal、Done when、Scope、Result（wf-10）",
