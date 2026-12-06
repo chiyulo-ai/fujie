@@ -16,6 +16,7 @@ Issues and pull requests are welcome in Chinese or English. Describe what you di
 - This package is exported from the maintainer's private workspace; last full export 2026-12-04 (commit `2091ef6`). Later changes are committed here one by one; see `CHANGELOG.md`.
 - 匯出時刻意剝除（依維護者的公開白名單）：個人區與公司區內容、實際工作卡與紀錄、額度讀數、金鑰與身分、本機設定與備份、碰憑證的工具、個人用途的 skill、上游授權未核的 skill、未清乾淨的試驗功能、只測已移除功能的測試。真實畫面錄製的測試樣本換成合成值。
 - Deliberately stripped on export (per the maintainer's public whitelist): personal and company areas, real task cards and records, usage readings, keys and identity, machine settings and backups, credential tools, personal-use skills, skills with unverified upstream licenses, unfinished experimental features, and tests for removed features. Recorded screen samples were replaced with synthetic values.
+- 規章條文與維護者自用版的字面差異也是刻意的：匿名（卡號寫成 `L####`、lead 任期號寫成 `lead<N>`、剝除時刻）與通用化（`machines.md` 不指定機器、`enforcement.json` 排程名與 pay_guard 說明改寫成公開版行為）。Wording differences in rule files are also intentional: anonymization (card numbers as `L####`, lead terms as `lead<N>`, times removed) and generalization (`machines.md` names no machines; schedule names and the pay_guard description in `enforcement.json` describe the public behavior).
 - 所以本包少了這些檔是刻意的，不是漏掉；要回報缺檔請先對照上一行。Missing files in these categories are intentional.
 
 ## 回報問題 Reporting a problem

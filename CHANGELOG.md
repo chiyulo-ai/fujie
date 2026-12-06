@@ -22,6 +22,7 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - 方案一覽：`README.md`、`docs/index.html`、`docs/index.zh-TW.html`、`llms.txt`、`repo-meta.md` 的「方案一覽：（待定）」改列 3 包與連結。原因：使用者 2026-12-06 09:57 定 3 包全列。
 - `20_shared/30_tools/cli/usage/tests/fixtures/usage_screen_20261128.txt` 換成合成值（同檔名、同位元組格式；方案名、額度讀數、時區、日期皆假），`test_usage_screen.py` 預期值同步。原因：原檔是真實 `/usage` 畫面，含額度讀數與方案名，公開包白名單判為不該公開。
 - `CONTRIBUTING.md` 加「同步紀錄」段：上次整包匯出日期（2026-12-04，commit 2091ef6）與匯出時刻意剝除的類別。原因：本包從維護者私有工作區匯出，原本沒寫何時匯出、哪些檔是刻意不帶（backlog #13）。
+- `CONTRIBUTING.md` 同步紀錄補 1 行：規章條文的匿名（卡號、lead 任期號、時刻）與通用化（`machines.md`、`enforcement.json` 排程名與 pay_guard 說明）是刻意差異。原因：對照維護者自用版後判為刻意，不是漏同步；寫明免得讀者誤報（backlog #14、#15）。
 - `20_shared/30_tools/skills/new-project/chapter-index.html` 加範本說明：`c1-definition.html`、`c2-architecture.html` 是檔名示例、本夾沒有，並指向 `example-menu.html`。原因：範本頁的這 2 個連結點了會找不到（backlog #12）。
 
 ### 遷移步驟 Migration steps
