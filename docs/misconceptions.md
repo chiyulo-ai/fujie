@@ -27,9 +27,9 @@ status: draft
 - If you only want the rule structure, `fujie-skeleton` is enough.
 
 ## 5. check.py 有 FAIL 就是裝壞了
-- 實際：沒裝選配包時固定 3 項 FAIL（`enforcement-registry`、`launch-settings`、`denylist`），屬預期；裝了選配包要 0 FAIL。
+- 實際：沒裝選配包時有幾項 SKIP 屬預期，FAIL 要 0。
 - 出處：`docs/INSTALL.md` 第 5 步。
-- Without the optional package, 3 FAILs are expected.
+- Some SKIPs are expected without the optional package; FAIL must be 0. See step 5 of `docs/INSTALL.md`.
 
 ## 6. AI 每次都要讀完整本規章
 - 實際：啟動器依角色組開場包，只帶 Charter、各卷 Brief、卡用到的條；其餘要用時才讀。

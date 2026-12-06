@@ -12,8 +12,8 @@ Issues and pull requests are welcome in Chinese or English. Describe what you di
 - Maintained by one person; no schedule promised. Every issue is read; response time is not guaranteed.
 
 ## 同步紀錄 Sync record
-- 本包從維護者自用的私有工作區匯出；上次整包匯出：2026-12-04（commit `2091ef6`）。之後的改動在本 repo 逐筆提交，見 `CHANGELOG.md`。
-- This package is exported from the maintainer's private workspace; last full export 2026-12-04 (commit `2091ef6`). Later changes are committed here one by one; see `CHANGELOG.md`.
+- 本包從維護者自用的私有工作區匯出；上次整包匯出：2026-12-04（commit `2091ef6`）。之後文件（README、PORTING、`docs/INSTALL.md`、`docs/REFERENCE.md`、說明頁、`repo-meta.md`）由維護者工作區的文件來源同步，其餘改動在本 repo 逐筆提交；變更見 `CHANGELOG.md`。
+- This package is exported from the maintainer's private workspace; last full export 2026-12-04 (commit `2091ef6`). Since then, the docs (README, PORTING, `docs/INSTALL.md`, `docs/REFERENCE.md`, the guide pages, `repo-meta.md`) are synced from doc sources in the maintainer's workspace; other changes are committed here one by one; see `CHANGELOG.md`.
 - 匯出時刻意剝除（依維護者的公開白名單）：個人區與公司區內容、實際工作卡與紀錄、額度讀數、金鑰與身分、本機設定與備份、碰憑證的工具、個人用途的 skill、上游授權未核的 skill、未清乾淨的試驗功能、只測已移除功能的測試。真實畫面錄製的測試樣本換成合成值。
 - Deliberately stripped on export (per the maintainer's public whitelist): personal and company areas, real task cards and records, usage readings, keys and identity, machine settings and backups, credential tools, personal-use skills, skills with unverified upstream licenses, unfinished experimental features, and tests for removed features. Recorded screen samples were replaced with synthetic values.
 - 規章條文與維護者自用版的字面差異也是刻意的：匿名（卡號寫成 `L####`、lead 任期號寫成 `lead<N>`、剝除時刻）與通用化（`machines.md` 不指定機器、`enforcement.json` 排程名與 pay_guard 說明改寫成公開版行為）。Wording differences in rule files are also intentional: anonymization (card numbers as `L####`, lead terms as `lead<N>`, times removed) and generalization (`machines.md` names no machines; schedule names and the pay_guard description in `enforcement.json` describe the public behavior).
