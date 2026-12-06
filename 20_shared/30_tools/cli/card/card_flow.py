@@ -1,6 +1,6 @@
-"""card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer. dispatch / accept also log one quota line on the task card (L####).
+"""Purpose: card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer. dispatch / accept also log one quota line on the task card (L####).
 Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply]  (--now / --next / --log go to the lead card)
-Exit: 0 OK (dry run included) | 1 pre-check refused, nothing written | 2 failed midway (the FAIL lines say which steps are done and how to resume)
+Exit codes: 0 OK (dry run included) | 1 pre-check refused, nothing written | 2 failed midway (the FAIL lines say which steps are done and how to resume)
 """
 from __future__ import annotations
 
@@ -293,6 +293,22 @@ def reviewer_sessions(ss, procs: list[dict], cid: str) -> list[str]:
     return list(dict.fromkeys(n for n in names if n and pat.fullmatch(n)))
 
 
+def card_worker_sessions(ss, root: Path, procs: list[dict], card: Path) -> list[str]:
+    """Live claude sessions whose launch record is a worker on this card (fallback for a bad owner)."""
+    want = card.resolve()
+    res = []
+    for n in dict.fromkeys(ss.session_name(x["cmd"]) for x in procs if ss.is_claude(x)):
+        rec = ss.launch_record(root, n) if n else None
+        if not rec or rec.get("role") != "worker" or not rec.get("card"):
+            continue
+        try:
+            if Path(rec["card"]).resolve() == want:
+                res.append(n)
+        except (OSError, ValueError, TypeError):  # bad launch record
+            continue
+    return res
+
+
 def git_children(ss, procs: list[dict], top_pid: int) -> list[dict]:
     by = {p["pid"]: p for p in procs}
     return [by[x] for x in ss.descendants(procs, top_pid) if x in by and
@@ -537,6 +553,11 @@ def _accept(a, root: Path) -> int:
     if target:
         procs = ss.list_processes()
         proc, err = ss.pick(procs, target, os.getpid())
+        alt = card_worker_sessions(ss, root, procs, p) if proc is None else []
+        if len(alt) == 1:  # owner rewritten to a bare role name; the launch record still names the session
+            C.out("WARN", f"owner {target} 找不到行程；照啟動紀錄改關 {alt[0]}")
+            target = alt[0]
+            proc, err = ss.pick(procs, target, os.getpid())
         if proc is None:
             C.out("SKIP", f"不關 session：{err}")
         else:

@@ -1,4 +1,5 @@
 """Tests for card.py trim and the cleanup reminder in lint (card L####)."""
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -133,6 +134,29 @@ def test_grant_live_rules(root):
     assert not card.grant_live(root, DECISIONS[0], at)
 
 
+# The hook grant gate use strict=True; trim keeps the lenient default
+@pytest.mark.parametrize("end", ["（至 2026-12-02T10:00）", "（至 2026-12-02 10:00 前）", "（至明早）",
+                                 "（至卡 L0091、L0090 結案）", "（至卡 L9999 結案）", "，至明早"])
+def test_grant_live_strict_unknown_end_is_ended(root, end):
+    line = "2026-11-24 02:00 使用者授權：改規章" + end
+    at = datetime(2026, 11, 24, 2, 30)
+    assert not card.grant_live(root, line, at, strict=True)
+    if end.startswith("（至") and "L" not in end:
+        assert card.grant_live(root, line, at)                                    # trim: unclear is kept
+
+
+def test_grant_live_strict_known_forms(root):
+    at = datetime(2026, 11, 24, 2, 30)
+    assert card.grant_live(root, DECISIONS[3], at, strict=True)
+    assert not card.grant_live(root, DECISIONS[2], at, strict=True)
+    assert not card.grant_live(root, DECISIONS[5], at, strict=True)                # card done
+    assert card.grant_live(root, DECISIONS[6], at, strict=True)                    # card not done
+    assert card.grant_live(root, "2026-11-24 01:00 使用者授權：改設定", at, strict=True)
+    assert not card.grant_live(root, "2026-11-22 01:00 使用者授權：改設定", at, strict=True)
+    assert not card.grant_live(root, "使用者授權：改設定", at, strict=True)          # no stamp
+    assert card.grant_live(root, "2026-11-24 01:00 User grant: settings (until card L0091 done)", at, strict=True)
+
+
 def test_lint_warns_after_terms(root, capsys):
     assert card.trim_warnings(lead(root), 3)  # 3 terms, never trimmed
     assert not card.trim_warnings(lead(root), 4)
@@ -144,3 +168,33 @@ def test_lint_warns_after_terms(root, capsys):
 def test_default_setting_value():
     assert card.CLEANUP_EVERY_KEY == "common.card.cleanup_every_terms"
     assert card.CLEANUP_EVERY_DEFAULT == 5
+    assert card.DENYLIST_REL == "10_rulebook/denylist.json"
+
+
+def write_denylist(root, consent):
+    (root / "10_rulebook" / "denylist.json").write_text(
+        json.dumps({"project_exceptions": [{"id": "x", "consent": consent}]}, ensure_ascii=False),
+        encoding="utf-8", newline="\n")
+
+
+def test_consent_quote_lines_stay(root, capsys):
+    # denylist reads consent quotes only from the named card; trim must not move those lines
+    write_denylist(root, [{"file": "20_shared/20_work/cards/L0001_lead.md", "quote": "舊決定甲"},
+                          {"file": "20_shared/20_work/cards/L0001_lead.md", "quote": "續行屬於上一行"},
+                          {"file": "20_shared/20_work/cards/L0090_a.md", "quote": "常設決定乙"}])
+    assert run(root, "trim", "L0001", "--log-before", "2026-11-24 00:10",
+               "--decisions-before", "2026-11-23 23:43", "--apply") == 0
+    text = lead(root).read_text(encoding="utf-8")
+    htext = hist(root).read_text(encoding="utf-8")
+    assert DECISIONS[0] in text and DECISIONS[0] not in htext
+    assert LOG[0] in text and LOG[1] in text and LOG[0] not in htext  # quote in a continuation keeps the entry
+    assert DECISIONS[1] in htext  # quote names another card: not kept here
+    assert "consent 引用本卡 2 句" in capsys.readouterr().out
+
+
+def test_broken_denylist_refuses_trim(root):
+    (root / "10_rulebook" / "denylist.json").write_text("{", encoding="utf-8")
+    before = lead(root).read_bytes()
+    assert run(root, "trim", "L0001", "--log-before", "2026-11-24 00:10", "--apply") != 0
+    assert lead(root).read_bytes() == before
+    assert not hist(root).exists()

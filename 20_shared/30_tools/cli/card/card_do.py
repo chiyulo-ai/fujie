@@ -1,6 +1,6 @@
-"""card_do: `card.py do` - card edits (State items, status/owner, Decisions/Log) + git add + commit in one call; `card.py review-header` - add the missing front matter to review files.
+"""Purpose: card_do: `card.py do` - card edits (State items, status/owner, Decisions/Log) + git add + commit in one call; `card.py review-header` - add the missing front matter to review files.
 Usage: python card.py do <id> [--now ..] [--status review] [--log ..] [--result ..|--result-from FILE] [--add PATH]... [--add-card CARD]... [--commit "<type>:<scope>-<what>"] [--apply] | python card.py review-header <id>...|--all [--by NAME] [--apply]
-Exit: 0 OK | 1 pre-check failed, nothing written | 2 card / git failure (card may already be written; the FAIL line says so)
+Exit codes: 0 OK | 1 pre-check failed, nothing written | 2 card / git failure (card may already be written; the FAIL line says so)
 """
 from __future__ import annotations
 
@@ -339,6 +339,8 @@ def cmd_do(a, root: Path) -> int:
         raise C.CardError(f"--status 只能是 {'|'.join(C.STATUSES)}")
     if "owner" in head_vals and re.search(r"\s", head_vals["owner"]):
         raise C.CardError("--owner 不可含空白")
+    if "owner" in head_vals and (why := C.owner_change_problem(head_vals["owner"])):
+        raise C.CardError(why)
     add_cards = getattr(a, "add_card", None) or []  # accept builds its own Namespace
     if (a.add or add_cards) and not a.commit:
         raise C.CardError("--add、--add-card 要配 --commit")

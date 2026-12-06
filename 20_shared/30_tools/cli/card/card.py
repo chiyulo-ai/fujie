@@ -1,6 +1,6 @@
-"""card: create, lint, read and update cards (lead / project / task) per contract section 7.
+"""Purpose: card: create, lint, read and update cards (lead / project / task) per contract section 7.
 Usage: python card.py [--root DIR] new|lint|show|list|stats|set|log|state|trim|do|review-header|dispatch|accept|reject|must|checks ...  (writers are dry-run unless --apply; do, review-header in card_do.py; dispatch, accept, reject in card_flow.py; must in card_must.py; checks in card_check.py)
-Exit: 0 OK | 1 WARN, lint problems, or rejected without writing (bad arguments, card not found, lock timeout, do pre-checks) | 2 FAIL midway (do commit rejected after the card was written, dispatch/accept stopped partway)
+Exit codes: 0 OK | 1 WARN, lint problems, or rejected without writing (bad arguments, card not found, lock timeout, do pre-checks) | 2 FAIL midway (do commit rejected after the card was written, dispatch/accept stopped partway)
 """
 from __future__ import annotations
 
@@ -227,6 +227,16 @@ def self_close_problem(kind: str, owner: str, via: str, cid: str) -> str:
     cmd = (f'card.py accept {cid} --verdict "<驗收 1 行>" --apply' if via == "accept"
            else f'card.py reject {cid} --reason "<原因>" --apply')
     return f"{via} 不可自收（{who}）：請派工者執行 {cmd}"
+
+
+def owner_change_problem(new: str) -> str:
+    """'' unless a worker-side session sets owner to anything but its own session name:
+    builder wrote --owner researcher, accept then found no process and the session stayed open."""
+    sess = os.environ.get("AI_SESSION", "").strip()
+    role = os.environ.get("AI_ROLE", "").strip()
+    if role not in NO_CLOSE_ROLES or not sess or new == sess:
+        return ""
+    return f"--owner {new} 不收（AI_ROLE={role}）：owner 是啟動器寫的 session 名 {sess}，worker 不改；拿掉 --owner"
 
 
 def force_reason(a) -> str:
@@ -627,6 +637,24 @@ GRANT_RE = re.compile(r"(?:使用者授權|User grant)[:：]")
 GRANT_UNTIL_RE = re.compile(r"（至\s*([^）]+)）|\(until\s*([^)]+)\)")
 CONSENT_RE = re.compile(r"使用者同意[:：]\s*註冊排程|User approved:\s*register schedule")  # hooks/pay_guard.py matches these; never move
 GRANT_DEFAULT_HOURS = 24  # same as hooks/pay_guard.py: a grant without an end time lasts 24 hours
+DENYLIST_REL = "10_rulebook/denylist.json"
+
+
+def consent_keep_res(root: Path, card_path: Path) -> list[re.Pattern]:
+    """Quotes that denylist project_exceptions consent reads from this card file. denylist.exception_status looks
+    only in the named file, so a moved quote turns the exception off. No denylist file: none.
+    Unreadable denylist: refuse, so a consent line is never moved on a guess."""
+    path = root / DENYLIST_REL
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as e:
+        raise CardError(f"{DENYLIST_REL} 讀不到，不清理：{e}") from e
+    rel = rel_win(root, card_path)
+    quotes = {c["quote"] for e in data.get("project_exceptions") or [] for c in e.get("consent") or []
+              if isinstance(c, dict) and c.get("file") == rel and c.get("quote")}
+    return [re.compile(re.escape(q)) for q in sorted(quotes)]
 
 
 def history_path(root: Path, card_path: Path) -> Path:
@@ -634,19 +662,36 @@ def history_path(root: Path, card_path: Path) -> Path:
     return cards_dir(root) / "history" / ("_" + card_path.name)
 
 
-def grant_live(root: Path, line: str, at: datetime) -> bool:
-    """True when line is a 使用者授權 grant that has not ended at `at` (end time, or 至卡 X 結案 with X not done)."""
-    if not GRANT_RE.search(line):
+GRANT_UNTIL_CARD_RE = re.compile(r"^(?:卡\s*([A-Z]\d{4,})\s*結案|card\s+([A-Z]\d{4,})\s+(?:is\s+)?done)$", re.I)
+
+
+def grant_live(root: Path, line: str, at: datetime, strict: bool = False) -> bool:
+    """True when line is a 使用者授權 grant that has not ended at `at` (end time, or 至卡 X 結案 with X not done).
+    strict=False (trim): anything unclear is kept. strict=True (hook grant gate): only
+    'YYYY-MM-DD HH:mm', '至卡 X 結案' / 'until card X done', or no end with a line stamp count; anything else or an
+    unreadable card is ended (fail closed)."""
+    hit = GRANT_RE.search(line)
+    if not hit:
         return False
     m = GRANT_UNTIL_RE.search(line)
     if not m:
         ts = TS_RE.match(line)
         if not ts:
-            return True
+            return not strict
+        if strict and re.search(r"至|until", line[hit.end():], re.I):
+            return False  # an end written outside the （至 …） form: not understood
         return (at - datetime.strptime(ts.group(1), "%Y-%m-%d %H:%M")).total_seconds() < GRANT_DEFAULT_HOURS * 3600
     until = (m.group(1) or m.group(2)).strip()
     with contextlib.suppress(ValueError):
         return datetime.strptime(until, "%Y-%m-%d %H:%M") >= at
+    if strict:
+        c = GRANT_UNTIL_CARD_RE.match(until)
+        if not c:
+            return False
+        try:
+            return read_card(find_card(root, c.group(1) or c.group(2)))["head"].get("status") != "done"
+        except (CardError, OSError, UnicodeDecodeError):
+            return False
     ids = re.findall(r"[A-Z]\d{4,}", until)
     if not ids:
         return True  # unknown form: keep
@@ -1293,6 +1338,8 @@ def cmd_set(a, root: Path) -> int:
         if v is not None:
             if re.search(r"\s", v):
                 raise CardError(f"--{k} 不可含空白")
+            if k == "owner" and (why := owner_change_problem(v)):
+                raise CardError(why)
             changes[k] = v
     if not changes:
         raise CardError("沒有要改的欄位")
@@ -1427,6 +1474,10 @@ def cmd_trim(a, root: Path) -> int:
             keep_res += [re.compile(x) for x in src.read_text(encoding="utf-8-sig").splitlines() if x.strip()]
         except (OSError, re.error) as e:
             raise CardError(f"--keep-from 讀不到或規則錯：{e}") from e
+    consent = consent_keep_res(root, p)
+    if consent:
+        out("OK", f"{DENYLIST_REL} 的 consent 引用本卡 {len(consent)} 句：含這些句的行不搬")
+    keep_res += consent
     at = now()
     cutoffs = {"Decisions": a.decisions_before, "Log": a.log_before}
     report: dict = {}

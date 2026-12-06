@@ -1,6 +1,6 @@
-"""card checks: problem reports (Result partial / blocked / failed, status blocked) get one read-only check card (card L####, report B1-B3, C3).
+"""Purpose: card checks: problem reports (Result partial / blocked / failed, status blocked) get one read-only check card (card L####, report B1-B3, C3).
 Usage: python card.py checks [<lead card id>] [--json] [--apply]   (default card = the one open main lead card; --apply writes drafts and the pending mark)
-Exit: 0 listed (also when checks are needed) | 2 FAIL (card not found)
+Exit codes: 0 listed (also when checks are needed) | 2 FAIL (card not found)
 """
 from __future__ import annotations
 
