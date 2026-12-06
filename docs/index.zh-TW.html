@@ -255,16 +255,16 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 
 <section id="rules" aria-labelledby="h-rules">
 <h2 id="h-rules">規章各檔重點</h2>
-<p class="note">取自本包各檔開頭的 Brief 前 2 句，規章原文為英文。</p>
+<p class="note">每檔 1 句中文重點，摘自本包各檔開頭的 Brief；規章條文原文為英文。</p>
 <h3>00_general 通則</h3>
 <div class="table-wrap">
 <table class="rules">
   <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>authority.md</code> 權限</th><td>Authority follows the role × action table. Red lines (spending money, sending out, push, irreversible deletes or edits, new schedules, changing the Charter) only with the user's consent for that instance.</td></tr>
-    <tr><th scope="row"><code>conduct.md</code> 行為準則</th><td>Every conclusion needs a basis; mark what you did not check;</td></tr>
-    <tr><th scope="row"><code>expression.md</code> 表達</th><td>Taiwan usage (台灣用語), mixed Chinese and English (中英混用); pick the most precise wording;</td></tr>
-    <tr><th scope="row"><code>governance.md</code> 治理</th><td>Precedence: Charter &gt; rulebook &gt; area rules &gt; project definition &gt; card. The rulebook rarely changes: lessons and long-term decisions go to the merge-back list first, then are merged back in one go.</td></tr>
+    <tr><th scope="row"><code>authority.md</code> 權限</th><td>權限照角色×動作表；紅線（花錢、對外送出、push、不可逆刪改、新排程、改 Charter）每次都要使用者同意。</td></tr>
+    <tr><th scope="row"><code>conduct.md</code> 行為準則</th><td>每個結論要有依據；沒查的標出來，不把猜測當事實。</td></tr>
+    <tr><th scope="row"><code>expression.md</code> 表達</th><td>台灣用語、中英混用，挑最精確的說法；給人看的只寫結果、依據、待決。</td></tr>
+    <tr><th scope="row"><code>governance.md</code> 治理</th><td>優先序：Charter &gt; 規章 &gt; 區規則 &gt; 專案定義 &gt; 卡；規章少改，教訓與長期決定先進回併清單，再一次併回。</td></tr>
   </tbody>
 </table>
 </div>
@@ -273,11 +273,11 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 <table class="rules">
   <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>autonomy.md</code> 自主</th><td>If the card has a next step, keep going; things needing the user go into Open, then do something else.</td></tr>
-    <tr><th scope="row"><code>continuity.md</code> 接續</th><td>State lives in files, not in the conversation. The card's State is written at 5 event points, sent with that step's tool calls.</td></tr>
-    <tr><th scope="row"><code>resources.md</code> 資源</th><td>Write model tiers, not model names, "or equivalent"; enough is enough.</td></tr>
-    <tr><th scope="row"><code>roles.md</code> 角色</th><td>The user sets direction; the lead sets goals, splits cards, dispatches, checks, reports, and does no detail work;</td></tr>
-    <tr><th scope="row"><code>workflow.md</code> 工作流</th><td>One matter, one card: goal, done conditions, scope, which rulebook parts to read. Choose the approach for new things by size;</td></tr>
+    <tr><th scope="row"><code>autonomy.md</code> 自主</th><td>卡上有下一步就繼續做；要使用者決定的寫進 Open，先做別的。</td></tr>
+    <tr><th scope="row"><code>continuity.md</code> 接續</th><td>狀態存在檔案，不存在對話；卡的 State 在 5 個時點寫入，跟該步工具呼叫一起送。</td></tr>
+    <tr><th scope="row"><code>resources.md</code> 資源</th><td>寫模型等級不寫型號，加「或同級」；夠用就好。</td></tr>
+    <tr><th scope="row"><code>roles.md</code> 角色</th><td>使用者定方向；lead 定目標、拆卡、派工、驗收、回報，不做細活。</td></tr>
+    <tr><th scope="row"><code>workflow.md</code> 工作流</th><td>1 件事 1 張卡：目標、完成條件、範圍、要讀哪幾份規章；新事照大小選做法。</td></tr>
   </tbody>
 </table>
 </div>
@@ -286,12 +286,12 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 <table class="rules">
   <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>architecture.md</code> 架構</th><td>Dependencies are one-way: projects, skills → shared components → external packages; when reversed, extract a component.</td></tr>
-    <tr><th scope="row"><code>backend.md</code> 後端</th><td>Not resident: stop when done; staying resident is a red line.</td></tr>
-    <tr><th scope="row"><code>code.md</code> 程式碼</th><td>File headers state purpose, usage, exit codes. Output `[tool] OK｜WARN｜FAIL｜STOP｜SKIP`;</td></tr>
-    <tr><th scope="row"><code>delivery.md</code> 交付</th><td>Every project has fixed build, run, and test commands, written in `spec.json`; dependencies are pinned.</td></tr>
-    <tr><th scope="row"><code>frontend.md</code> 前端</th><td>Usable without explanatory text; hierarchy comes from whitespace, font weight, and alignment;</td></tr>
-    <tr><th scope="row"><code>testing.md</code> 測試</th><td>Components must be testable on their own; fixtures are only those the test builds itself, never real data.</td></tr>
+    <tr><th scope="row"><code>architecture.md</code> 架構</th><td>依賴單向：專案、skill → 共用元件 → 外部套件；反過來就抽成元件。</td></tr>
+    <tr><th scope="row"><code>backend.md</code> 後端</th><td>不常駐：做完就停；要常駐是紅線。</td></tr>
+    <tr><th scope="row"><code>code.md</code> 程式碼</th><td>檔頭寫用途、用法、結束碼；輸出 `[工具] OK｜WARN｜FAIL｜STOP｜SKIP`。</td></tr>
+    <tr><th scope="row"><code>delivery.md</code> 交付</th><td>每個專案有固定的建置、執行、測試指令，寫在 `spec.json`；依賴釘版本。</td></tr>
+    <tr><th scope="row"><code>frontend.md</code> 前端</th><td>不靠說明文字也會用；層次靠留白、字重、對齊。</td></tr>
+    <tr><th scope="row"><code>testing.md</code> 測試</th><td>元件要能單獨測；測試資料只用測試自己建的，不用真資料。</td></tr>
   </tbody>
 </table>
 </div>
@@ -300,12 +300,12 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 <table class="rules">
   <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>formats.md</code> 格式</th><td>Text uses Markdown (with front matter), structured data uses JSON and CSV, databases use SQLite; open formats first.</td></tr>
-    <tr><th scope="row"><code>lifecycle.md</code> 生命週期</th><td>Deletion always goes to the trash folder `20_shared/90_trash/` and is recoverable; only the user empties the trash.</td></tr>
-    <tr><th scope="row"><code>naming.md</code> 命名</th><td>Folder names, file names, identifiers, and setting keys are in English; code files follow each language's conventions.</td></tr>
-    <tr><th scope="row"><code>placement.md</code> 放置</th><td>Everything has exactly one location; place by ownership;</td></tr>
-    <tr><th scope="row"><code>secrets.md</code> 機密</th><td>Keys and credentials are stored only in `20_shared/40_identity/`; AI does not read, print, summarize, or send key contents externally;</td></tr>
-    <tr><th scope="row"><code>sources.md</code> 來源</th><td>Verify by opening and reading the original page; record full URL and date;</td></tr>
+    <tr><th scope="row"><code>formats.md</code> 格式</th><td>文字用 Markdown（含 front matter），結構資料用 JSON、CSV，資料庫用 SQLite；開放格式優先。</td></tr>
+    <tr><th scope="row"><code>lifecycle.md</code> 生命週期</th><td>刪除一律進垃圾桶夾 `20_shared/90_trash/`，可還原；只有使用者清垃圾桶。</td></tr>
+    <tr><th scope="row"><code>naming.md</code> 命名</th><td>資料夾名、檔名、識別字、設定鍵用英文；程式檔照各語言慣例。</td></tr>
+    <tr><th scope="row"><code>placement.md</code> 放置</th><td>每樣東西只有 1 個位置，照歸屬放。</td></tr>
+    <tr><th scope="row"><code>secrets.md</code> 機密</th><td>金鑰與憑證只放 `20_shared/40_identity/`；AI 不讀、不印、不摘要、不外送金鑰內容。</td></tr>
+    <tr><th scope="row"><code>sources.md</code> 來源</th><td>查證要打開原頁讀過；記完整網址與日期。</td></tr>
   </tbody>
 </table>
 </div>
@@ -314,13 +314,14 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 <table class="rules">
   <thead><tr><th scope="col">檔案</th><th scope="col">重點</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>android.md</code> Android</th><td>Deliver release builds with R8 on. Mirror Chinese paths to an ASCII path for building;</td></tr>
-    <tr><th scope="row"><code>dashboard.md</code> 儀表板</th><td>Skeleton: top bar + left column + content area. All lists use one table: fixed header, sort, filter, row count.</td></tr>
-    <tr><th scope="row"><code>documents.md</code> 文件</th><td>Define the format once; each document only changes content.</td></tr>
-    <tr><th scope="row"><code>machines.md</code> 機器</th><td>Each machine has 1 set of machine rules: purpose, shell, paths, power, and updates. Each machine runs 1 shell.</td></tr>
-    <tr><th scope="row"><code>menu-page.md</code> 選單頁</th><td>Rules on top, screens below; rules are numbered and state condition, action, exception, so each can be checked.</td></tr>
-    <tr><th scope="row"><code>report-page.md</code> 報表頁</th><td>Build one only when the user must see evidence to decide, or asks for it; 4 options or fewer use text.</td></tr>
-    <tr><th scope="row"><code>research.md</code> 研究</th><td>For selection and purchasing, list candidates first: name, price, specs, full URL. Conclusion first, evidence after;</td></tr>
+    <tr><th scope="row"><code>android.md</code> Android</th><td>交付 release 版並開 R8；中文路徑先鏡像到 ASCII 路徑再建置。</td></tr>
+    <tr><th scope="row"><code>dashboard.md</code> 儀表板</th><td>骨架：頂列＋左欄＋內容區；清單一律用同一種表：固定表頭、排序、篩選、列數。</td></tr>
+    <tr><th scope="row"><code>documents.md</code> 文件</th><td>格式定義 1 次；每份文件只改內容。</td></tr>
+    <tr><th scope="row"><code>machines.md</code> 機器</th><td>每台機器 1 套機器規則：用途、shell、路徑、電源、更新；每台只跑 1 種 shell。</td></tr>
+    <tr><th scope="row"><code>menu-page.md</code> 選單頁</th><td>規則在上、畫面在下；規則編號，寫條件、動作、例外，每條都能檢查。</td></tr>
+    <tr><th scope="row"><code>public-product.md</code></th><td>給別人用的產品的義務：授權、個資、無障礙、商店政策；適用哪些照專案定義的 `audience`。</td></tr>
+    <tr><th scope="row"><code>report-page.md</code> 報表頁</th><td>只在使用者要看證據才能決定、或主動要時才做；選項 4 個以下用文字。</td></tr>
+    <tr><th scope="row"><code>research.md</code> 研究</th><td>選型與採購先列候選：名稱、價格、規格、完整網址；結論在前，證據在後。</td></tr>
   </tbody>
 </table>
 </div>
