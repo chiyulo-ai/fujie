@@ -3,12 +3,14 @@
 # 結束碼：0 一致或已寫入（build 不帶 --apply 只列差異；--apply 後產生器不管的鍵仍不符只印 WARN；exceptions 只列狀態；check 時沒裝 Claude Code 層只驗清單格式並印 SKIP）｜1 拒絕且未動檔（不一致、清單或設定檔讀不到）｜2 中途失敗
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 TOOL = 'denylist'
 PROJECT = 'project'
@@ -21,9 +23,11 @@ PINNED = ('10_rulebook/denylist.json', '20_shared/30_tools/cli/denylist/denylist
 PROJECT_PATH_RE = re.compile(r'30_projects[/\\]|scratch[/\\]L\d', re.I)
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 EXCEPTION_ITEM_KEYS = ('id', 'roles', 'commands', 'source', 'card', 'review_after')
-# The Claude Code layer ships as a separate package laid over this one; check.py's config names its dir.
-AGENT_LAYER = '20_shared/10_agents/claude-code'
+# The Claude Code layer ships as a separate package laid over this one; check.py owns the installed test,
+# loaded from this tool's own repo; the config is read from the root under check.
+CHECK_TOOL = '20_shared/30_tools/cli/check/check.py'
 CHECK_CONFIG = '20_shared/30_tools/cli/check/config.json'
+_check_module = None
 
 
 def find_root(start=None):
@@ -131,18 +135,31 @@ def settings_path(root, target):
     return root / '20_shared' / '10_agents' / 'claude-code' / 'launch' / 'settings' / (target + '.settings.json')
 
 
-def agent_layer_dir(root):
-    """Layer dir from check.py's agent_layer_dir; no config falls back to AGENT_LAYER, an empty key means always installed."""
+def check_module():
+    global _check_module
+    if _check_module is None:
+        spec = importlib.util.spec_from_file_location('check_for_denylist', find_root() / CHECK_TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        _check_module = mod
+    return _check_module
+
+
+def check_config(root):
     try:
         with open(Path(root) / CHECK_CONFIG, encoding='utf-8-sig') as f:
-            return json.load(f).get('agent_layer_dir') or ''
+            return json.load(f)
     except (OSError, ValueError):
-        return AGENT_LAYER
+        return {}
+
+
+def agent_layer_dir(root):
+    return check_config(root).get('agent_layer_dir') or ''
 
 
 def agent_layer_installed(root):
-    rel = agent_layer_dir(root)
-    return not rel or (Path(root) / rel).is_dir()
+    return check_module().agent_layer_installed(SimpleNamespace(root=Path(root), cfg=check_config(root)))
 
 
 def apply_to(settings, target, want):

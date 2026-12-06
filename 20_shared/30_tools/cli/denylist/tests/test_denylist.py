@@ -172,10 +172,27 @@ def test_missing_real_list_skips_not_fails(monkeypatch):
         real_data()
 
 
+def write_check_config(root, layer):
+    cfg = root / d.CHECK_CONFIG
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_text(json.dumps({'agent_layer_dir': layer}), encoding='utf-8')
+
+
 def test_check_skips_when_agent_layer_absent(root):
+    write_check_config(root, '20_shared/10_agents/claude-code')
     shutil.rmtree(root / '20_shared' / '10_agents')
     code, lines = d.run(root, 'check')
-    assert code == 0 and lines[-1].startswith('[denylist] SKIP') and d.AGENT_LAYER in lines[-1], lines
+    assert code == 0 and lines[-1].startswith('[denylist] SKIP') and '20_shared/10_agents/claude-code' in lines[-1], lines
+
+
+def test_agent_layer_test_is_check_py_one(root, monkeypatch):
+    # one definition: denylist asks check.py; no fallback constant left; no config counts as installed like check.py
+    assert not hasattr(d, 'AGENT_LAYER')
+    assert d.agent_layer_installed(root)
+    seen = []
+    monkeypatch.setattr(d.check_module(), 'agent_layer_installed', lambda ctx: seen.append(ctx.cfg) or False)
+    write_check_config(root, 'x/layer')
+    assert not d.agent_layer_installed(root) and seen == [{'agent_layer_dir': 'x/layer'}]
 
 
 def test_check_still_fails_when_layer_present_but_settings_missing(root):

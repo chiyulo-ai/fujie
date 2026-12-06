@@ -5,7 +5,7 @@ status: draft
 ---
 # denylist
 
-由單一禁止清單 `10_rulebook\denylist.json` 產生 Claude Code 的權限設定，並比對是否一致。
+由單一禁止清單 `10_rulebook/denylist.json` 產生 Claude Code 的權限設定，並比對是否一致。
 
 ## 用法
 | 指令 | 做什麼 |
@@ -16,7 +16,7 @@ status: draft
 | `python denylist.py show <project|角色>` | 印出這個對象算出來的規則 |
 | `python denylist.py exceptions [--role 角色]` | 唯讀：列每個專案例外生效或不生效與原因、到期複查提醒 |
 
-結束碼：0 一致或已寫入；`check` 時沒裝 Claude Code 層（夾名取 `check/config.json` 的 `agent_layer_dir`）只驗清單格式、印 SKIP（build --apply 後產生器不管的鍵仍不符：印 WARN 手動改，仍回 0）｜1 拒絕且未動檔（不一致、讀不到、清單結構壞）｜2 寫檔失敗。
+結束碼：0 一致或已寫入；`check` 時沒裝 Claude Code 層（判法用 `check.py` 的 `agent_layer_installed`，夾名取受檢根的 `check/config.json` 的 `agent_layer_dir`；沒有該檔或該鍵算已裝）只驗清單格式、印 SKIP（build --apply 後產生器不管的鍵仍不符：印 WARN 手動改，仍回 0）｜1 拒絕且未動檔（不一致、讀不到、清單結構壞）｜2 寫檔失敗。
 
 ## 清單的欄位
 - `items[]`：`id`、`name`、`rules`（對應條號）、`scope`（`all`＝專案設定加 5 種角色｜`roles`＝5 種角色｜或列角色名）、`deny`（permissions 規則）、`deny_roles`（只有這幾個角色寫進 deny，其餘角色只走 hook）、`guard`（hook 的檢查）、`env`（啟動器要設的環境變數）、`settings`（角色設定檔要有的鍵）。
@@ -29,9 +29,9 @@ status: draft
 - 項目 id 和規章的 guard 名相同：`identity-read`、`no-direct-delete`、`autoload-files`、`push`、`schedule-deny`、`paid-guard`。
 
 ## 改清單的流程
-1. 改 `10_rulebook\denylist.json`。
+1. 改 `10_rulebook/denylist.json`。
 2. `python denylist.py build --apply`，再 `python denylist.py check`。
-3. `python -m pytest 20_shared\10_agents\claude-code\hooks\tests\test_pay_guard.py -q`（hook 直接讀清單，regex 改了要過測試）。
+3. `python -m pytest 20_shared/10_agents/claude-code/hooks/tests/test_pay_guard.py -q`（hook 直接讀清單，regex 改了要過測試）。
 
 lead 改整批授權的做法：在 lead 卡的 Decisions 記 1 行「`YYYY-MM-DD HH:mm` 使用者授權：改規章、改設定（至 `YYYY-MM-DD HH:mm`）」；沒寫期限算 24 小時。花錢、push、新排程沒有整批授權，每次都擋。
 
@@ -40,4 +40,4 @@ lead 改整批授權的做法：在 lead 卡的 Decisions 記 1 行「`YYYY-MM-D
 退回：`git revert <提交>`；或把 `project_exceptions` 的 `hold` 設 true（例外立即不生效）。
 
 ## 測試
-`python -m pytest 20_shared\30_tools\cli\denylist\tests -q -p no:cacheprovider`
+`python -m pytest 20_shared/30_tools/cli/denylist/tests -q -p no:cacheprovider`
