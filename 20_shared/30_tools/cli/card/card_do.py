@@ -29,7 +29,7 @@ PC_MSG_LINES = 5  # message lines kept per failed hook
 HOOK_PATH_RE = re.compile(r"(?<![\w/.-])(\d\d_[\w.-]+/[^\s：:，,（）()]+)")
 REVIEW_LOG = "交 review"  # Log line do writes on a move to review (a2-F18)
 MAX_DIRTY_HINT = 10  # changed files under cards/ listed as --add hints when do --commit has nothing to commit
-# card L#### (L#### S6): do --add-card of 64 files printed every path; above this only the count is printed
+# do --add-card of 64 files printed every path; above this only the count is printed
 MAX_LIST_FILES = 10
 
 
@@ -160,7 +160,7 @@ EVIDENCE_EXAMPLE = "證據：<commit hash>；python -m pytest -q -p no:cacheprov
 
 
 def review_evidence_problems(root: Path, p: Path, text: str) -> list[str]:
-    """card L#### D1: the accept evidence check on the card as it will be after this do; L#### went to review,
+    """ the accept evidence check on the card as it will be after this do; L#### went to review,
     then failed at accept. Adds the Result line to fix (Evidence line, else the first line) and an example."""
     flow = C._card_do("card_flow")
     probs = flow.evidence_problems(root, p, text)
@@ -257,7 +257,7 @@ def add_problems(root: Path, qs: list[Path]) -> list[str]:
     """--add paths git would drop silently (equal to HEAD) or refuse (.gitignore). git failure -> [] (the post-commit check still runs)."""
     if not qs:
         return []
-    # card L#### row 12: a folder pulls in every changed file under it (6eb4c8a6 took another card's test file)
+    # a folder pulls in every changed file under it (one run took another card's test file)
     dirs = [f"--add 是目錄，只收檔（逐檔列出本卡改的檔）：{rel_posix(root, q)}" for q in qs if q.is_dir()]
     qs = [q for q in qs if not q.is_dir()]
     if not qs:
@@ -306,14 +306,14 @@ LEAD_TIME_RE = re.compile(r"^\s*(?:\d{4}-\d{2}-\d{2}\s+)?\d{1,2}:\d{2}\s*")
 
 
 def result_lines(text: str, at) -> list[str]:
-    """Result body with the first line's time set by the tool (card L#### D1: hand-written times drift, 33 times)."""
+    """Result body with the first line's time set by the tool (hand-written times drift, 33 times)."""
     lines = text.replace("\r\n", "\n").lstrip("﻿").strip("\n").split("\n")
     lines[0] = f"{at.strftime('%H:%M')} {LEAD_TIME_RE.sub('', lines[0], count=1)}"
     return lines
 
 
 def rel_note(paths) -> None:
-    """co-06 in 1 line for all relative --add paths (card L####: 1 line per file was 2,213 chars for 12 files)."""
+    """co-06 in 1 line for all relative --add paths (1 line per file was 2,213 chars for 12 files)."""
     n = sum(1 for s in paths or [] if not Path(s).is_absolute())
     if n:
         C.out("OK", f"--add {n} 個相對路徑以目前目錄轉成絕對路徑：{Path.cwd()}")
@@ -376,7 +376,7 @@ def cmd_do(a, root: Path) -> int:
             probs.append(f"--add 找不到：{q}")
             continue
         if q.is_dir():
-            # card L#### D3: a folder expands to its git-changed files, listed so another card's file is visible (L#### row 12)
+            # a folder expands to its git-changed files, listed so another card's file is visible (L#### row 12)
             rel = rel_posix(root, q)
             files = dirty(root, [rel])
             if not files:
@@ -390,7 +390,7 @@ def cmd_do(a, root: Path) -> int:
                 (skipped if not explicit and other_card(root, fq, p) else adds).append(fq)
             continue
         if not explicit and other_card(root, q, p):
-            # card L#### (N5): a named file used to be skipped silently enough to lose the intended commit
+            # a named file used to be skipped silently enough to lose the intended commit
             rel = rel_posix(root, q)
             probs.append(f"--add 指到別張卡 {rel}：do 只提交自己的卡與 --add 的檔（a2-F18）；"
                          f"確定要一起提交改用 --add-card {rel}")
@@ -435,7 +435,7 @@ def cmd_do(a, root: Path) -> int:
         ct = C.CardText(p.read_bytes().decode("utf-8"))
         fn(ct)
         limits = C.state_field_limits(root)
-        # card L#### D2, D3: only items written now are refused; items already over the cap only warn (L#### A6)
+        # only items written now are refused; items already over the cap only warn (L#### A6)
         probs += C.state_over(state_vals, limits)
         for x in lint_text(p, ct.text(), limits):
             m = STATE_LONG_RE.match(x)
@@ -515,10 +515,10 @@ def cmd_do(a, root: Path) -> int:
     if head_vals.get("status") == "doing":
         h = C.read_card(p)["head"]
         if h.get("owner") and (h.get("drive") or "auto") == "auto" and not (root / PAUSE_FLAG_REL).exists():
-            # card L#### D2: same filter as watch.py run() and launch.py watch_will_restart(); a manual launch makes a 2nd session
+            # same filter as watch.py run() and launch.py watch_will_restart(); a manual launch makes a 2nd session
             C.out("OK", f"看門會重開 {h['owner']}，不要手動 launch")
     if touch_card and (head_vals.get("status") == "blocked" or result is not None):
-        C._card_do("card_check").trigger(root, p, True)  # card L#### C3: before git add, so the mark rides along
+        C._card_do("card_check").trigger(root, p, True)  # before git add, so the mark rides along
     if not a.commit:
         return 0
 

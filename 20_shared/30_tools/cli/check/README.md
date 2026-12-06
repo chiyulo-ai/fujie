@@ -15,7 +15,7 @@ status: draft
 - `--commit-msg <檔>`：只查提交訊息（commit-msg 階段）。
 - `--sync-registry [--apply]`：掃規章的〔guard: 名〕〔check: 名〕，把條號回填登記表的 `rules`；列出「標了但沒登記」與「登記了但沒有條文引用」。預設乾跑。
 - `--save-baseline`：全量跑完把各項 WARN 細項數寫進 `warn-baseline.json`（`config.json` 的 `warn_baseline`）。全量跑（不給 `--only`、`--precommit`、檔）時自動多 1 項 `warn-ratchet`：有任一項 WARN 數比基準多列 WARN（只降不升，AB12）；沒有基準檔 SKIP。修好或確認後再 `--save-baseline`。
-- `--secrets <檔或夾或->...`：送外部前（web 類子代理的提示、要貼出去的檔）用 gitleaks 掃（`gitleaks dir`／`gitleaks stdin`，`--redact`，設定 `.gitleaks.toml`），不自寫掃描（PR15）。只做這件；查到印 WARN 與 RuleID、File、Line，結束碼 1；沒裝 gitleaks 或路徑不在結束碼 1、印 STOP（沒掃，不要送）；gitleaks 執行錯結束碼 2。例：`python check.py --secrets <內部草稿>`。
+- `--secrets <檔或夾或->...`：送外部前（web 類子代理的提示、要貼出去的檔）用 gitleaks 掃（`gitleaks dir`／`gitleaks stdin`，`--redact`，設定 `.gitleaks.toml`），不自寫掃描（PR15）。只做這件；查到印 WARN 與 RuleID、File、Line，結束碼 1；沒裝 gitleaks 或路徑不在結束碼 1、印 STOP（沒掃，不要送）；gitleaks 執行錯結束碼 2。例：`python check.py --secrets <要送出的檔>`。
 - 輸出：預設只印 WARN、FAIL 的項，每項 1 行 `[check] WARN｜FAIL <名>：<摘要>`；FAIL 底下縮排列細項，WARN 只印這 1 行；最後 1 行總結 `[check] <OK｜WARN｜FAIL> 共 N 項：…`。`--verbose` 連 OK、SKIP 的項與 WARN 細項也印；`--only` 也印 WARN 細項。`--json` 不受影響。結束碼：0 沒有 FAIL｜1 有 FAIL，或參數錯、找不到根（未動檔）｜2 中途失敗。
 
 ## 清單與設定

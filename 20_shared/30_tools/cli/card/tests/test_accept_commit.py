@@ -1,4 +1,4 @@
-"""Tests for card.py accept --add/--commit (card L####): accept commits the task card, lead card, review file and --add files in 1 call. Temp git repo; the task card has no owner, so no session is touched."""
+"""Tests for card.py accept --add/--commit: accept commits the task card, lead card, review file and --add files in 1 call. Temp git repo; the task card has no owner, so no session is touched."""
 import subprocess
 import sys
 import types
@@ -78,7 +78,7 @@ def test_accept_commits_cards_review_and_add(root, cards, capsys):
 
 
 def test_accept_commit_on_committed_done_card(root, cards, capsys):
-    # card L#### #4: the hand-done card is already in HEAD -> commit the lead card and review file without it
+    # the hand-done card is already in HEAD -> commit the lead card and review file without it
     lead, task, cid, tool, review = cards
     card.edit_card(task, lambda ct: ct.set_head("status", "done"), True)
     git(root, "add", "-A")

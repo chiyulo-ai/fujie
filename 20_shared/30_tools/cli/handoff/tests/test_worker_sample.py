@@ -32,7 +32,7 @@ def guard(tmp_path, monkeypatch):
     monkeypatch.setattr(CR, "LOG_DIR", tmp_path / "logs")
     monkeypatch.setattr(CR, "user_strings", lambda root: ())
     monkeypatch.setattr(C, "now", lambda: NOW)
-    monkeypatch.setattr(WS.SL, "month_cap", lambda root: 95.0)  # card L####; the ledger itself lands in tmp root
+    monkeypatch.setattr(WS.SL, "month_cap", lambda root: 95.0)  # the ledger itself lands in tmp root
 
 
 @pytest.fixture()
@@ -138,7 +138,7 @@ def do_submit(root, card, projects, apply=True, cfg=CFG):
 def test_fixed_values():
     assert WS.WORKER_MAX_USD == 5.0 and WS.BATCH_FACTOR == 0.5 and WS.EXPIRE_HOURS == 30
     assert WS.WORKER_DEFAULTS == {"enabled": False, "roles": ["worker", "reviewer"], "input_max_chars": 15000,
-                                  "max_tokens": 4000}  # card L#### D2
+                                  "max_tokens": 4000}
     assert WS.DONE_STATUSES == ("review", "done") and WS.LINES_PER_WORKER == 0
     src = Path(WS.__file__).read_text(encoding="utf-8")
     assert 'API_BASE = "https://api.anthropic.com/v1"' in src
@@ -180,7 +180,7 @@ def one(name, est):
 
 
 def test_allot_drops_whole_sessions_that_overflow():
-    """Trim rule of card L#### D8, kept for 1-part sessions: biggest first, keep while the total stays <= cap."""
+    """Trim rule kept for 1-part sessions: biggest first, keep while the total stays <= cap."""
     kept, dropped = WS.allot([one("a", 0.3), one("b", 0.3), one("c", 0.15), one("d", 0.1)], 0.5, 1)
     assert [p["session"] for p in kept] == ["a", "c"] and [p["session"] for p in dropped] == ["b", "d"]
     kept, dropped = WS.allot([one("x", 0.6)], 0.5, 1)
@@ -352,7 +352,7 @@ def test_run_does_lead_then_batch(root, server, monkeypatch):
     assert [(r[0], r[1]) for r in server["requests"]] == [("POST", "/v1/messages"), ("POST", "/v1/messages/batches")]
 
 
-# ---------------------------------------------------------------- full conversation mode (card L####)
+# ---------------------------------------------------------------- full conversation mode
 
 def full_opts(seg_chars=1000, max_segments=8):
     ft = CR.load_ft()
@@ -512,7 +512,7 @@ def test_fetch_failure_reaches_the_hook(root, server, monkeypatch):
 
 
 def test_foreign_results_url_reaches_the_hook(root, server, monkeypatch):
-    """Review of card L####: this refusal used to print WARN only."""
+    """This refusal used to print WARN only."""
     card = submitted(root, monkeypatch, server)
     server["results_url"] = "https://elsewhere.example/results"
     seen = []
@@ -549,7 +549,7 @@ def test_run_full_mode_sends_lead_then_segmented_batch(root, server, monkeypatch
     assert (root / CR.CARRY_REL / "lead.md").is_file()
 
 
-# ---------------------------------------------------------------- card L####: monthly spend cap
+# ---------------------------------------------------------------- monthly spend cap
 
 def test_submit_month_cap_reached_refuses(root, server, monkeypatch, capsys):
     give_key(root, monkeypatch)

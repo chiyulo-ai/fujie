@@ -27,7 +27,7 @@ status: draft
 - 結束碼：0 成（含乾跑、上一條的 SKIP）｜1 拒（權限不過、對到多個行程、是呼叫者自己）｜2 停後仍在。
 - lead 關自己派的 worker、reviewer：`--card` 給 lead 卡（例 `L0001`），不是 worker 的卡；`--as` 給 lead 自己的 session 名。
 - 總 lead 關 sub-lead（卡 L####）：`python session_stop.py --name sub-lead-<範圍> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
-- 總 lead 關已交棒的舊 lead（卡 L####）：`python session_stop.py --name lead<N> --card L0001 --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡且 owner＝呼叫者、啟動紀錄 `role: lead` 且 `card` 指向同一張卡、對象不是任何總 lead 卡的 owner 或 previous（現任與待命中的前任走 `handoff.py release`）、對象不在卡的 Running、對象啟動紀錄的 `started_epoch` 早於呼叫者的。行程已不在時印 `SKIP`、結束碼 0、不動卡。
+- 總 lead 關已交棒的舊 lead（卡 L####）：`python session_stop.py --name lead<N> ----as <lead 名> [--apply]`；要 `--card` 是總 lead 卡且 owner＝呼叫者、啟動紀錄 `role: lead` 且 `card` 指向同一張卡、對象不是任何總 lead 卡的 owner 或 previous（現任與待命中的前任走 `handoff.py release`）、對象不在卡的 Running、對象啟動紀錄的 `started_epoch` 早於呼叫者的。行程已不在時印 `SKIP`、結束碼 0、不動卡。
 
 ## 批次（卡 L####）
 `python session_stop.py --name <a> --name <b> … --card <lead 卡> --as <自己> [--apply]`

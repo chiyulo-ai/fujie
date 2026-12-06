@@ -20,7 +20,7 @@ status: draft
 
 ## 用法
 ```
-python 20_shared\30_tools\cli\folder-review\folder_review.py --out <內部草稿> --groups rulebook,root,agents,lead-card,cards
+python 20_shared\30_tools\cli\folder-review\folder_review.py --out <輸出夾> --groups rulebook,root,agents,lead-card,cards
 python 20_shared\30_tools\cli\folder-review\folder_review.py --out <夾> --groups <組> --apply --max-usd 5
 python 20_shared\30_tools\cli\folder-review\folder_review.py --fetch <夾>
 ```

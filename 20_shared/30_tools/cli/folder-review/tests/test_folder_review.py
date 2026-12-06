@@ -38,7 +38,7 @@ MODELS = {"entries": [{"id": "claude-code.models.strong",
 @pytest.fixture()
 def root(tmp_path, monkeypatch):
     r = tmp_path / "root"
-    monkeypatch.setattr(FR.SL, "month_cap", lambda root: 95.0)  # card L####; the ledger itself lands in tmp root
+    monkeypatch.setattr(FR.SL, "month_cap", lambda root: 95.0)  # the ledger itself lands in tmp root
     w = lambda rel, s: ((r / rel).parent.mkdir(parents=True, exist_ok=True), (r / rel).write_text(s, encoding="utf-8"))  # noqa: E731
     w("10_rulebook/a.md", f"規章一 {FAKE_SK} 聯絡 {FAKE_MAIL} 路徑 C:\\Users\\someone\\x.md\n")
     w("10_rulebook/50_settings/agents/claude-code/models.json", json.dumps(MODELS))
@@ -301,7 +301,7 @@ def test_fetch_without_batch_id(root, capsys):
     assert FR.main(["--root", str(root), "--fetch", str(root.parent / "out")]) == 1
 
 
-# ---------------------------------------------------------------- card L####: monthly spend cap
+# ---------------------------------------------------------------- monthly spend cap
 
 def test_month_cap_reached_refuses_without_request(root, server, capsys):
     from datetime import datetime

@@ -1,4 +1,4 @@
-# bundle.py strip_provenance: Chinese and English source notes are both stripped (card L####).
+# bundle.py strip_provenance: Chinese and English source notes are both stripped.
 import importlib.util
 from pathlib import Path
 

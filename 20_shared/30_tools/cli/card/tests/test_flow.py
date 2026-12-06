@@ -220,7 +220,7 @@ def ss(monkeypatch):
 
 def worker_card(root, lead, launcher, status="review", result="10:00 done：x\n證據：abc1234；3 passed",
                 review=True):
-    """review: write a real cards/reviews/<id>.md (card L####: accept needs it)."""
+    """review: write a real cards/reviews/<id>.md (accept needs it)."""
     c = content(root)
     assert run(root, "dispatch", "--from", str(c), "--title", "x", "--name", "job",
                "--launcher", str(launcher), "--apply") == 0
@@ -327,7 +327,7 @@ def test_send_review_logs_task_card(root, lead, launcher, capsys):
 
 
 def test_accept_already_done_finishes_lead_side(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L#### #4: a sub-lead set the check card done by hand (Log 收件), the lead's accept then FAILed and the
+    # a sub-lead set the check card done by hand (Log 收件), the lead's accept then FAILed and the
     # card stayed on the lead's Running; accept now leaves the card as is and does the session / lead-card part
     t, cid, sess = worker_card(root, lead, launcher, status="done")
     fp = procs_for(sess)
@@ -471,7 +471,7 @@ def test_reject_notice_without_owner(root, lead, launcher, capsys):
 def test_reject_from_review(root, lead, launcher, capsys):
     """Card L####: reason comes from the review file's first line, so the lead need not read it first."""
     t, cid, _ = worker_card(root, lead, launcher, review=False)
-    assert run(root, "reject", cid, "--from-review", "--apply") == 1  # card L#### D3: refused, nothing written
+    assert run(root, "reject", cid, "--from-review", "--apply") == 1  # refused, nothing written
     assert "審查結果檔不在：20_shared/20_work/cards/reviews/" in capsys.readouterr().out
     rd = card.cards_dir(root) / "reviews"
     rd.mkdir(exist_ok=True)
@@ -490,7 +490,7 @@ def test_running_helpers():
     assert card_flow.run_drop("L00010 y；L0001 z", "L0001") == "L00010 y"
 
 
-# ---------------------------------------------------------------- lead default (card L####)
+# ---------------------------------------------------------------- lead default
 
 def test_lead_default_skips_sub_lead_cards(root, lead):
     assert run(root, "new", "--kind", "lead", "--title", "marketing", "--name", "lead-marketing", "--apply") == 0
@@ -516,7 +516,7 @@ def test_lead_default_single_sub_lead_still_used(root):
     assert p.name.endswith("_lead-a.md")
 
 
-# ---------------------------------------------------------------- quota Log line (card L####)
+# ---------------------------------------------------------------- quota Log line
 
 def write_quota(root, text=None, age_min=1, five=72.0, seven=75.0):
     p = root / "20_shared/20_work/usage/quota.json"
@@ -608,9 +608,9 @@ def test_quota_settings_constants():
 
 
 def test_quota_does_not_load_agent_hooks(root):
-    # card L####: the shared CLI must not import claude-code's hooks/common.py
+    # the shared CLI must not import claude-code's hooks/common.py
     # Fresh interpreter: in a combined pytest run other test folders have already put
-    # 10_agents modules into this process's sys.modules (card L####).
+    # 10_agents modules into this process's sys.modules.
     import subprocess
     write_quota(root)
     code = (

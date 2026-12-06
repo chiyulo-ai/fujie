@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE.parents[1] / "components" / "transcript-digest"))
 import transcript_digest as TD  # noqa: E402
 
 # Whitelist, not blacklist: a block whose type is not listed here is never read, counted by type, or rendered
-# (card L#### D3). New block types stay out until someone adds them on purpose.
+#. New block types stay out until someone adds them on purpose.
 KEEP_BLOCKS = ("text", "tool_use", "tool_result")
 KEEP_ROWS = ("user", "assistant")
 # Cut sizes in chars; callers may override through opts (setting common.session.clean_review.full).
@@ -77,7 +77,7 @@ def restricted(s) -> bool:
 
 
 def weight(seg: str) -> int:
-    """How much a segment is worth reviewing when the budget cannot cover all of them (card L#### D8)."""
+    """How much a segment is worth reviewing when the budget cannot cover all of them."""
     return 3 * seg.count(MARK_USER) + 2 * seg.count(MARK_FAIL) + 2 * seg.count(MARK_API)
 
 
@@ -206,13 +206,13 @@ def build(path: Path, opts: dict | None = None, extra: tuple[str, ...] = ()) -> 
 
 
 def metrics(path: Path, stats: dict) -> dict:
-    """Fixed per-session numbers for term-over-term comparison (card L#### D2, D12); no model involved."""
+    """Fixed per-session numbers for term-over-term comparison; no model involved."""
     events, _ = extract(path)
     calls = collections.Counter((e["name"], e["key"]) for e in events if e["kind"] == "call")
     n_calls = sum(calls.values())
     prompts = max(1, int(stats.get("user_prompts", 0)))
     # Per-prompt keys stay for old rows; per-turn keys compare across terms where turns start from cross-session
-    # messages, not typed prompts (card L#### D4: lead<N> had 1 typed prompt and 19 turns).
+    # messages, not typed prompts (lead<N> had 1 typed prompt and 19 turns).
     turns = max(1, int(stats.get("turns", 0)))
     ctxs = [e["ctx"] for e in events if e.get("ctx")]
     return {"api_calls": int(stats.get("api_calls", 0)),

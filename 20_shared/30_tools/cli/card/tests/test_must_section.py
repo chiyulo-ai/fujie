@@ -1,4 +1,4 @@
-"""card.py: optional ## Must section on lead cards and per-kind template (card L####)."""
+"""card.py: optional ## Must section on lead cards and per-kind template."""
 import sys
 from pathlib import Path
 

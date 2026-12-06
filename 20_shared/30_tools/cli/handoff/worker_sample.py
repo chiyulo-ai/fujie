@@ -20,17 +20,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "components" / "spe
 import spend_ledger as SL  # noqa: E402
 
 TOOL = "clean-review"
-WORKER_MAX_USD = 5.0  # per takeover, on top of the lead review's 1 USD (card L#### D3; 0.5 -> 5, maintainer 2026-11-28, card L####)
+WORKER_MAX_USD = 5.0  # per takeover, on top of the lead review's 1 USD (raised from 0.5 by the maintainer)
 BATCH_FACTOR = 0.5  # https://platform.claude.com/docs/en/about-claude/pricing#batch-processing (2026-11-24)
 WORKER_DEFAULTS = {"enabled": False, "roles": ["worker", "reviewer"], "input_max_chars": 15000, "max_tokens": 4000}
-# max_tokens 2000 -> 4000: all 18 reviews of batch lead<N> hit 2000 (card L#### D2); the setting value wins.
+# max_tokens 2000 -> 4000: all 18 reviews of batch lead<N> hit 2000; the setting value wins.
 DONE_STATUSES = ("review", "done")
 EXPIRE_HOURS = 30  # batches expire after 24 h; keep a margin before giving up on a pending file
 API_BASE = "https://api.anthropic.com/v1"
 BATCH_REL = "20_shared/20_work/usage/clean-review/batches"
 WORKER_OUT_REL = "20_shared/20_work/usage/clean-review/workers"
-LINES_PER_WORKER = 0  # card L#### D1: Log gets 1 line per worker (was 4)
-TAKEOVER = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) (?:接手[:：]\s*(\S+)\s*上任|Took over:\s*(\S+))")  # zh/en (card L####)
+LINES_PER_WORKER = 0  # Log gets 1 line per worker (was 4)
+TAKEOVER = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) (?:接手[:：]\s*(\S+)\s*上任|Took over:\s*(\S+))")  # zh/en
 FAIL_CHARS = 80
 
 
@@ -135,8 +135,8 @@ def submit(root: Path, card_path: Path, prev: str, cfg: dict, model: dict, syste
            cap: float | None = None, full: dict | None = None, on_fail=None,
            since: datetime | None = None, until: datetime | None = None) -> int:
     """`cap`: what the term budget leaves for workers; it can only lower WORKER_MAX_USD.
-    `full`: card L#### full-conversation mode (built by clean_review.run); None keeps the digest mode.
-    `since`/`until`: card L#### backfill window; default last '接手：<prev> 上任' to now."""
+    `full`: full-conversation mode (built by clean_review.run); None keeps the digest mode.
+    `since`/`until`: backfill window; default last '接手：<prev> 上任' to now."""
     w = worker_cfg(cfg)
     limit = WORKER_MAX_USD if cap is None else max(0.0, min(WORKER_MAX_USD, cap))
     start = since or term_start(card_path, prev)
@@ -250,7 +250,7 @@ def _text(msg: dict) -> str:
 def fetch(root: Path, card_path: Path, apply: bool, key_rel: str, version: str, write_log,
           on_fail=None, carry=None) -> int:
     """Collect every pending batch file. Never sends a new batch.
-    `carry`: called with {session: review text} of each collected batch (card L#### D11)."""
+    `carry`: called with {session: review text} of each collected batch."""
     bdir = root / BATCH_REL
     files = sorted(p for p in bdir.glob("*.json")) if bdir.is_dir() else []
     files = [p for p in files if not json.loads(p.read_text(encoding="utf-8")).get("fetched_at")]
@@ -355,7 +355,7 @@ def _fetch_one(root: Path, card_path: Path, bp: Path, key: str, version: str, wr
                 f"；未完成的段 {'、'.join(g['bad'])}" if g["bad"] else ""))
             lines += [f"{ts} 抽查審查：{x}" for x in body]
             write_log(root, ["worker-fetch", name, pend.get("model_id"), g["tin"], g["tout"], f"{g['cost']:.6f}", "ok", rel])
-        if carry and got:  # card L#### D3: an all-failed batch still overwrites the carry, so old items leave
+        if carry and got:  # an all-failed batch still overwrites the carry, so old items leave
             carry(reviews)
 
         def fn(ct: C.CardText):

@@ -1,4 +1,4 @@
-# Purpose: regression tests for lessons/report.py with self-built fixtures (card L####; meta input L####).
+# Purpose: regression tests for lessons/report.py with self-built fixtures (meta input L####).
 # Usage: python -m pytest 20_shared/30_tools/cli/lessons -q -p no:cacheprovider
 # Exit: pytest exit codes
 import json

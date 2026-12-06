@@ -9,9 +9,9 @@ worker 不能直接改的檔（`10_rulebook\`、`.claude\`、`20_shared\10_agent
 
 ## 用法
 ```
-python 20_shared/30_tools/cli/patch-stage/patch_stage.py export --card L#### 10_rulebook/a.md [--apply]
-python 20_shared/30_tools/cli/patch-stage/patch_stage.py make --card L#### [--name p1] [--apply]
-python 20_shared/30_tools/cli/patch-stage/patch_stage.py check <內部草稿>
+python 20_shared/30_tools/cli/patch-stage/patch_stage.py export --card <卡號> 10_rulebook/a.md [--apply]
+python 20_shared/30_tools/cli/patch-stage/patch_stage.py make --card <卡號> [--name p1] [--apply]
+python 20_shared/30_tools/cli/patch-stage/patch_stage.py check <patch>
 python 20_shared/30_tools/cli/patch-stage/patch_stage.py paste --out <貼上檔> <patch>... [--apply]
 ```
 

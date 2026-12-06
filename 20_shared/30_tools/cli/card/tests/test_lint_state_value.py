@@ -1,4 +1,4 @@
-"""card L####: usage review fixes in card.py (lint takes card IDs, state --value, do refuses model names)."""
+""" usage review fixes in card.py (lint takes card IDs, state --value, do refuses model names)."""
 import sys
 from pathlib import Path
 

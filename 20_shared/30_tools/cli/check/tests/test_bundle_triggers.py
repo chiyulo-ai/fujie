@@ -1,4 +1,4 @@
-"""Tests for check.py bundle-triggers (#10, card L0699): every rule file is given in the lead / sub-lead bundle or has an on_demand trigger.
+"""Tests for check.py bundle-triggers (#10, ): every rule file is given in the lead / sub-lead bundle or has an on_demand trigger.
 Usage: python -m pytest -p no:cacheprovider 20_shared/30_tools/cli/check/tests/test_bundle_triggers.py
 Exit codes: pytest's (0 all passed)."""
 from __future__ import annotations

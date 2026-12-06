@@ -1,4 +1,4 @@
-"""session_stop.permit bilingual Log labels (card L####): Chinese and English lines both count."""
+"""session_stop.permit bilingual Log labels: Chinese and English lines both count."""
 import sys
 from pathlib import Path
 

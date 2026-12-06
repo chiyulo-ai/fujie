@@ -45,7 +45,7 @@ def stage_dir(root: Path, card: str) -> Path:
 
 # Stage copies use one flat file name per target ("/" -> "%2F", "%" -> "%25"): permissions.deny
 # globs such as Edit(**/10_rulebook/*.json) match any path containing the folder name, so a
-# copy at stage/10_rulebook/x.json would be denied too (card L####).
+# copy at stage/10_rulebook/x.json would be denied too.
 FLAT_RE = re.compile(r"%(25|2F)")
 
 

@@ -100,7 +100,7 @@ async function main() {
   const timeoutMs = num("timeout-ms");
   let ctx = null;
   let timedOut = false;
-  // Wait budget counts from the same start as the total timer, launch time included (card L####)
+  // Wait budget counts from the same start as the total timer, launch time included
   const t0 = Date.now();
   const timer = setTimeout(() => {
     timedOut = true;
@@ -108,7 +108,7 @@ async function main() {
     (ctx ? ctx.close() : Promise.resolve()).finally(() => process.exit(2));
   }, timeoutMs);
   try {
-    // Test-only: simulate a slow Edge launch (card L####)
+    // Test-only: simulate a slow Edge launch
     const delay = Number.parseInt(process.env.PAGE_SHOT_TEST_LAUNCH_DELAY_MS ?? "0", 10);
     if (delay > 0) await sleep(delay);
     ctx = await pw.chromium.launchPersistentContext(opt.profile, {

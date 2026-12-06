@@ -41,7 +41,7 @@ def _text_len(content) -> int:
 
 
 def summarize(path: Path, top: int = 3) -> dict:
-    """Counts follow <內部草稿> so numbers stay comparable across reviews."""
+    """Counts follow a fixed method so numbers stay comparable across reviews."""
     usage, tools, reads, prompts, calls, ends = {}, collections.Counter(), collections.Counter(), 0, {}, set()
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -57,7 +57,7 @@ def summarize(path: Path, top: int = 3) -> dict:
                 if m.get("id") and u:
                     ctx = u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
                     usage[m["id"]] = (ctx, u.get("output_tokens", 0))
-                # A turn ends at end_turn; typed prompts undercount turns started by cross-session messages (card L####).
+                # A turn ends at end_turn; typed prompts undercount turns started by cross-session messages.
                 if m.get("id") and m.get("stop_reason") == "end_turn":
                     ends.add(m["id"])
                 for b in m.get("content") or []:

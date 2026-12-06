@@ -21,7 +21,7 @@ def root(tmp_path, monkeypatch):
     monkeypatch.setattr(handoff, "git_dirty", lambda root: [])
     monkeypatch.setattr(handoff, "PROJECTS", tmp_path / "projects")
     monkeypatch.setattr(handoff, "USAGE_SCREEN", tmp_path / "no_usage_screen.py")  # never the real one
-    monkeypatch.setattr(handoff, "ARCHIVE_PY", tmp_path / "no_archive.py")          # card L####: same
+    monkeypatch.setattr(handoff, "ARCHIVE_PY", tmp_path / "no_archive.py")          # same
     return tmp_path
 
 
@@ -78,7 +78,7 @@ def test_full_handoff_and_release(root, cardp, monkeypatch, capsys):
     capsys.readouterr()
     assert run(root, "start", str(cardp), "--to", "s-x", "--apply") == 1
     o = capsys.readouterr().out
-    assert "還不能關前任 s-old" in o and "未動檔" in o  # card L#### D1: release-prev runs by default
+    assert "還不能關前任 s-old" in o and "未動檔" in o  # release-prev runs by default
     assert C.read_card(cardp)["head"]["owner"] == "s-new"
 
     assert run(root, "release", str(cardp)) == 1
@@ -380,7 +380,7 @@ def test_in_scope_untracked_parent_dir():
     assert not handoff.in_scope("20_shared/30_tools/cli/other/", scope)
 
 
-# ---------------------------------------------------------------- release time (card L#### D2)
+# ---------------------------------------------------------------- release time
 
 def test_release_refusal_names_earliest_time(root, cardp, monkeypatch, capsys):
     run(root, "start", str(cardp), "--to", "s-new", "--apply")

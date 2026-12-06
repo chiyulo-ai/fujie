@@ -1,4 +1,4 @@
-"""card.py / card_check.py bilingual labels (card L####): each Chinese label also accepts its English term."""
+"""card.py / card_check.py bilingual labels: each Chinese label also accepts its English term."""
 import sys
 from datetime import datetime
 from pathlib import Path

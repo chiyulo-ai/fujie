@@ -257,7 +257,7 @@ def test_launch_record_rejects_path_names(root):
         assert S.launch_record(root, bad) is None
 
 
-# ---------------------------------------------------------------- lead closes sub-lead (card L####)
+# ---------------------------------------------------------------- lead closes sub-lead
 
 SUB_PROCS = LEAD_PROCS + [
     {"pid": 90, "ppid": 1, "name": "claude.exe", "cmd": "claude.exe -n sub-lead-mkt"},

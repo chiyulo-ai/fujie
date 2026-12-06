@@ -1,4 +1,4 @@
-# bundle.py lean keys (card L####): throwaway root; the table is built here, so the real bundles.json values do not matter.
+# bundle.py lean keys: throwaway root; the table is built here, so the real bundles.json values do not matter.
 import importlib.util
 from pathlib import Path
 

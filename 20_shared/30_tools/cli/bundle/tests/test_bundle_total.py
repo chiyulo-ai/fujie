@@ -1,4 +1,4 @@
-# bundle.py limit_total and token estimate (card L####, council C1 decision 2): throwaway root; the table is built here.
+# bundle.py limit_total and token estimate (council C1 decision 2): throwaway root; the table is built here.
 import importlib.util
 import json
 from pathlib import Path

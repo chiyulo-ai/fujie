@@ -1,4 +1,4 @@
-"""handoff.py / worker_sample.py bilingual Log labels (card L####): Chinese and English lines both count."""
+"""handoff.py / worker_sample.py bilingual Log labels: Chinese and English lines both count."""
 import sys
 from pathlib import Path
 

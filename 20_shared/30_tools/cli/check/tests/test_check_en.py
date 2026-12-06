@@ -1,5 +1,5 @@
-"""check.py bilingual labels (card L####): each Chinese label also accepts its English term
-(terms in <內部草稿>). Fake root only."""
+"""check.py bilingual labels: each Chinese label also accepts its English term
+Fake root only."""
 from __future__ import annotations
 
 import re

@@ -164,7 +164,7 @@ def permit(c: dict, target: str, caller: str, root: Path | None = None) -> tuple
     if owner == caller and prev == target:
         return True, "同一張卡的前任"
     texts = [t for _, t in C.log_lines(c)]
-    # Chinese and English Log labels both count (card L####)
+    # Chinese and English Log labels both count
     if owner == caller and any(t.startswith((f"放行關前任：{target}", f"Release predecessor: {target}")) for t in texts):
         return True, "已放行的前任"
     if prev == caller and owner == target and any(
@@ -263,7 +263,7 @@ def main_lead_holders(root: Path) -> set[str]:
 
 
 def permit_sub_lead(root: Path, c: dict, target: str, rec: dict) -> tuple[bool, str]:
-    """Main lead closes a sub-lead the launcher started (card L####); running children are checked in stop()."""
+    """Main lead closes a sub-lead the launcher started; running children are checked in stop()."""
     if is_sub_lead(Path(c["path"]), c["head"]):
         return False, "lead 條件不成立：只有總 lead 卡的 owner 能關 sub-lead（--card 是 sub-lead 卡）"
     if sub_lead_card(root, rec) is None:
@@ -287,7 +287,7 @@ def running_names(running: str) -> set[str]:
 
 
 def permit_old_lead(root: Path, c: dict, target: str, caller: str, rec: dict) -> tuple[bool, str]:
-    """Main lead owner closes an earlier lead of the same card that already handed over (card L####).
+    """Main lead owner closes an earlier lead of the same card that already handed over.
     Handed over = not owner/previous of any main lead card and launched before the caller."""
     if is_sub_lead(Path(c["path"]), c["head"]):
         return False, "lead 條件不成立：舊 lead 只由總 lead 卡的 owner 關（--card 是 sub-lead 卡）"
@@ -567,7 +567,7 @@ def stop_stale(a, root: Path, lister=list_processes, killer=kill_tree, ref=None)
 
 
 def default_caller(root: Path, card: str) -> str:
-    """card L#### D2a: --as left out -> the owner of a lead --card; other cards still need --as ('' = refused)."""
+    """--as left out -> the owner of a lead --card; other cards still need --as ('' = refused)."""
     h = C.read_card(C.find_card(root, card))["head"]
     owner = h.get("owner", "")
     if h.get("kind") == "lead" and owner:

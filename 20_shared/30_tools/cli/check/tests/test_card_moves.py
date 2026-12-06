@@ -1,4 +1,4 @@
-"""check.py card-moves tests (card L####): fake root with its own git repo and cards; card.py is copied in for its wf-02 tables."""
+"""check.py card-moves tests: fake root with its own git repo and cards; card.py is copied in for its wf-02 tables."""
 from __future__ import annotations
 
 import importlib.util

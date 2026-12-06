@@ -13,7 +13,7 @@
     {"name": "cards", "label": "lead6 以後的卡", "globs": ["20_shared/20_work/cards/L*.md"], "id_min": 41,
      "exclude": ["20_shared/20_work/cards/L0001_lead.md"]},
     {"name": "reviews", "label": "lead6 以後的審查結果檔", "globs": ["20_shared/20_work/cards/reviews/L*.md"], "id_min": 41},
-    {"name": "opening", "label": "開場包實物 1 份", "globs": ["<內部草稿>"]},
+    {"name": "opening", "label": "開場包實物 1 份", "globs": ["20_shared/20_work/usage/bundles/*.md"]},
     {"name": "tool-docs", "label": "工具與 skill 的說明", "globs": ["20_shared/30_tools/**/README.md", "20_shared/30_tools/**/SKILL.md"]},
     {"name": "flow-tools", "label": "開工、交棒、收工用到的工具程式", "globs": [
       "20_shared/30_tools/cli/card/*.py", "20_shared/30_tools/cli/handoff/*.py", "20_shared/30_tools/cli/bundle/*.py",

@@ -34,8 +34,8 @@ def guard(tmp_path, monkeypatch):
     monkeypatch.setattr(CR, "LOG_DIR", tmp_path / "logs")
     monkeypatch.setattr(CR, "user_strings", lambda root: (FAKE_MAIL,))
     monkeypatch.setattr(C, "now", lambda: datetime(2026, 11, 24, 22, 30))
-    monkeypatch.setattr(CR.SL, "month_cap", lambda root: 95.0)  # card L####; the ledger itself lands in tmp root
-    # card L####: takeover --apply must never run the real usage screen (opens claude) or archive
+    monkeypatch.setattr(CR.SL, "month_cap", lambda root: 95.0)  # the ledger itself lands in tmp root
+    # takeover --apply must never run the real usage screen (opens claude) or archive
     monkeypatch.setattr(handoff, "USAGE_SCREEN", tmp_path / "no_usage_screen.py")
     monkeypatch.setattr(handoff, "ARCHIVE_PY", tmp_path / "no_archive.py")
 
@@ -95,7 +95,7 @@ def server(monkeypatch):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             state["requests"].append({"path": self.path, "body": body,
                                       "headers": {k.lower(): v for k, v in self.headers.items()}})
-            # "queue": replies in order, then "reply" (card L####: max_tokens, then the resend)
+            # "queue": replies in order, then "reply" (max_tokens, then the resend)
             ok = state["queue"].pop(0) if state["queue"] else state["reply"]
             data = json.dumps(ok if state["status"] == 200 else {"error": "boom " + FAKE_KEY}).encode()
             self.send_response(state["status"])
@@ -137,7 +137,7 @@ def test_defaults_fixed_values():
     assert CR.HARD_MAX_USD == 1.0 and CR.LOG_LINES == 1 and CR.TITLE_CHARS == 40
 
 
-# ---------------------------------------------------------------- prompt (card L####)
+# ---------------------------------------------------------------- prompt
 
 KNOWN = ["開場整包不裁", "25 萬交棒"]
 PREV_REVIEW = ("# 乾淨審查：lead8\n\n- 時刻：x\n\n問題｜依據｜改法\n"
@@ -376,7 +376,7 @@ def test_api_failure_warns_and_logs_one_line(root, cardp, monkeypatch, server, c
     added = [x for x in after.splitlines() if x not in before.splitlines()]
     assert len(added) == 1 and "乾淨審查失敗：lead9；API 失敗（HTTP 500" in added[0]
     assert FAKE_KEY not in after and not (root / CR.OUT_REL / "lead9.md").exists()
-    assert "無帶入" in (root / CR.CARRY_REL / "lead.md").read_text(encoding="utf-8")  # card L#### D3
+    assert "無帶入" in (root / CR.CARRY_REL / "lead.md").read_text(encoding="utf-8")
 
 
 def test_missing_key_logs_one_line(root, cardp, monkeypatch, server):
@@ -441,7 +441,7 @@ def test_handoff_has_no_top_level_review_import():
     assert CR.TIMEOUT_S == 120
 
 
-# ---------------------------------------------------------------- card L####: monthly spend cap
+# ---------------------------------------------------------------- monthly spend cap
 
 def seed_ledger(root, usd):
     p = CR.SL.ledger_path(root)

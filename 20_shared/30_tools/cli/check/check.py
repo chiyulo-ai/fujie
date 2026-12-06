@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 CONFIG_FILE = HERE / "config.json"
 ALLOW_STALE_FILE = HERE / "allow-old-path.txt"
 DETAIL_CAP = 30
-# card L#### D1-4: these print at most N details even when run alone (stale-paths output was 13.8% of lead<N>)
+# -4: these print at most N details even when run alone (stale-paths output was 13.8% of lead<N>)
 SHORT_CAP = {"stale-paths": 5}
 MISSING = object()
 
@@ -461,7 +461,7 @@ def top_count(items: list[str]) -> str:
 def root_allowlist(ctx: Ctx) -> Result:
     """根目錄只有白名單內的夾與檔（設定 common.layout.root_allowlist）；--precommit 只看暫存區要提交的頂層項。"""
     allow = ctx.cfg_list("root_allowlist")
-    # card L#### #1: an untracked file in the root is not part of the commit; it must not block other sessions
+    # an untracked file in the root is not part of the commit; it must not block other sessions
     names = sorted({f.split("/")[0] for f in ctx.staged_paths()}) if ctx.staged else os.listdir(ctx.root)
     extra = sorted(n for n in names if n not in allow)
     return result("root-allowlist", [f"不在白名單：{n}" for n in extra], f"根目錄 {len(names)} 項都在白名單內",
@@ -845,7 +845,7 @@ def rule_xref(ctx: Ctx) -> Result:
         text = ctx.text(rel) or ""
         fm = parse_front_matter(text) or {}
         if fm.get("type") == "Card" and fm.get("status") == "done":
-            continue  # closed cards keep ids as they were (card L#### D2)
+            continue  # closed cards keep ids as they were
         for lineno, ln in numbered_unfenced(text):
             # a line that says 已撤, or cites an id as 舊/原 <id>, is history: its ids need not exist
             retired_line = any(w in ln for w in cfg["retired_words"]) or bool(old_re.search(ln))

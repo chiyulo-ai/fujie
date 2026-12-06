@@ -35,7 +35,7 @@ def run(root, *args):
 def new_task(root):
     assert run(root, "new", "--kind", "task", "--title", "測試", "--name", "t1", "--apply") == 0
     p = next(card.cards_dir(root).glob("*_t1.md"))
-    # card L#### D1: moves to review run the evidence check first; these tests cover the later card checks
+    # moves to review run the evidence check first; these tests cover the later card checks
     card.edit_card(p, lambda ct: ct.set_section("Result", ["done: x", "證據：abc1234"]), True)
     return p
 

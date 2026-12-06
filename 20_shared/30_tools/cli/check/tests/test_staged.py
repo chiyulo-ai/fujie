@@ -1,4 +1,4 @@
-"""check.py --precommit reads the git index, not the work tree (card L####); fake roots in tmp_path only."""
+"""check.py --precommit reads the git index, not the work tree; fake roots in tmp_path only."""
 from __future__ import annotations
 
 import importlib.util
@@ -74,7 +74,7 @@ def test_staged_good_worktree_bad_passes_and_worktree_untouched(root, capsys):
 
 
 def test_root_allowlist_precommit_sees_staged_only(root, capsys):
-    # card L#### #1: an untracked download in the root (Godot .tpz) blocked every session's commit
+    # an untracked download in the root (Godot .tpz) blocked every session's commit
     w(root, "Godot_export_templates.tpz", b"zip")
     assert main(root, "--only", "root-allowlist") == 0, capsys.readouterr().out
     assert check.main(["--only", "root-allowlist"], root=root) == 1  # the full run still lists it

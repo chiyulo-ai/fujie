@@ -1,4 +1,4 @@
-"""Purpose: card_flow: lead dispatches or closes one card in one call (card L####). `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer; `card.py scope` = add write paths to another card's Scope + Log. dispatch / accept also log one quota line on the task card (L####).
+"""Purpose: card_flow: lead dispatches or closes one card in one call. `card.py dispatch` = new card from a content file + launcher + lead card Running/Log; `card.py accept` = print Result + done + close the worker session + lead card Running/Log; `card.py reject` = back to doing + Log; `card.py send-review` = task card Log 1 line after launching the reviewer; `card.py scope` = add write paths to another card's Scope + Log. dispatch / accept also log one quota line on the task card (L####).
 Usage: python card.py dispatch --from <file> --title <t> [--tier strong/medium] [--type builder] [--short <kebab-name>] [--lead <id>] [--card <id>] [--now ..] [--next ..] [--log ..] [--force-quota "<why>"] [--apply] | python card.py accept <id> --verdict "<line>" [--now ..] [--next ..] [--log ..] [--lines N] [--lead <id>] [--as <session>] [--add <file>]... [--commit "<msg>"] [--apply] | python card.py reject <id> --reason "<line>" [--now ..] [--next ..] [--log ..] [--lead <id>] [--apply] | python card.py scope <id> --add-path <path>... [--reason "<line>"] [--apply]  (--now / --next / --log go to the lead card; reject sends its notice through env AI_SEND_CMD)
 Exit codes: 0 OK (dry run included) | 1 pre-check refused, nothing written | 2 failed midway (the FAIL lines say which steps are done and how to resume)
 """
@@ -32,17 +32,17 @@ OPENED_RE = re.compile(r"已開 (\S+?)（")
 GIT_PROC_RE = re.compile(r"""(?:^|[\\/\s"])git(?:\.exe)?(?:["\s]|$)""", re.I)
 RUN_SEP = "；"
 REQUIRED = ("Goal", "Done when", "Scope")
-# card L####: quota reading uses the shared component (was hooks/common.py loaded by path, L####)
+# quota reading uses the shared component (was hooks/common.py loaded by path, L####)
 QUOTA_READER_DIR = Path(__file__).resolve().parents[2] / "components" / "quota-reader"
 QUOTA_STALE_KEY = "common.quota.reading_stale_minutes"
 QUOTA_STALE_DEFAULT = 15
 QUOTA_WINDOWS = (("five_hour", "5h"), ("seven_day", "7d"))
-# card L#### D2: dispatch stops on these settings; values live only in the settings table
+# dispatch stops on these settings; values live only in the settings table
 QUOTA_STOP_KEY = "common.quota.five_hour_stop_new_workers"
 LOAD_LIMITS_KEY = "claude-code.hooks.load_limits"
 LOAD_CPU_FIELD = "cpu_pct"
 CPU_SAMPLE_S = 0.1
-# card L#### D1: check.py items run on the card before accept writes anything
+# check.py items run on the card before accept writes anything
 ACCEPT_CHECKS = ("card-schema", "report-format")
 
 
@@ -91,7 +91,7 @@ def add_parser(sub) -> None:
     lead_state_args(s)
     s.add_argument("--apply", action="store_true")
 
-    # card L#### N1: leads hand-edited worker cards' Scope repeatedly
+    # leads hand-edited worker cards' Scope repeatedly
     s = sub.add_parser("scope", help="改別張卡 Scope 的可寫行（加路徑），卡 Log 記 1 行")
     s.add_argument("id")
     s.add_argument("--add-path", action="extend", nargs="+", required=True,
@@ -106,16 +106,16 @@ def add_parser(sub) -> None:
 
 
 def lead_state_args(s) -> None:
-    # card L#### row 2: lead Now / Next ride along with the same lead card edit (lead<N>: 12-27% on separate edits)
+    # lead Now / Next ride along with the same lead card edit (lead<N>: 12-27% on separate edits)
     s.add_argument("--now", help="lead 卡 State 的 Now 一起改")
     s.add_argument("--next", dest="next_", help="lead 卡 State 的 Next 一起改")
-    # card L#### D1-2: lead<N> still spent 31% on separate lead card edits
+    # -2: lead<N> still spent 31% on separate lead card edits
     s.add_argument("--log", dest="lead_log", help="lead 卡 Log 再加 1 行（自動加時刻），接在本指令自己那行後")
 
 
 # ---------------------------------------------------------------- helpers
 
-# wf-11 must-review areas named in a card's Scope; accept --no-review only warns (card L####, C6 G2 decision 1)
+# wf-11 must-review areas named in a card's Scope; accept --no-review only warns (C6 G2 decision 1)
 MUST_REVIEW_RE = re.compile(r"10_rulebook/|denylist|launch/|hooks/")
 
 
@@ -200,7 +200,7 @@ def lead_update(lead: Path, cid: str, log: str, running, state: dict[str, str] |
                 extra: str = "", forced: str = "") -> None:
     """running: fn(current Running) -> new value, called inside the card lock so parallel dispatches
     do not overwrite each other (#4); None leaves it. state: other State items (Now, Next). extra: --log line.
-    forced: --force-quota line (card L#### D2)."""
+    forced: --force-quota line."""
     def fn(ct: C.CardText):
         if running is not None:
             i, end = ct._span("State")
@@ -231,8 +231,8 @@ def load_check(root: Path):
 
 
 def evidence_problems(root: Path, p: Path, text: str | None = None) -> list[str]:
-    """card L#### row 5: the `check.py --only evidence <card>` check before accept (lead<N>, lead<N> accepted cards
-    that failed it). text: unsaved card text checked in place of the file (card L#### D1: do --status review)."""
+    """The `check.py --only evidence <card>` check before accept (lead<N>, lead<N> accepted cards
+    that failed it). text: unsaved card text checked in place of the file (do --status review)."""
     try:
         chk = load_check(root)
         rel = p.resolve().relative_to(root.resolve()).as_posix()
@@ -248,7 +248,7 @@ def evidence_problems(root: Path, p: Path, text: str | None = None) -> list[str]
 
 
 def model_name_hits(root: Path, texts: list[str]) -> list[str]:
-    """card L####: `do` wrote model names into a card without --commit; pre-commit no-model-names failed 27 min later
+    """ `do` wrote model names into a card without --commit; pre-commit no-model-names failed 27 min later
     (one fix took 4 edits and 1 resend). Same patterns, on the new text only (old lines are not re-flagged)."""
     try:
         chk = load_check(root)
@@ -266,7 +266,7 @@ def model_name_hits(root: Path, texts: list[str]) -> list[str]:
 
 
 def accept_gate_problems(root: Path, p: Path, scan: list[Path]) -> tuple[list[str], list[str]]:
-    """(fails, warns) before accept writes anything (card L#### D1): card.py lint, check.py card-schema and
+    """(fails, warns) before accept writes anything: card.py lint, check.py card-schema and
     report-format on this card (FAIL only; their WARN lines are printed), gitleaks over the files the accept commits
     (check.py --secrets). Each fail carries its detail lines, the same text check.py -v prints."""
     fails: list[str] = []
@@ -337,7 +337,7 @@ def load_quota_reader():
 
 
 def quota_log(root: Path, what: str, tier: str) -> str:
-    """One Log body with the 5h / 7d reading (card L####, rs-17); '額度未知' on any problem, never raises (rs-09)."""
+    """One Log body with the 5h / 7d reading (rs-17); '額度未知' on any problem, never raises (rs-09)."""
     head = f"{what}額度（{tier or '等級未填'}）"
     try:
         qr = load_quota_reader()
@@ -364,7 +364,7 @@ def quota_log(root: Path, what: str, tier: str) -> str:
         return f"{head}：額度未知（{type(e).__name__}）"
 
 
-# ---------------------------------------------------------------- dispatch gate (card L#### D2, rs-05)
+# ---------------------------------------------------------------- dispatch gate (rs-05)
 
 def _cpu_times():
     """(idle, total) cumulative CPU time; None when unreadable. Same reading as hooks/turn_line.py; the card tool
@@ -403,7 +403,7 @@ def _num(v) -> float | None:
 
 def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
     """(stops, warns): 5h quota >= setting QUOTA_STOP_KEY or CPU >= LOAD_LIMITS_KEY.cpu_pct stops a new worker
-    (card L####: >= as in the setting note "CPU 使用率 ≥ cpu_pct", same as hooks/turn_line.py).
+    (>= as in the setting note "CPU 使用率 ≥ cpu_pct", same as hooks/turn_line.py).
     A missing setting key or an unknown reading only warns; no threshold is hard-coded."""
     stops: list[str] = []
     warns: list[str] = []
@@ -538,7 +538,7 @@ def cmd_dispatch(a, root: Path) -> int:
     probs += lead_state_problems(root, lead, lstate)
     checked, cinfo = None, None
     if getattr(a, "checks", None):
-        # card L#### D5: one check card per problem
+        # one check card per problem
         CK = C._card_do("card_check")
         try:
             checked = C.find_card(root, a.checks)
@@ -654,7 +654,7 @@ def result_head(p: Path, n: int) -> list[str]:
     return [ln for ln in body.split("\n") if ln.strip()][:n]
 
 
-# card L#### T1: lead<N> printed 13 accepts x ~1,387 chars that every later call carried; default keeps only these
+# lead<N> printed 13 accepts x ~1,387 chars that every later call carried; default keeps only these
 ACCEPT_KEEP_RE = re.compile(r"^\[\S+\] (?:WARN|FAIL|STOP|SKIP) |收件檢查|已收 |已提交 |乾跑：")
 
 
@@ -713,11 +713,11 @@ def _accept(a, root: Path) -> int:
         probs += D.commit_problems(root, a.commit) + D.add_problems(root, adds)
     if not res:
         probs.append(f"{cid} 的 Result 是空的")
-    # card L#### #4: done by hand (e.g. a sub-lead closed a check card) -> leave the card, still close its session
+    # done by hand (e.g. a sub-lead closed a check card) -> leave the card, still close its session
     # and take it off the lead card's Running
     already = c["head"].get("status") == "done"
     forced: list[str] = []
-    # card L#### (C6 G4 #2): the card's own session or a worker-side role does not accept
+    # the card's own session or a worker-side role does not accept
     selfp = C.self_close_problem(c["head"].get("kind", ""), target, "accept", cid)
     if selfp:
         probs.append(selfp)
@@ -727,7 +727,7 @@ def _accept(a, root: Path) -> int:
         for x in evidence_problems(root, p) if res else []:  # review L#### nit 3: show, do not refuse
             C.out("WARN", x)
     else:
-        # card L####: a2-F01 (accept took todo / doing cards), a2-F03 (accepted before the review file existed)
+        # a2-F01 (accept took todo / doing cards), a2-F03 (accepted before the review file existed)
         kind, old, why_force = c["head"].get("kind", ""), c["head"].get("status", ""), C.force_reason(a)
         why = C.move_problem(kind, old, "done", "accept")
         if why and not why_force:
@@ -769,7 +769,7 @@ def _accept(a, root: Path) -> int:
                 probs.append(f"{target} 有在跑的 git 子行程，不關：pid {', '.join(str(g['pid']) for g in gits)}；稍後重跑")
     else:
         C.out("SKIP", f"{cid} 沒有 owner，不關 session")
-    # card L#### D4 (a2-F09): reviewers of this card close with it; a refusal only warns, accept goes on
+    # (a2-F09): reviewers of this card close with it; a refusal only warns, accept goes on
     found = []
     try:
         procs = procs or ss.list_processes()
@@ -788,7 +788,7 @@ def _accept(a, root: Path) -> int:
         else:
             reviewers.append(name)
     gfails, gwarns = accept_gate_problems(root, p, [p, lead, root / D.REVIEW_DIR_REL / f"{cid}.md", *adds])
-    # card L#### N4: 1 total line + the FAIL lines; WARN details only with --verbose
+    # 1 total line + the FAIL lines; WARN details only with --verbose
     nf, nw = (sum(1 for x in xs if not x.startswith("  ")) for xs in (gfails, gwarns))
     C.out("FAIL" if nf else "OK", f"收件檢查（lint、{'、'.join(ACCEPT_CHECKS)}、秘密掃描）：{f'不過 {nf} 項' if nf else '過'}"
           + (f"；警告 {nw} 項" if nw else "") + ("（細節加 --verbose）" if nw and not a.verbose else ""))
@@ -812,7 +812,7 @@ def _accept(a, root: Path) -> int:
               f"{'關 ' + '、'.join(reviewers) + '；' if reviewers else ''}"
               f"lead 卡 {lead.name} Running 拿掉 {cid}{''.join('、改 ' + k for k in lstate)}、Log 1 行"
               f"{'；提交兩張卡、審查結果檔與 ' + str(len(adds)) + ' 個 --add 檔' if a.commit else ''}；加 --apply 才做")
-        # card L#### D1: accepting waives the check card, so the dry run has nothing to announce
+        # accepting waives the check card, so the dry run has nothing to announce
         return 0
 
     done: list[str] = []
@@ -824,7 +824,7 @@ def _accept(a, root: Path) -> int:
                 # a2-F17: done cards kept "交 review" in Now
                 ct.set_state("Now", f"done（收件 {C.now():%H:%M}）")
                 ct.set_state("Next", "")
-                # a2-F16 / D2 of card L####: a done card keeps no stale waits or running sessions
+                # a done card keeps no stale waits or running sessions
                 ct.set_state("Waiting", "")
                 ct.set_state("Running", "")
                 for x in forced:
@@ -859,7 +859,7 @@ def _accept(a, root: Path) -> int:
     except (OSError, C.CardError) as e:
         return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --log \"收 {cid}\" --apply")
     C.out("OK", f"已收 {cid}{closed}；lead 卡 {lead.name} Running、Log 已寫")
-    C._card_do("card_check").trigger(root, p, True)  # card L#### C3: partial / blocked / failed -> check card draft
+    C._card_do("card_check").trigger(root, p, True)  # partial / blocked / failed -> check card draft
     if not a.commit:
         return 0
     # L####: lead<N> accepted 10 cards without committing them; 22 files went in only at handoff
@@ -882,7 +882,7 @@ def _accept(a, root: Path) -> int:
 
 
 def review_reason(root: Path, cid: str) -> str:
-    """First body line of the review file plus its path (card L####: lead<N> read 4 reviews in full before reject)."""
+    """First body line of the review file plus its path (lead<N> read 4 reviews in full before reject)."""
     rel = (C._card_do().REVIEW_DIR_REL / f"{cid}.md").as_posix()
     f = root / rel
     try:
@@ -902,10 +902,10 @@ def cmd_reject(a, root: Path) -> int:
     old_owner = h.get("owner", "")
     probs: list[str] = []
     forced: list[str] = []
-    selfp = C.self_close_problem(kind, old_owner, "reject", cid)  # card L####
+    selfp = C.self_close_problem(kind, old_owner, "reject", cid)
     if selfp:
         probs.append(selfp)
-    # card L####: a2-F02 (reject reopened done cards); D3 (reject --from-review on a missing or stub review file)
+    # a2-F02 (reject reopened done cards); D3 (reject --from-review on a missing or stub review file)
     why = C.move_problem(kind, old, "doing", "reject")
     if why and not why_force:
         probs.append(f"{why}；{C.FORCE_HINT}")
@@ -960,7 +960,7 @@ def cmd_reject(a, root: Path) -> int:
         if old_owner:
             C.out("WARN", f"原 session {old_owner} 未關：session_stop.py --name {old_owner} --card {card_id(lead)} --apply")
         return 0
-    # card L#### N3: one notice through the sender; a send that fails only warns (the card is already written)
+    # one notice through the sender; a send that fails only warns (the card is already written)
     msg, owner = f"{cid} rejected, see card", C.read_card(p)["head"].get("owner", "")
     if not owner:
         C.out("WARN", f"通知未送：卡的 owner 是空的；查 lead 卡 Running 找 session，換掉 <session> 照貼：{send_line('<session>', msg)}")
@@ -971,7 +971,7 @@ def cmd_reject(a, root: Path) -> int:
 
 
 def send_line(to: str, msg: str) -> str:
-    """One SendMessage call the caller pastes as is (card L#### D4)."""
+    """One SendMessage call the caller pastes as is."""
     return f"SendMessage({json.dumps({'to': to, 'message': msg}, ensure_ascii=False)})"
 
 

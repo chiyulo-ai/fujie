@@ -20,7 +20,7 @@ from pathlib import Path
 
 TOOL = "card"
 SECTIONS = ["Goal", "Done when", "Scope", "State", "Decisions", "Log", "Result"]
-# optional sections: allowed only on these kinds, placed where ORDER puts them (card L####: lead Must list)
+# optional sections: allowed only on these kinds, placed where ORDER puts them (lead Must list)
 OPTIONAL_SECTIONS = {"Must": ("lead",)}
 ORDER = ["Goal", "Done when", "Scope", "Must", "State", "Decisions", "Log", "Result"]
 STATE_ITEMS = ["Now", "Next", "Waiting", "Open", "Running", "Notes"]
@@ -28,12 +28,12 @@ HEAD_KEYS = ["type", "id", "title", "kind", "status", "drive", "owner", "previou
              "tier", "rules", "rules_ref", "created"]
 KINDS = ("lead", "project", "task")
 STATUSES = ("todo", "doing", "blocked", "review", "done")
-# wf-02 status table (10_rulebook/10_collaboration/workflow.md ### wf-02); card L####, L####.
+# wf-02 status table (10_rulebook/10_collaboration/workflow.md ### wf-02).
 # set / do may make these moves; review -> done only via accept, review -> doing only via reject.
 # tests/test_state.py binds these to the wf-02 table once it has a Via column.
 SET_MOVES = {("todo", "doing"), ("doing", "review"), ("blocked", "doing"), ("blocked", "todo")}
 FLOW_MOVES = {"accept": {("review", "done")}, "reject": {("review", "doing")}}
-# lead and project cards keep moving freely (card L#### Scope)
+# lead and project cards keep moving freely (Scope)
 FREE_KINDS = ("lead", "project")
 DRIVES = ("auto", "wait")
 TIERS = ("frontier", "strong", "standard", "light")
@@ -54,7 +54,7 @@ class CardError(Exception):
     """Raised for user-facing failures (printed as FAIL, exit 2)."""
 
 
-# one correct call per subcommand, printed after a bad-argument FAIL (card L#### D2: guessed flags, 45 times)
+# one correct call per subcommand, printed after a bad-argument FAIL (guessed flags, 45 times)
 USAGE_EXAMPLES = {
     "": 'python card.py do L0001 --now "…" --log "…" --apply',
     "new": 'python card.py new --kind task --title "…" --short kebab-name --from 20_shared/20_work/scratch/x/content.md --apply',
@@ -102,11 +102,11 @@ def usage_hint(examples: dict, cmd: str | None, tool: str = TOOL) -> None:
         out("FAIL", f"正確用法：{ex}", tool)
 
 
-# checks run on one card when its status turns review (card L#### D1: checks run after hand-in, 49 times)
+# checks run on one card when its status turns review (checks run after hand-in, 49 times)
 REVIEW_CHECKS = "card-schema,report-format,evidence,handoff"
 CHECK_TOOL_REL = Path("20_shared") / "30_tools" / "cli" / "check" / "check.py"
 REVIEW_CHECK_TIMEOUT_S = 120
-# optional front-matter key: 1 command (split to argv, no shell), run once on hand-in (card L#### B1); read only from the card file
+# optional front-matter key: 1 command (split to argv, no shell), run once on hand-in; read only from the card file
 VERIFY_KEY = "verify"
 VERIFY_TIMEOUT_S = 60
 VERIFY_TAIL_LINES = 5
@@ -172,7 +172,7 @@ def review_check(root: Path, card_path: Path) -> None:
     out("OK" if r.returncode == 0 else "WARN", f"交件前 check（{REVIEW_CHECKS}；不擋）：{last}")
 
 
-# ---------------------------------------------------------------- status moves (card L####, wf-02)
+# ---------------------------------------------------------------- status moves (wf-02)
 
 FORCE_HINT = '例外帶 --force "<理由>"（理由寫進卡 Log）'
 # the verdict is the text after the first heading colon; a review is a stub only when that whole verdict
@@ -202,13 +202,13 @@ def move_problem(kind: str, old: str, new: str, via: str) -> str:
 
 
 def done_problem(kind: str, new: str) -> str:
-    """set / do never make a task card done, --force or not, whatever the old status (card L####, C6 G4 #3)."""
+    """set / do never make a task card done, --force or not, whatever the old status (C6 G4 #3)."""
     if kind in FREE_KINDS or new != "done":
         return ""
     return "done 只經 card.py accept（set、do 帶 --force 也不可到 done）"
 
 
-# AI_ROLE values that never accept or reject (launch.py sets AI_ROLE; card L#### C6 G4 #2)
+# AI_ROLE values that never accept or reject (launch.py sets AI_ROLE; G4 #2)
 NO_CLOSE_ROLES = ("worker", "reviewer", "baseline")
 
 
@@ -262,7 +262,7 @@ def force_line(old: str, new: str, via: str, reason: str) -> str:
 
 
 def review_problem(root: Path, cid: str) -> str:
-    """'' when cards/reviews/<cid>.md exists and its first body line is a real verdict (card L#### D3, a2-F03)."""
+    """'' when cards/reviews/<cid>.md exists and its first body line is a real verdict (a2-F03)."""
     rel = (CARD_ROOT_REL / "reviews" / f"{cid}.md").as_posix()
     try:
         _, body = split_front((root / rel).read_text(encoding="utf-8-sig"))
@@ -629,7 +629,7 @@ def state_field_warnings(path: Path, limits: dict) -> list[str]:
     return res
 
 
-STATE_TRIM_RATIO = 0.9  # card L#### D2: suggested cut leaves room for one more edit
+STATE_TRIM_RATIO = 0.9  # suggested cut leaves room for one more edit
 
 
 def state_over(vals: dict, limits: dict) -> list[str]:
@@ -645,7 +645,7 @@ def state_over(vals: dict, limits: dict) -> list[str]:
     return res
 
 
-SENTENCE_ENDS = "。；;"  # card L#### D2: cut at a sentence end instead of mid-word
+SENTENCE_ENDS = "。；;"  # cut at a sentence end instead of mid-word
 
 
 def sentence_cut_hint(item: str, s: str, cap: int) -> list[str]:
@@ -660,7 +660,7 @@ def sentence_cut_hint(item: str, s: str, cap: int) -> list[str]:
 
 CLEANUP_EVERY_KEY = "common.card.cleanup_every_terms"
 CLEANUP_EVERY_DEFAULT = 5
-# Chinese and English labels both match (card L####; terms.md in en-rulebook scratch)
+# Chinese and English labels both match (terms.md in en-rulebook scratch)
 TERM_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:接手[:：]\s*\S+\s*上任|Took over:\s*\S+)")
 TRIM_MARK = "清理（card.py trim）"
 GRANT_RE = re.compile(r"(?:使用者授權|User grant)[:：]")
@@ -1083,7 +1083,7 @@ created: <created>
 
 def render_card(root: Path, *, cid: str, title: str, kind: str, drive: str, tier: str,
                 rules: list[str]) -> str:
-    tpl_path = cards_dir(root) / f"_template-{kind}.md"  # per-kind template first (card L####: lead Must)
+    tpl_path = cards_dir(root) / f"_template-{kind}.md"  # per-kind template first (lead Must)
     if not tpl_path.is_file():
         tpl_path = cards_dir(root) / "_template.md"
     tpl = tpl_path.read_text(encoding="utf-8") if tpl_path.is_file() else BUILTIN_TEMPLATE
@@ -1234,7 +1234,7 @@ def cmd_new(a, root: Path) -> int:
 
 
 def cmd_lint(a, root: Path) -> int:
-    # card L####: card IDs too, like show and accept (a bare id used to be unreadable)
+    # card IDs too, like show and accept (a bare id used to be unreadable)
     paths = [find_card(root, p) for p in a.paths] if a.paths else all_cards(root)
     bad = warned = 0
     limits = state_field_limits(root)
@@ -1258,7 +1258,7 @@ def cmd_lint(a, root: Path) -> int:
 BRIEF_RESULT_PREFIXES = ("證據：", "沒做或做不到：", "待使用者定：", "Evidence:", "Not done:", "User to decide:")
 REVIEW_MARKS = ("審查：", "Review:")
 BRIEF_ISSUE_RE = re.compile(r"^\d+\.\s")
-# card L####: after a Pass review a lead re-read the diff and the review file several times
+# after a Pass review a lead re-read the diff and the review file several times
 BRIEF_PASS_RE = re.compile(r"(?:Review:|審查：)\s*(?:Pass|通過)\b")
 BRIEF_PASS_HINT = "→ 審查 Pass、無待修：照 Evidence 的驗證指令 && accept 1 次；不讀 diff、不讀審查全文（卡 L####）"
 
@@ -1371,12 +1371,12 @@ SEARCH_LINE_CHARS = 120
 
 
 # only the return action line counts: 退回：…／退回（換人）：…／退回 L####：…, optionally after 1 actor word ("lead 退回：");
-# 「收件：退回後補齊」「退回項補完」「不退回」「退回未附審查（」 are not returns (card L#### D1, L#### D6 b)
+# 「收件：退回後補齊」「退回項補完」「不退回」「退回未附審查（」 are not returns (L#### D6 b)
 RETURN_RE = re.compile(r"^(?:\S+ )?退回(?:[：:（(]|\s+L\d+)|^(?:(?!not\b)\S+ )?rejected\b", re.I)
 REVIEWED_RE = re.compile(r"審完|收件|退回|\b(?:reviewed|accepted|rejected)\b", re.I)
 
 
-# exception Log lines written by set / do / accept / reject (card L#### wording; counted per card L####)
+# exception Log lines written by set / do / accept / reject (wording; counted per card)
 EXCEPTION_RE = re.compile(r"^(強制轉換) (\S+→\S+（[a-z]+）)：|^(不審收件)（|^(退回未附審查)（")
 
 
@@ -1391,7 +1391,7 @@ def exception_counts(texts: list[str], counts: dict) -> None:
 
 def cmd_stats(a, root: Path) -> int:
     """AA10 return rate: task cards whose Log (and history file) has a return line, over cards that were reviewed;
-    plus counts of forced moves, unreviewed accepts and returns without a review file (card L####)."""
+    plus counts of forced moves, unreviewed accepts and returns without a review file."""
     reviewed, returned, events = 0, [], 0
     exc: dict = {}
     for p in all_cards(root):
@@ -1469,7 +1469,7 @@ def cmd_set(a, root: Path) -> int:
         if forced:
             ct.append("Log", f"{stamp()} {forced}")
     if changes.get("status") == "review" and old != "review":
-        # card L#### D1: same evidence check as do and accept, before the move
+        # same evidence check as do and accept, before the move
         ct = CardText(p.read_bytes().decode("utf-8"))
         fn(ct)
         probs = _card_do().review_evidence_problems(root, p, ct.text())
@@ -1486,7 +1486,7 @@ def cmd_set(a, root: Path) -> int:
     if a.apply and changes.get("status") == "review":
         review_check(root, p)
     if changes.get("status") == "blocked":
-        _card_do("card_check").trigger(root, p, a.apply)  # card L#### C3
+        _card_do("card_check").trigger(root, p, a.apply)
     return 0
 
 
@@ -1689,7 +1689,7 @@ def build_parser() -> argparse.ArgumentParser:
     for i in STATE_ITEMS:
         s.add_argument(f"--{i.lower()}")
     s.add_argument("--field", help=f"要換的 1 欄：{'|'.join(STATE_ITEMS)}（不分大小寫）；配 --text 或 --from")
-    # card L####: --value is the same as --text (leads resent after 'unrecognized arguments: --value')
+    # --value is the same as --text (leads resent after 'unrecognized arguments: --value')
     s.add_argument("--text", "--value", dest="text", help="配 --field：新內容（--value 同義）")
     s.add_argument("--from", dest="from_file", help="配 --field：從 UTF-8 檔讀新內容（不經 shell，\\ $ ` 照原樣）")
     s.add_argument("--apply", action="store_true")

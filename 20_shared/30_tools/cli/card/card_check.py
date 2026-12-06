@@ -1,4 +1,4 @@
-"""Purpose: card checks: problem reports (Result partial / blocked / failed, status blocked) get one read-only check card (card L####, report B1-B3, C3).
+"""Purpose: card checks: problem reports (Result partial / blocked / failed, status blocked) get one read-only check card (report B1-B3, C3).
 Usage: python card.py checks [<lead card id>] [--json] [--apply]   (default card = the one open main lead card; --apply writes drafts and the pending mark)
 Exit codes: 0 listed (also when checks are needed) | 2 FAIL (card not found)
 """
@@ -25,15 +25,15 @@ DRAFT_DIR_REL = Path("20_shared") / "20_work" / "scratch" / "check-drafts"
 CARD_TOOL_REL = "20_shared/30_tools/cli/card/card.py"
 TIER = "strong/medium"
 RUN_SEP = "；"
-# card L#### D1: rule 4b (stop_gate reads `checks --json`) no longer asks for a check card when the problem is handled
-# Chinese and English labels both match (card L####)
+# rule 4b (stop_gate reads `checks --json`) no longer asks for a check card when the problem is handled
+# Chinese and English labels both match
 WAIT_RE = re.compile(r"待使用者|等\s*L\d{4}|waiting on (?:user|L\d{4})", re.I)
-# card L####: 「已轉 L#### 處理 L####」 hands the card to a sub-lead; L#### was still dispatched
+# 「已轉 L#### 處理 L####」 hands the card to a sub-lead; L#### was still dispatched
 DISPOSE_RE = re.compile(r"處置|不另?開檢查卡|免開|轉給?\s*L\d{4}|\bresolved\b|no check card|handed to L\d{4}", re.I)
 REJECT_LOG = ("退回：", "rejected:", "Rejected:")
 LOG_TIME_RE = re.compile(r"^\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})")
 REVIEW_DIR_REL = Path("20_shared") / "20_work" / "cards" / "reviews"
-# card L####: the dispatch line `card.py dispatch` writes on the worker card names the dispatching lead card
+# the dispatch line `card.py dispatch` writes on the worker card names the dispatching lead card
 DISPATCH_RE = re.compile(r"派工（([A-Z]\d{4,})[\s）]")
 
 
@@ -111,7 +111,7 @@ def waived(root: Path, path: Path, lead: Path | None) -> str:
     rejects = [ln for ln in c["sections"].get("Log", "").split("\n") if any(k in ln for k in REJECT_LOG)]
     if status == "doing" and rejects:
         return "已 reject"
-    # card L#### #3: partial on a card still at todo / doing is progress (a report moves the card to review)
+    # partial on a card still at todo / doing is progress (a report moves the card to review)
     if status in PROGRESS_STATUSES and PARTIAL_RE.match(problem(c)):
         return f"進度 partial（status {status}）"
     rv = root / REVIEW_DIR_REL / f"{cid}.md"

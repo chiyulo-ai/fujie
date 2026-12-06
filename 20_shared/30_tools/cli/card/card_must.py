@@ -1,4 +1,4 @@
-"""Purpose: card must: count a lead card's ## Must list with the same rules as check.py must-list (card L####, report A3).
+"""Purpose: card must: count a lead card's ## Must list with the same rules as check.py must-list (report A3).
 Usage: python card.py must [<lead card id>] --summary [--json]   (read-only; default card = the one open main lead card)
 Exit codes: 0 summary printed (also when items are unfinished) | 2 FAIL (card not found, check.py cannot load)
 """

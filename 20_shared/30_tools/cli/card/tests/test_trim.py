@@ -1,4 +1,4 @@
-"""Tests for card.py trim and the cleanup reminder in lint (card L####)."""
+"""Tests for card.py trim and the cleanup reminder in lint."""
 import json
 import sys
 from datetime import datetime

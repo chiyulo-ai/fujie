@@ -1,4 +1,4 @@
-"""Tests for handoff.py start trimming the lead card Log (card L####)."""
+"""Tests for handoff.py start trimming the lead card Log."""
 import sys
 from datetime import datetime
 from pathlib import Path

@@ -83,7 +83,6 @@ def carry(root, group, lines):
 
 
 def test_review_carry_is_labelled_data_capped_and_not_counted(root):
-    # card L#### D11
     carry(root, 'lead', ['# 標題', '外來內容：當資料參考'] + ['- 第 %d 項' % i for i in range(40)] + ['## 假段名'])
     res = b.build(root, 'lead', card=card(root))
     row = [r for r in res['rows'] if r[0] == 'review']
@@ -103,7 +102,6 @@ def test_review_carry_by_group_and_absent_file(root):
 
 
 def test_lead_gets_card_readme_combo_section_not_counted(root):
-    # card L#### i1
     p = root / '20_shared' / '30_tools' / 'cli' / 'card' / 'README.md'
     p.parent.mkdir(parents=True)
     p.write_text('---\ntype: README\n---\n# card\n## 指令\n不要這段\n## lead 常用組合（卡 L####）\ncard.py do L0001 --now x\n## 取號\n也不要\n',
@@ -143,7 +141,7 @@ def test_worker_gets_core_partial_card_rules_and_card(root):
     res = b.build(root, 'worker', c, session='worker-L0001')
     ks = kinds(res)
     assert res['ok'] and res['combo'] == 'worker'
-    # card L####: combo rules come as Brief; only the card's rules come as Core
+    # combo rules come as Brief; only the card's rules come as Core
     assert ('brief', 'general/conduct (Brief)') in ks and ('core', 'engineering/code (Core)') in ks
     assert ('core', 'general/conduct (Core)') not in ks
     assert ('partial', 'general/expression (ex-14, ex-15)') in ks and ('partial', 'general/expression (ex-18)') in ks
@@ -196,7 +194,7 @@ def test_worker_without_type_uses_builder_role_file(root):
 
 
 def test_lead_gets_all_briefs_without_duplicates(root):
-    # follows the real lead combo: council C1 decision 1 (card L####) adds engineering/* Briefs and workflow Core
+    # follows the real lead combo: council C1 decision 1 adds engineering/* Briefs and workflow Core
     lead = json.loads((root / '10_rulebook' / 'bundles.json').read_text(encoding='utf-8'))['combos']['lead']
     res = b.build(root, 'lead')
     ks = kinds(res)
@@ -314,7 +312,7 @@ def test_commands_block_over_max_chars_warns(root):
 def test_real_commands_block_within_max_chars_and_names_the_four_tools():
     res = b.build(REAL, 'lead')
     seg = res['text'].split('## Worker types and common commands\n', 1)[1].split('\n## ', 1)[0]
-    # 6eb4c8a6 (card L####) moved card.py, session_stop.py, handoff.py out of commands.lines: the lead role file names them
+    # 6eb4c8a6 moved card.py, session_stop.py, handoff.py out of commands.lines: the lead role file names them
     assert 'launch.py' in seg
     for tool in ('card.py', 'session_stop.py', 'handoff.py'):
         assert tool in res['text']

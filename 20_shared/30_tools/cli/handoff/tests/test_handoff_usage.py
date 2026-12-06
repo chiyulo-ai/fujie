@@ -28,7 +28,7 @@ else:
 sys.exit(rc)
 '''
 
-# card L####: fake archive.py records its argv; exit code from archive_rc.txt
+# fake archive.py records its argv; exit code from archive_rc.txt
 FAKE_ARCHIVE = '''import json, sys
 from pathlib import Path
 Path("archive_argv.json").write_text(json.dumps(sys.argv[1:]), encoding="utf-8")

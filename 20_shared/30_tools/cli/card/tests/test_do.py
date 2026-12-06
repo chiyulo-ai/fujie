@@ -158,7 +158,7 @@ def test_state_over_limit_rejected_before_write(root, capsys):
     assert p.read_bytes() == before
 
 
-# ---- card L#### ----
+# ---- evidence check at accept ----
 
 def test_review_without_evidence_refused(root, capsys):
     """D1: L#### reached review, then failed only at accept's evidence check."""
@@ -467,7 +467,7 @@ def test_explain_git_failure_hints():
 
 
 def test_explain_git_failure_names_foreign_path():
-    # card L#### #2: L#### (another session's leftover) blocked L####'s commit; the FAIL line gave no hint
+    # L#### (another session's leftover) blocked L####'s commit; the FAIL line gave no hint
     text = ("[check] FAIL report-format：1 張卡\n"
             "  20_shared/20_work/cards/L0044_x.md：Result 首行不合\n"
             "[check] FAIL md-frontmatter：20_shared/20_work/scratch/L0402/a/：沒有檔頭\n"

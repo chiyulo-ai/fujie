@@ -1,4 +1,4 @@
-"""decisions-append: card Decisions are append-only between HEAD and the index (card L####); fake git roots in tmp_path only."""
+"""decisions-append: card Decisions are append-only between HEAD and the index; fake git roots in tmp_path only."""
 from __future__ import annotations
 
 import importlib.util

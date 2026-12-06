@@ -189,7 +189,7 @@ def cmd_list(a, root: Path) -> int:
             reasons[m] = reasons.get(m, 0) + 1
     ready = sum(1 for *_, m in rows if not m)
     if reasons and not a.all:
-        # card L####: the full list was 24.5KB in 1 lead term; rows to fix are counted, --all lists them
+        # the full list was 24.5KB in 1 lead term; rows to fix are counted, --all lists them
         out("OK", f"先補 {len(rows) - ready} 份：" + "、".join(f"{k} {v}" for k, v in reasons.items()) + "；逐筆看加 --all")
     out("OK", f"對話紀錄 {len(items)} 份；{rule}且之後有回來 {len(rows)} 份；原話與最後回覆已抽 {ready} 份")
     if rows:
@@ -266,7 +266,7 @@ def records(root: Path, args: list[str]) -> tuple[int, str]:
 
 def extract(root: Path, pre: list[tuple], apply: bool) -> bool:
     """ct-16: collect user words and build sessions/<name>.md before archiving. False = stop (exit 2).
-    records.py session exits 1 when the last-reply file is missing; the skeleton is still written (card L####)."""
+    records.py session exits 1 when the last-reply file is missing; the skeleton is still written."""
     steps = []
     if any("原話未彙整（records.py collect）" in m for *_, m in pre):
         steps.append(["collect", "--apply"])

@@ -30,7 +30,7 @@ import spend_ledger as SL  # noqa: E402
 TOOL = "clean-review"
 SETTING_KEY = "common.session.clean_review"
 MODELS_KEY = "claude-code.models."  # + tier
-# Until the setting exists the tool only dry-runs (card L#### Decisions).
+# Until the setting exists the tool only dry-runs (Decisions).
 DEFAULTS = {"enabled": False, "until_lead": 20, "every_before": 1, "every_after": 2,
             "tier": "strong", "effort": "medium", "input_max_chars": 50000, "max_tokens": 8000,
             "known_design": [], "prev_digest_max_chars": 600, "bundle_segments_max_chars": 1500,
@@ -44,11 +44,11 @@ HARD_MAX_USD = 1.0  # per run: in full mode it covers every segment plus the mer
 # two code ceilings (this one and worker_sample.WORKER_MAX_USD), never raise them.
 TERM = {"lead": 0.0}  # what the lead review of the current run() took: estimate, then real spend once sent
 FAIL_CHARS = 80
-RETRY_FACTOR = 2  # card L#### D1: on max_tokens, 1 resend at twice the output ceiling
+RETRY_FACTOR = 2  # on max_tokens, 1 resend at twice the output ceiling
 TOKENS_PER_CHAR = 1.0  # conservative estimate
-LOG_LINES = 1  # card L#### D1 (was 15)
+LOG_LINES = 1  # (was 15)
 TIMEOUT_S = 120  # lead 2026-11-24: keep takeover from waiting long
-# Constants, not CLI options: tests monkeypatch them (card L#### Decisions).
+# Constants, not CLI options: tests monkeypatch them (Decisions).
 KEY_REL = "20_shared/40_identity/10_使用者/40_API金鑰/anthropic-key.txt"
 ENDPOINT = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSION = "2026-10-21"  # https://platform.claude.com/docs/en/api/messages (2026-11-24)
@@ -56,7 +56,7 @@ OUT_REL = "20_shared/20_work/usage/clean-review"
 LOG_REL = "20_shared/20_work/usage/logs/clean-review"
 SESSIONS_REL = "20_shared/20_work/usage/sessions"
 BUNDLES_REL = "20_shared/20_work/usage/bundles"
-# Tokens per char: least-squares fit of lead5-18 opening bundles against ctx_start (card L#### D1).
+# Tokens per char: least-squares fit of lead5-18 opening bundles against ctx_start.
 CJK_TOK, OTHER_TOK, FIXED_TOK = 1.24, 0.46, 21800
 CJK_RE = re.compile(r"[\u3000-\u9fff\uff00-\uffef]")
 LOG_DIR: Path | None = None  # tests point this at a temp folder
@@ -100,7 +100,7 @@ SYSTEM_FULL = """你是外部審查者，看的是 1 個 AI 工作 session 的�
 可防層就是改法類別，只填 1 個：程式（工具或檢查可以擋）、規章（要改規定）、提示（要改開場或審查指示）、無。
 上一份審查已報過而這次又發生的，問題開頭加「再犯：」。
 只根據紀錄裡看得到的內容下結論；看不出的寫「紀錄看不出」。台灣用語，短句，不寫客套。"""
-CONCLUSION_FIRST = "輸出上限有限：先輸出結論行，細節放後面；寫不完時刪細節，不刪結論。"  # card L#### D1
+CONCLUSION_FIRST = "輸出上限有限：先輸出結論行，細節放後面；寫不完時刪細節，不刪結論。"
 SEG_RULE = (CONCLUSION_FIRST + "這是第 {k}/{n} 段。列出本段全部發現，最嚴重的排前面，最多 20 行，只寫上面格式的行、1 行「用到的開場包段：段名、段名…」"
             "（本段看得到用到的；沒有寫「無」）與末行「判定：」，不寫前言與總結。"
             "Q7 只列本段就看得出可極簡寫或用到才讀的段；沒用到要看全部段，交給合併判。")
@@ -175,7 +175,7 @@ def load_cfg(root: Path) -> dict:
 
 
 def build_system(cfg: dict, base: str | None = None) -> str:
-    """Base prompt plus the known-design list from the setting (card L####); the list is not hard-coded here."""
+    """Base prompt plus the known-design list from the setting; the list is not hard-coded here."""
     base = SYSTEM if base is None else base
     items = [C.one_line(str(x)) for x in cfg.get("known_design") or [] if str(x).strip()]
     if not items:
@@ -260,7 +260,7 @@ def write_carry(root: Path, group: str, source: str, lines: list[str], rows: lis
     trend = [r for r in rows if lead_number(str(r.get("session"))) is not None][-3:]
     if trend:
         body.append("指標（" + "、".join(METRIC_KEYS) + "）：")
-        # Rows written before a key existed show "-", not 0 (card L####: history is not rewritten).
+        # Rows written before a key existed show "-", not 0 (history is not rewritten).
         body += [f"- {r['session']}：" + "、".join(str(r.get(k, "-")) for k in METRIC_KEYS) for r in trend]
     out = root / rel
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -367,7 +367,7 @@ def question_heads(system: str) -> list[str]:
 
 
 def build_input(root: Path, tp: Path, prev: str, cfg: dict) -> tuple[str, dict]:
-    """Transcript digest, the opening-pack size table (card L####), then the previous review's titles."""
+    """Transcript digest, the opening-pack size table, then the previous review's titles."""
     text, info = TD.build(tp, int(cfg["input_max_chars"]), US.summarize(tp), user_strings(root))
     seg = bundle_segments(root, prev, int(cfg.get("bundle_segments_max_chars", 0)))
     if seg:
@@ -406,7 +406,7 @@ scrub = AA.scrub
 
 
 def post_once(key: str, body: dict) -> dict:
-    """Exactly one synchronous request; no retry (card L#### Decisions). Auth style kept as reviewed in L####."""
+    """Exactly one synchronous request; no retry (Decisions). Auth style kept as reviewed in L####."""
     return AA.request("POST", ENDPOINT, key, ANTHROPIC_VERSION, body, TIMEOUT_S, auth="bearer")
 
 
@@ -428,7 +428,7 @@ def ledger_settle(root: Path, rid: str, usd: float) -> None:
 
 
 def check_reply(msg: dict) -> tuple[str, str]:
-    """(text, problem). problem '' = usable; 'max_tokens' = cut at the output ceiling; '空內文' = no text (card L#### D1)."""
+    """(text, problem). problem '' = usable; 'max_tokens' = cut at the output ceiling; '空內文' = no text."""
     text = "".join(b.get("text", "") for b in msg.get("content") or [] if b.get("type") == "text").strip()
     if msg.get("stop_reason") == "max_tokens":
         return text, "max_tokens"
@@ -482,7 +482,7 @@ def reply_failed(root: Path, card_path: Path, prev: str, rel: str, r: dict, what
     """Card L#### D1: a cut or empty reply is FAIL. Cut text is kept, marked, for reading only; no carry; returns 2."""
     reason = f"stop_reason {r['stop']}，{r['problem']}；請求 {r['sent']} 次；花費 ${r['spent']:.4f}"
     write_log(root, [prev, model["model_id"], r["tin"], r["tout"], f"{r['spent']:.6f}", "fail-" + r["problem"], ""])
-    # card L#### T3: written even with no text block, so a paid cut reply always leaves its parts on disk
+    # written even with no text block, so a paid cut reply always leaves its parts on disk
     thinking = r.get("thinking", "")
     if r["text"] or thinking or r["problem"] == "max_tokens":
         body = r["text"] or f"（沒有 text 區塊；content 類型：{r.get('kinds', '未知')}）"
@@ -720,7 +720,7 @@ def worker_carry(root: Path, cfg: dict, reviews: dict) -> str:
 
 def plan_full(root: Path, tp: Path, prev: str, cfg: dict, model: dict) -> dict:
     """Requests of the full-conversation review and their cost ceiling; sends nothing.
-    Over the budget or the segment limit, the lowest-weight segments are left out one by one (card L#### D8)."""
+    Over the budget or the segment limit, the lowest-weight segments are left out one by one."""
     fc, ft = full_cfg(cfg), load_ft()
     segs, info = ft.build(tp, cfg.get("full"), user_strings(root))
     n = len(segs)

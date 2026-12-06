@@ -25,7 +25,7 @@ def task(root, status, kind="task"):
 
 
 def with_evidence(p):
-    """Result that passes the evidence check run on moves to review (card L#### D1)."""
+    """Result that passes the evidence check run on moves to review."""
     card.edit_card(p, lambda ct: ct.set_section("Result", ["done: x", "證據：abc1234"]), True)
 
 
@@ -103,7 +103,7 @@ def test_set_force_logs_reason(root, capsys):
     assert logs(p)[-1] == "強制轉換 todo→review（set）：補登已交件"
 
 
-# card L#### (C6 G4 #3): done only via accept; --force and a bad old status do not open set / do to done
+# done only via accept; --force and a bad old status do not open set / do to done
 @pytest.mark.parametrize("via", ["set", "do"])
 @pytest.mark.parametrize("old", ["todo", "doing", "review", "blocked", "bogus"])
 def test_set_do_never_done(root, capsys, via, old):
@@ -189,7 +189,7 @@ def test_accept_without_review_file_refused(root, lead, launcher, ss, monkeypatc
 
 
 def test_accept_force_no_longer_skips_review(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L#### (C6 G4 #4): --force is only for moves outside the table, not for "not reviewed"
+    # --force is only for moves outside the table, not for "not reviewed"
     t, cid, sess = worker_card(root, lead, launcher, review=False)
     hold(monkeypatch, ss, sess)
     capsys.readouterr()
@@ -263,7 +263,7 @@ def test_accept_no_review_with_review_file_not_logged(root, lead, launcher, ss, 
     assert not any(x.startswith("不審收件") for x in logs(t))
 
 
-# ---------------------------------------------------------------- self-close guard (card L####, C6 G4 #2)
+# ---------------------------------------------------------------- self-close guard (C6 G4 #2)
 
 @pytest.mark.parametrize("env", [{"AI_SESSION": "OWNER"}, {"AI_ROLE": "worker"}, {"AI_ROLE": "reviewer"},
                                  {"AI_ROLE": "baseline"}])
@@ -405,7 +405,7 @@ def card_flowmod():
     return card_flow
 
 
-# ---------------------------------------------------------------- stats exception counts (card L####, C6 G4 #6)
+# ---------------------------------------------------------------- stats exception counts (C6 G4 #6)
 
 def test_stats_exception_counts(root, capsys):
     p = task(root, "doing")

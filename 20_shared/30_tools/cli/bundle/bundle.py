@@ -106,7 +106,7 @@ def section(text, name):
 
 
 PROVENANCE = re.compile(r'（[^（）]*(?:卡 L\d{4}|研究 \d{4}-\d{2}|使用者 \d{4}-\d{2}-\d{2})[^（）]*）'
-                        r'| ?\([^()]*(?:\bcard L\d{4}|\bresearch \d{4}-\d{2}|\buser \d{4}-\d{2}-\d{2})[^()]*\)')  # en (card L####)
+                        r'| ?\([^()]*(?:\bcard L\d{4}|\bresearch \d{4}-\d{2}|\buser \d{4}-\d{2}-\d{2})[^()]*\)')  # en
 
 
 def strip_provenance(text):

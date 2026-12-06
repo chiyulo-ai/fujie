@@ -85,7 +85,7 @@ def _result_len(content) -> int:
 
 def scan(path: Path, top: int = 10) -> dict:
     """One pass: timeline rows (per API call), top tool calls by result size, repeated reads.
-    Timeline format follows <內部草稿>"""
+    Timeline format is fixed"""
     msgs: "collections.OrderedDict[str, dict]" = collections.OrderedDict()
     calls: dict[str, list] = {}
     reads: collections.Counter = collections.Counter()

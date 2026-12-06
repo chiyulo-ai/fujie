@@ -1,4 +1,4 @@
-"""must-list tests (card L####): fake root in tmp_path; never touch the real tree."""
+"""must-list tests: fake root in tmp_path; never touch the real tree."""
 from __future__ import annotations
 
 import importlib.util

@@ -1,4 +1,4 @@
-"""settings.py check: disposition accepts Chinese and English values (card L####). Fixtures under tmp_path."""
+"""settings.py check: disposition accepts Chinese and English values. Fixtures under tmp_path."""
 import sys
 from pathlib import Path
 

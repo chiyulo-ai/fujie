@@ -1,4 +1,4 @@
-"""Tests for card.py checks and the check-card triggers in accept / do / set / dispatch --checks (card_check.py, card L####). Fake cards folder and launcher from test_flow."""
+"""Tests for card.py checks and the check-card triggers in accept / do / set / dispatch --checks (card_check.py). Fake cards folder and launcher from test_flow."""
 import json
 import sys
 from datetime import datetime, timedelta
@@ -14,7 +14,7 @@ from test_flow import worker_card as _worker_card  # noqa: E402
 
 
 def worker_card(root, lead, launcher, review=False, **kw):
-    """No review file by default: one would mark the card reviewed and waive the check card (card L####)."""
+    """No review file by default: one would mark the card reviewed and waive the check card."""
     return _worker_card(root, lead, launcher, review=review, **kw)
 
 
@@ -32,7 +32,7 @@ def accept(root, launcher, ss, monkeypatch, lead, result=PARTIAL):
 
 def report(root, launcher, lead, result=PARTIAL):
     """Worker reports through `card.py do --result` (status review): the trigger path that still opens a check card
-    after card L#### D1 waived accepted cards."""
+    after waived accepted cards."""
     t, cid, _ = worker_card(root, lead, launcher, result="")
     assert run(root, "do", cid, "--result", result, "--apply") == 0
     return t, cid
@@ -60,7 +60,7 @@ def test_problem_lines():
 
 
 def test_dispose_matches_handover_line():
-    # card L####: a lead card Log line handed L#### to its sub-lead; the check card L#### was still dispatched
+    # a lead card Log line handed a card to its sub-lead; the check card was still dispatched
     rx = card_check.DISPOSE_RE
     assert rx.search("已轉 L0680 處理 L0725") and rx.search("轉給 L0680") and rx.search("免開檢查卡")
     assert rx.search("處置") and rx.search("不開檢查卡") and rx.search("resolved") and rx.search("handed to L0680")
@@ -68,7 +68,7 @@ def test_dispose_matches_handover_line():
 
 
 def test_accept_partial_opens_no_check_card(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L#### D1 (review blocking): accepting is the lead's disposition -> no WARN, no draft, no pending mark
+    # (review blocking): accepting is the lead's disposition -> no WARN, no draft, no pending mark
     t, cid = accept(root, launcher, ss, monkeypatch, lead)
     o = capsys.readouterr().out
     assert drafts(root) == [] and mark(t) == ""
@@ -99,7 +99,7 @@ def test_accept_dry_run_still_writes_nothing(root, lead, launcher, ss, monkeypat
     monkeypatch.setattr(ss, "kill_tree", fp.killer)
     before = snapshot(root)
     assert run(root, "accept", cid, "--verdict", "x") == 0
-    assert "檢查卡" not in capsys.readouterr().out  # card L#### D1: accepting waives it, dry run included
+    assert "檢查卡" not in capsys.readouterr().out  # accepting waives it, dry run included
     assert snapshot(root) == before
 
 
@@ -189,7 +189,7 @@ def waived_by_id(res):
 
 
 def test_checks_waived_when_waiting_on_user_or_card(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L#### D1: Open / Waiting says 待使用者 or 等 Lxxxx -> rule 4b does not ask for a check card
+    # Open / Waiting says 待使用者 or 等 Lxxxx -> rule 4b does not ask for a check card
     t, cid, _ = worker_card(root, lead, launcher, result=PARTIAL)
     for item, text in (("Open", "待使用者選付費做法"), ("Waiting", "等 L0325 收件")):
         assert [x["id"] for x in checks_json(root, capsys)["need"]] == [cid]
@@ -241,11 +241,11 @@ def test_checks_waived_after_reject_and_reviewer(root, lead, launcher, ss, monke
 
 
 def test_do_status_doing_prints_watch_hint(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L#### D2: back to doing with an owner and drive auto -> the watch reopens the owner
+    # back to doing with an owner and drive auto -> the watch reopens the owner
     t, cid, _ = worker_card(root, lead, launcher, result=PARTIAL)
     owner = card.read_card(t)["head"]["owner"]
     capsys.readouterr()
-    # review -> doing is reject's move (card L####); --force keeps this hint test on `do`
+    # review -> doing is reject's move; --force keeps this hint test on `do`
     assert owner and run(root, "do", cid, "--status", "doing", "--force", "測試", "--apply") == 0
     assert f"看門會重開 {owner}，不要手動 launch" in capsys.readouterr().out
     assert run(root, "do", cid, "--status", "doing") == 0  # dry run: no hint
@@ -262,7 +262,7 @@ def test_do_status_doing_prints_watch_hint(root, lead, launcher, ss, monkeypatch
 
 
 def test_checks_waived_progress_partial_while_doing(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L#### #3: a sub-lead card still at doing / todo updates its partial Result as work moves on; each new
+    # a sub-lead card still at doing / todo updates its partial Result as work moves on; each new
     # wording made a new key and rule 4b asked for a second check card on the same card
     t, cid, _ = worker_card(root, lead, launcher, status="doing", result="18:43 partial：7 項中完成 5，第 1 款完成")
     res = checks_json(root, capsys)
@@ -293,7 +293,7 @@ def test_template_placeholders_all_filled(root):
 
 
 def test_checks_pending_goes_to_dispatching_lead_only(root, lead, launcher, ss, monkeypatch, capsys):
-    # card L####: L####, dispatched by sub-lead L#### and marked pending, was asked of sub-lead L####
+    # a card dispatched by a sub-lead and marked pending was asked of that sub-lead
     # and of the main lead; a pending card belongs to the lead card on its 派工 Log line
     t, cid = report(root, launcher, lead)
     assert mark(t).startswith("pending#")

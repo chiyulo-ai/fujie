@@ -279,7 +279,7 @@
     "fix_long": "長的寫檔，Result 只寫路徑"
   },
   "must_list": {
-    "_note": "must-list（卡 L####；規格 <內部草稿> 的 A1）：lead 卡 Must 段 1 行 1 項 M<n>｜原話時刻｜要什麼｜done_when｜target｜狀態｜證據",
+    "_note": "must-list：lead 卡 Must 段 1 行 1 項 M<n>｜原話時刻｜要什麼｜done_when｜target｜狀態｜證據",
     "kinds": ["lead"],
     "section": "Must",
     "row": "^(?:[-*]\\s+)?(M\\d+)｜(\\d\\d:\\d\\d)｜([^｜]+)｜([^｜]+)｜([^｜]*)｜([^｜]*)｜(.*)$",

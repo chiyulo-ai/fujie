@@ -1,4 +1,4 @@
-"""card.py must --summary: Must list counted with check.py must-list rules (card L####, report A3)."""
+"""card.py must --summary: Must list counted with check.py must-list rules (report A3)."""
 import json
 import sys
 from pathlib import Path

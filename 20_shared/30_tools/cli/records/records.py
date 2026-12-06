@@ -28,7 +28,7 @@ SYSTEM_PREFIXES = (
     "<user-prompt-submit-hook", "Caveat: The messages below were generated", "[Request interrupted by user",
 )
 HEAD_RE = re.compile(r"^### (\d{2}:\d{2})｜(.*)$")
-# First prompts written by the launcher; templates live in first_prompts.py, shared with launch.py (card L####).
+# First prompts written by the launcher; templates live in first_prompts.py, shared with launch.py.
 # Whole-text match only, so a user line with extra words before or after is kept.
 sys.path.insert(0, str(HERE))
 import first_prompts as FP  # noqa: E402

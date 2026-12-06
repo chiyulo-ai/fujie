@@ -1,4 +1,4 @@
-# Purpose: lessons/report.py NO_ACTION accepts Chinese and English dispositions (card L####).
+# Purpose: lessons/report.py NO_ACTION accepts Chinese and English dispositions.
 # Usage: python -m pytest 20_shared/30_tools/cli/lessons -q -p no:cacheprovider
 # Exit: pytest exit codes
 import importlib.util

@@ -164,7 +164,7 @@ def test_restricted_sources_are_withheld(tp):
 @pytest.mark.parametrize("s,expected", [
     ("C:\\\\r\\\\30_workspace\\\\10_company\\\\a.md", True), ("x/20_shared/40_identity/k", True),
     ("X\\30_WORKSPACE\\10_Company\\a", True), ("30_workspace/20_personal/a.md", False),
-    # review of card L####: no trailing slash, relative after a change of directory, bare name
+    # no trailing slash, relative after a change of directory, bare name
     ("Get-ChildItem 30_workspace\\10_company", True), ("ls 20_shared/40_identity", True),
     ("10_company", True), ("cd 30_workspace; ls 10_company", True), ("Get-Content .\\40_identity\\k.txt", True),
     ({"command": "ls\n10_company"}, True), ({"a": ["x", {"b": "40_identity"}]}, True),
@@ -174,7 +174,7 @@ def test_restricted(s, expected):
 
 
 def test_restricted_listing_and_relative_calls_are_withheld(tmp_path):
-    """Review of card L#### D10: a folder listing, a relative path, and a row whose cwd is the folder."""
+    """Review : a folder listing, a relative path, and a row whose cwd is the folder."""
     cwd = {"cwd": "C:\\root\\30_workspace\\10_company\\sub"}
     rs = [asst(1, [{"type": "tool_use", "id": "a", "name": "PowerShell",
                     "input": {"command": "Get-ChildItem 30_workspace\\10_company"}}]),

@@ -5,7 +5,7 @@ status: draft
 ---
 # usage-stats
 
-把 1 份 Claude Code 對話紀錄檔（`.jsonl`）算成用量數字。不用模型、唯讀、只用標準庫。算法同 `<內部草稿>`，數字可和歷任檢討比。
+把 1 份 Claude Code 對話紀錄檔（`.jsonl`）算成用量數字。不用模型、唯讀、只用標準庫。算法固定，數字可和歷任檢討比。
 
 ## 誰用
 - `20_shared\30_tools\cli\handoff\handoff.py`：takeover 時寫前任的用量行。

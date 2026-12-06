@@ -36,8 +36,8 @@ STANDBY_KEY = "common.session.standby_minutes"  # value: {"min": 20, "max": 55} 
 STANDBY_DEFAULT = 20
 STANDBY_MAX_DEFAULT = 55
 INTERVENE = "使用者要求介入"  # older reclaim lines; release still reads it
-RECLAIM = "收回負責"  # reclaim Log line: 收回負責：<old> 收回；<new> 待關；理由：<reason> (card L#### D3)
-# English labels read alongside the Chinese ones (card L####; terms.md in en-rulebook scratch)
+RECLAIM = "收回負責"  # reclaim Log line: 收回負責：<old> 收回；<new> 待關；理由：<reason>
+# English labels read alongside the Chinese ones (terms.md in en-rulebook scratch)
 INTERVENE_EN = "user intervened"
 RECLAIM_EN = "Reclaimed"
 HANDOFF_PREFIXES = ("交棒：", "Handoff:")
@@ -82,10 +82,10 @@ def has_evidence(text: str, words: tuple[str, ...]) -> bool:
 
 HANDOFF_KEY = "common.session.handoff_point"
 PROJECTS = None  # Claude Code transcripts dir; None = ~/.claude/projects (tests override)
-USAGE_SCREEN = HERE.parent / "usage" / "usage_screen.py"  # card L####; tests override with a fake
+USAGE_SCREEN = HERE.parent / "usage" / "usage_screen.py"  # tests override with a fake
 USAGE_JSON_REL = "20_shared/20_work/usage/usage_screen.json"
 USAGE_TIMEOUT_S = 120  # usage_screen's own --timeout is 60
-ARCHIVE_PY = HERE.parent / "archive" / "archive.py"  # card L####; tests override with a fake
+ARCHIVE_PY = HERE.parent / "archive" / "archive.py"  # tests override with a fake
 ARCHIVE_MAX = 2          # per takeover; leads take over several times a day, so the backlog still drains
 ARCHIVE_TIMEOUT_S = 600  # archive.py: 120 s per step, 2 steps per session
 
@@ -310,7 +310,7 @@ def read_next(root: Path, src: str) -> tuple[str | None, str]:
         return None, f"--next-from 檔是空的：{f}"
     over = C.state_over({"Next": text}, C.state_field_limits(root))
     if over:
-        # card L####: cut at the last sentence end that fits and point to the file, which keeps the full
+        # cut at the last sentence end that fits and point to the file, which keeps the full
         # text, instead of refusing (refusals made the successor rewrite next.md)
         try:
             shown = f.resolve().relative_to(root.resolve()).as_posix()
@@ -339,7 +339,7 @@ def handoff_limit(root: Path, role: str) -> int:
 
 def prev_usage(root: Path, prev: str, projects: Path | None = None,
                role: str = "other") -> tuple[str | None, str | None]:
-    """(Log body, warning) for the predecessor's transcript usage; never raises (card L####)."""
+    """(Log body, warning) for the predecessor's transcript usage; never raises."""
     mp = sessions_dir(root) / f"{prev}.json"
     if not mp.is_file():
         return None, f"沒有 {mp}，未算 {prev} 的用量"
@@ -562,7 +562,7 @@ def cmd_start(a, root: Path) -> int:
         raise C.CardError("接手者和自己同名")
     prev = c["head"].get("previous", "")
     order = user_order_time(getattr(a, "user_order", None))
-    # card L####: every refusal below runs before release_prev or any write
+    # every refusal below runs before release_prev or any write
     nxt = None
     if getattr(a, "next_from", None):
         nxt, why = read_next(root, a.next_from)
@@ -574,8 +574,8 @@ def cmd_start(a, root: Path) -> int:
     refuse, reason_line = under_threshold(root, old, role, reason)
     if refuse:
         return 1
-    # card L#### D3 (a2-F21): ct-07 step 1 is enforced; checked before release_prev so a refusal changes no file
-    # card L#### (S5): sub-lead and workers cannot write records/raw; --reply points at a draft they can write
+    # (a2-F21): ct-07 step 1 is enforced; checked before release_prev so a refusal changes no file
+    # sub-lead and workers cannot write records/raw; --reply points at a draft they can write
     probs, _ = check_problems(root, p, old, reply_arg(a), git_dirty(root))
     if nxt:
         probs = [pr for pr in probs if pr != "State 的 Next 是空的"]
@@ -592,7 +592,7 @@ def cmd_start(a, root: Path) -> int:
         c = C.read_card(p)
     running = C.one_line(c["state"].get("Running", ""))
     if c["head"].get("kind") == "lead" and running:
-        # card L#### D3: successors started with sessions still to collect or close (LE17, 25 times)
+        # successors started with sessions still to collect or close (LE17, 25 times)
         out("WARN", f"Running 還有 session：{running}；交棒前先收件或關掉，或寫進 State 交給接手者")
     if role_why:
         out("WARN", role_why)
@@ -643,7 +643,7 @@ def user_order_time(order: str | None) -> str:
 def release_prev(root: Path, p: Path, prev: str, me: str, apply: bool, order: str = "") -> int:
     """start --release-prev: release conditions, clear previous, close the predecessor session; 0 lets start go on.
 
-    order: HH:mm of a user order to hand off now (card L####); skips the standby-minutes and evidence checks.
+    order: HH:mm of a user order to hand off now; skips the standby-minutes and evidence checks.
     """
     c = C.read_card(p)
     unmet, elapsed, _ = release_status(root, c, C.now(), skip_wait=bool(order))
@@ -716,14 +716,14 @@ def cmd_takeover(a, root: Path) -> int:
         raise C.CardError(f"卡的 owner 是 {me}，不是 {a.as_}")
     prev = c["head"].get("previous", "") or "無"
     if prev == "無" and not a.as_:
-        # card L####: after reclaim + stop, a relaunched successor without `start` read the old owner
+        # after reclaim + stop, a relaunched successor without `start` read the old owner
         # and logged '接手：<old> 上任（前任 無）'; the clean review of the old term was skipped
         done = term_start(c, me)
         if done:
             raise C.CardError(f"卡的 owner {me} 已在 {done} 上任過、previous 空：你是新的接手者就請 {me} "
                               f"先跑 start --to <你> --apply；同一 session 重跑就給 --as {me}")
     ts = C.stamp()
-    # card L####: takeover sent without --next was refused and resent; default is the card's State Next
+    # takeover sent without --next was refused and resent; default is the card's State Next
     nxt = C.one_line(a.next if a.next is not None else c["state"].get("Next", ""))
     if not nxt:
         raise C.CardError("卡的 State Next 是空的：給 --next")
@@ -731,7 +731,7 @@ def cmd_takeover(a, root: Path) -> int:
         out("OK", f"--next 沒給，用卡上 State Next（{len(nxt)} 字）")
     if prev != "無":
         nxt += f"；{release_at(ts, standby(root)[0])} 起可關前任 {prev}"
-    # card L#### D3 (a2-F22): each line is stamped when written; prev_usage can take minutes
+    # (a2-F22): each line is stamped when written; prev_usage can take minutes
     bodies = [f"接手：{me} 上任（前任 {prev}）",
               f"現況：{C.one_line(a.now)}",
               f"下一步：{nxt}"]
@@ -741,7 +741,7 @@ def cmd_takeover(a, root: Path) -> int:
         if body:
             bodies.append(body)
         elif warn:
-            # card L#### (L#### S2): a missing usage line used to leave no trace in the card
+            # a missing usage line used to leave no trace in the card
             bodies.append(f"用量：未寫，{warn}")
     lines: list[str] = []
 
@@ -752,7 +752,7 @@ def cmd_takeover(a, root: Path) -> int:
             ct.append("Log", lines[-1])
     C.edit_card(p, fn, a.apply)
     out("OK", f"{'已加' if a.apply else '乾跑：會加'} Log {len(lines)} 行：{p.name}")
-    if not a.apply:  # card L####: applied lines are in the card; echoing them cost 2,620 chars per takeover
+    if not a.apply:  # applied lines are in the card; echoing them cost 2,620 chars per takeover
         for ln in lines:
             print(ln)
     for row in running_status(root, c["state"].get("Running", ""), C.now()):
@@ -766,7 +766,7 @@ def cmd_takeover(a, root: Path) -> int:
     if prev != "無" and c["head"].get("kind") == "lead":
         # maintainer 2026-11-23 and 2026-11-24: every lead term reviews the predecessor's usage
         out("OK", f"Next 加 1 項：建卡派 strong/medium worker 檢討 {prev} 的對話用量（照卡 L####、L####）")
-        try:  # card L####: a failed clean review never blocks the handoff
+        try:  # a failed clean review never blocks the handoff
             rc = load_review().run(root, p, prev, a.apply, PROJECTS)
             why = f"結束碼 {rc}" if rc else ""
         except Exception as e:  # noqa: BLE001
@@ -775,7 +775,7 @@ def cmd_takeover(a, root: Path) -> int:
         if why and a.apply:
             review_open(p, prev, why, ts)
     elif c["head"].get("kind") == "lead":
-        # card L####: the skip used to be silent
+        # the skip used to be silent
         cr = Path(__file__).resolve().parent / "clean_review.py"
         out("WARN", f"前任空：乾淨審查不跑；要補跑：python \"{cr}\" --card \"{p}\" --prev <前任> "
                     f"--since \"<前任上任 YYYY-MM-DD HH:MM>\" --until \"{ts}\" --apply")
@@ -855,7 +855,7 @@ def cmd_release(a, root: Path) -> int:
         return 0
     unmet, elapsed, need = release_status(root, c, C.now())
     at = release_time(root, c)
-    # card L#### D3: one call shows every missing item and the time, so no sleep-and-retry (LE17, LE20)
+    # one call shows every missing item and the time, so no sleep-and-retry (LE17, LE20)
     out("OK" if not unmet else "WARN", f"可關時刻：{at or '未定（先跑 takeover）'}；缺 {len(unmet)} 項")
     if unmet:
         for u in unmet:

@@ -45,7 +45,7 @@ def test_due_rules(env, capsys):
     jsonl(other, "cccccccc-x", 30)      # other project folder -> ignored by default
     assert A.main(["--root", str(root), "list", "--projects-dir", str(pdir)]) == 0
     o = capsys.readouterr().out
-    # card L####: rows to fix are only counted by default
+    # rows to fix are only counted by default
     assert "aaaaaaaa" not in o and "[archive] OK 先補 1 份：對不到 session 名 1；逐筆看加 --all" in o
     assert A.main(["--root", str(root), "list", "--projects-dir", str(pdir), "--all"]) == 0
     o = capsys.readouterr().out

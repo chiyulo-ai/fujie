@@ -1,11 +1,11 @@
-# Purpose: build a lessons report.md from classified.tsv plus a per-key meta JSON (card L####; moved by L####; data split out by L####).
+# Purpose: build a lessons report.md from classified.tsv plus a per-key meta JSON.
 # Usage: python 20_shared/30_tools/cli/lessons/report.py <classified.tsv> <out report.md> --meta <meta.json>
 # Exit codes: 0 ok; 1 refused (bad input, unreadable file, key not in meta), no output file written
 import argparse, collections, json, pathlib, sys
 
 TOOL = 'report'
 R = '20_shared/20_work/usage/clean-review/'
-NO_ACTION = ('已處理', '不處理', 'handled', 'wontfix')  # zh/en (card L####)
+NO_ACTION = ('已處理', '不處理', 'handled', 'wontfix')  # zh/en
 META_FIELDS = ('title', 'keys')  # required; intro, extra, decide, lead_extra, unread are optional
 
 

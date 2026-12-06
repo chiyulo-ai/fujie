@@ -700,7 +700,7 @@ def test_reply_shape(root):
 
 
 def test_reply_shape_worker_final(root):
-    # card L####: front matter skipped; worker / reviewer judged by the worker final-reply settings
+    # front matter skipped; worker / reviewer judged by the worker final-reply settings
     fm = "---\ntype: Session Last Reply\nsession: %s\n---\n"
     d = "20_shared/20_work/records/raw/"
     w(root, d + "builder-L1.last.md", fm % "builder-L1" + "01:05 L1 已結案｜Next：無\n")

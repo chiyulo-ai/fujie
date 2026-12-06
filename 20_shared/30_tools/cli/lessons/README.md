@@ -9,13 +9,12 @@ status: draft
 
 ## 用法
 - `python 20_shared/30_tools/cli/lessons/report.py <classified.tsv> <out report.md> --meta <meta.json>`
-- 例：`python 20_shared/30_tools/cli/lessons/report.py 20_shared/20_work/scratch/research-202611/lessons/notes/classified.tsv <內部草稿> --meta <內部草稿>`
+- 例：`python 20_shared/30_tools/cli/lessons/report.py classified.tsv report.md --meta meta.json`
 
 ## 參數
 - `<classified.tsv>`：UTF-8，Tab 分欄，無表頭；欄位 key、出處、角色、再犯、carry、原歸類、問題、建議。carry 欄非空的列不計次。
 - `<out report.md>`：輸出檔，整檔覆寫，UTF-8、LF。
 - `--meta <meta.json>`（必填）：UTF-8 JSON。必填欄 `title`（報告標題）、`keys`（`{key: {lesson, handled, suggestion}}`）；選填 `intro`（開頭說明行）、`extra`（`{key: [附加依據]}`）、`decide`（要先決定的）、`lead_extra`（`[[教訓, 依據, 已處理否, 建議歸類]]`）、`unread`（沒讀到的）。
-- L#### 那份 meta 在 `<內部草稿>`（由舊程式抽出，`dump_meta.py`）。
 - 報告的「產生」指令與「輸入」統計（列數、carry 略過數、類數、附加依據數）由本次輸入算；meta 的 `intro` 原文照印。
 
 ## 輸出與結束碼

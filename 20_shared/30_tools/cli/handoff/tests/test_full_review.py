@@ -79,7 +79,7 @@ def test_conclusion_lines_and_repeats():
     assert CR.count_repeats(lines) == 1 and CR.count_repeats(["甲｜引文有再犯｜改"]) == 0
 
 
-# ---------------------------------------------------------------- card L####: 3 focus questions, opening bundle
+# ---------------------------------------------------------------- 3 focus questions, opening bundle
 
 PACK = "# 開場包\n## Charter\n" + "規" * 300 + "\n### 帳密\n讀 20_shared/40_identity/x\n## 卡：C:\\Users\\nobody\\c.md\n短\n"
 
@@ -298,7 +298,7 @@ def test_api_failure_logs_one_line(root, cardp, monkeypatch, server, capsys):
     logs = card_log(cardp, "乾淨審查")
     assert len(logs) == 1 and "乾淨審查失敗：lead9；s1：金鑰無效或到期（HTTP 401" in logs[0] and FAKE_KEY not in logs[0]
     assert len(server["requests"]) == 1 and not (root / CR.OUT_REL / "lead9.md").exists()
-    assert "無帶入" in (root / CR.CARRY_REL / "lead.md").read_text(encoding="utf-8")  # card L#### D3
+    assert "無帶入" in (root / CR.CARRY_REL / "lead.md").read_text(encoding="utf-8")
     assert FAKE_KEY not in capsys.readouterr().out
 
 
@@ -328,7 +328,7 @@ def test_missing_key_logs_one_line(root, cardp, monkeypatch, server):
 
 
 def test_worker_side_crash_logs_one_line(root, cardp, monkeypatch, server):
-    """Review of card L####: an unexpected worker-side error used to print WARN only."""
+    """An unexpected worker-side error used to print WARN only."""
     def boom(*a, **k):
         raise RuntimeError("fake crash")
     settings(monkeypatch, review=FULL)
@@ -343,7 +343,7 @@ def test_worker_side_crash_logs_one_line(root, cardp, monkeypatch, server):
 
 
 def test_result_write_failure_logs_one_line(root, cardp, monkeypatch, server):
-    """Review of card L####: money was spent and nothing was stored; the card must say so."""
+    """Money was spent and nothing was stored; the card must say so."""
     def boom(*a, **k):
         raise OSError("fake disk full")
     settings(monkeypatch, review=FULL)

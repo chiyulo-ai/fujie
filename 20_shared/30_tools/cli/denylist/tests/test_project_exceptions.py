@@ -1,4 +1,4 @@
-# denylist.py project_exceptions (card L####, council C4/K5): structure, fail-closed activation, build check. Each test builds its own git root.
+# denylist.py project_exceptions (council C4/K5): structure, fail-closed activation, build check. Each test builds its own git root.
 import importlib.util
 import json
 import subprocess

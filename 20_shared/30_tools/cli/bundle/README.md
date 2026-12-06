@@ -43,7 +43,7 @@ status: draft
 
 ## API token 倍數重量
 - 方法：每個 session 取 transcript 首輪 API 輸入 token（input＋cache_creation＋cache_read），對 `20_shared\20_work\usage\bundles\<session>.md` 的計數做最小平方回歸；截距＝overhead，斜率＝per_count。
-- 2026-12-02 實量（卡 L####）：772 個 session，per_count 1.495、overhead 17577、R2 0.972；script 與結果在 `<內部草稿>`。
+- 2026-12-02 實量：772 個 session，per_count 1.495、overhead 17577、R2 0.972。
 - 換 model 或 Claude Code 大改版後重量 1 次，改 `bundles.json` 的 `token`。
 
 ## 回復
