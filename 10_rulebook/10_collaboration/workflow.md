@@ -22,7 +22,7 @@ Hard-to-reverse designs: inventory scope first, then hold a council; councils mu
 - **wf-08** Do only the card's scope. Problems noticed along the way are recorded and reported, not fixed in passing. 〔check: scope-write〕
 - **wf-09** Claiming done requires evidence: commit, test command and result, or deliverable path. Without evidence it is not done. 〔check: evidence〕
 - **wf-10** Doing and reviewing are separate: the reviewer is a different session from the author, has not seen the process, and looks only at done conditions and the actual output. 1 reviewer as a rule.
-- **wf-11** Cards touching the rulebook, settings, the deny list, the launcher, or hooks must be reviewed; others by the lead's risk judgment. For completion reports the lead personally looks at at least 1 actual output.
+- **wf-11** Cards touching the rulebook, settings, the deny list, the launcher, or hooks must be reviewed; others by the lead's risk judgment. For completion reports the lead personally looks at at least 1 actual output. The lead does not edit another role's Result; a wrong Result goes back with `card.py reject`.
 - **wf-12** Review only lists problems; the author fixes them, nobody redoes the work; style issues are only recorded. "Return" names only the review → doing change (wf-02).
 - **wf-13** Hard-to-reverse designs (rulebook, architecture, data formats): inventory scope first, then hold a council; levels and gates per Reference. Others per wf-10, wf-11.
 - **wf-15** Every council designer delivers alternatives. Independence comes from different inputs. No multi-round debate by default; peer critique only 1 round, when the user names it or at level 4.
@@ -30,7 +30,7 @@ Hard-to-reverse designs: inventory scope first, then hold a council; councils mu
 - **wf-17** Which level: if the user names one, follow it; otherwise the lead judges and writes 1 line of reasons on the card.
 - **wf-18** When the user is present, give a 1-page skeleton first; write no details before getting their reply on scope.
 - **wf-19** Task cards' done conditions cite the project definition's numbers; every done condition in the project definition is covered by at least 1 card.
-- **wf-20** When a report is partial, blocked, or failed, the lead opens 1 separate read-only check card that turn, to check whether the problem holds and whether there is an alternative; it does not wait for the user. Only once per problem. Method per Reference. 〔guard: stop-gate〕
+- **wf-20** When a report is partial, blocked, or failed, the lead opens 1 separate read-only check card that turn, to check whether the problem holds and whether there is an alternative; it does not wait for the user. Several such reports in the same turn share 1 check card. Only once per problem. Method per Reference. 〔guard: stop-gate〕
 - **wf-21** A project moves through the project stages in Reference, from idea to sharing outside; each stage has an entry, outputs, and who approves. Changing the project definition's `status`, closing included, needs the user's approval.
 - **wf-22** Medium or large cards, and cards whose Done when is not detailed (setting `common.card.plan_trigger`): the same worker first writes a plan into the card, then continues without waiting. Hard-to-reverse designs are planned separately and built only after review (wf-13). Small cards get no plan. Method per Reference.
 
@@ -212,6 +212,7 @@ Levels and cost (doing it once = 1; estimate, not measured):
 - The lead dispatches with the printed command: `python 20_shared/30_tools/cli/card/card.py dispatch --from <draft> --title "檢查 <卡號>：問題是否成立" --short <short name> --tier strong/medium --checks <card ID> --apply`. After the card is created, the original card becomes `checked_by: <check card ID>#<key>`.
 - If missed: `python 20_shared/30_tools/cli/card/card.py checks <lead card> --apply` lists cards on the lead card's Running and cards with the pending mark, and writes the missing drafts; stop_gate rule 4b blocks once (an-14).
 - Same problem: key = first 8 chars of sha1(card ID + problem text). Problem text is the Result first line (minus HH:mm); if absent, for status blocked, from Open. If the key matches and a check card exists, `dispatch --checks` refuses (exit code 1). Changed problem text counts as a new problem.
+- Exception: when the cause is the lead's own error (e.g. a Scope the lead wrote wrong), the lead writes 1 Log line with the reason on its own lead card instead of opening a check card.
 - Check card template `20_shared/30_tools/cli/card/check_template.md`: Done when (a) reproduce or disprove the problem (b) at least 1 alternative and its cell in au-01 (c) conclusion, 1 of 3: does not hold, continue the original card｜holds, with an alternative｜holds, no solution; Scope read-only. If the alternative hits a red line or needs human verification, the conclusion is "holds, solvable, pending the user", into Open.
 - Not retroactive: old cards from before launch are not scanned. Triggers for blocks reaching the limit (blocked.log) and check marks for Must items are not done yet (card L#### Result).
 
@@ -226,7 +227,7 @@ Project stages (glossary: project stage; not "lifecycle", which is `data/lifecyc
 | Cards and build | Definition settled | Task cards covering every D | wf-01, wf-19, wf-22 | Lead, per card (wf-10, wf-11) |
 | Run and change | First version in use | `changes/<name>.md` change proposal, merged back into the definition | wf-05 Reference, dl-12 | User, when purpose or scope changes |
 | Closing | Every Done item passes | The 3 actions below | `new-project` step 15 | User |
-| Archive | The project is no longer used | Moved to `90_archive\`, 1 line in its README | lc-15 | User |
+| Archive | The project is no longer used | Moved to `90_archive/`, 1 line in its README | lc-15 | User |
 | Share outside | The user asks to share | One-way export copy with LICENSE, README, CHANGELOG | dl-15, dl-17, dl-18 | User, per instance |
 
 - Closing, 3 checkable actions: `definition.md` front matter `status: done`; the project card set to done; the project README gets 1 line of current state (date, last version, where the outputs are). Verification per `new-project` step 15.

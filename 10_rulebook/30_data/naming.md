@@ -15,7 +15,7 @@ Current file names carry no version; old versions live in git.
 ## Core
 - **nm-01** Folder names, file names, identifiers, and setting keys are in English.
 - **nm-02** File and folder names use only ASCII letters, digits, and `-`, `_`, `.`; no spaces, full-width characters, or brackets; no names in the same folder that differ only by case; no Windows reserved names. 〔check: filename-chars〕
-- **nm-03** Ordinary folder and file names use lowercase kebab-case; those needing a fixed order get an `NN_` prefix, numbered in steps of 10.
+- **nm-03** Ordinary folder and file names use lowercase kebab-case; those needing a fixed order get an `NN_` prefix, numbered in steps of 10. Files named by an ID from a numbering tool (cards, reviews, build reports) keep the ID's case.
 - **nm-04** Code files follow language conventions: Python `snake_case.py`, tests `test_*.py`; JS and TS kebab-case; PowerShell `Verb-Noun.ps1`.
 - **nm-05** Folder names use industry-standard names first: `src`, `tests`, `docs`, `data`, `output`, `reference`, `config`, `assets`.
 - **nm-06** Current file names carry no version or date; dates are used only for records, snapshots, backups, the trash folder, and client final documents kept out of git, written `YYYYMMDD`.
@@ -42,7 +42,7 @@ Current file names carry no version; old versions live in git.
   - Company area `30_workspace/10_company/` (nm-08)
   - External originals (nm-07)
   - Old Chinese names kept in a project because code and data reference each other: listed in that project's `README.md` and in `naming_exceptions` of `spec.json`
-  - `90_archive\`, `20_shared/90_trash/` (kept as-is)
+  - `90_archive/`, `20_shared/90_trash/` (kept as-is)
 - Enforcement: walk the work tree (skipping `.git\` and the exceptions above); a name with characters outside the list, case-only duplicates in a folder, or a reserved name is FAIL. The master exception list is setting `common.layout.naming_exempt_paths`.
 
 ### nm-03

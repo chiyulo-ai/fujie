@@ -74,6 +74,7 @@ status: draft
 | te-13 | 原作者出處未附（見 README.md） | |
 | te-14 | 原作者出處未附（見 README.md） | |
 | te-15 | 原作者出處未附（見 README.md） | |
+| te-16 | 原作者出處未附（見 README.md） | 新寫：測試失敗改程式不改測試 |
 
 ### frontend
 | 條號 | 出處 | 備註 |

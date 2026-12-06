@@ -34,7 +34,7 @@ status: draft
 |---|---|---|
 | nm-01 | 原作者出處未附（見 README.md） | |
 | nm-02 | 原作者出處未附（見 README.md） | |
-| nm-03 | 原作者出處未附（見 README.md） | |
+| nm-03 | 原作者出處未附（見 README.md） | 加：取號工具給的 ID 檔名保留大小寫 |
 | nm-04 | 原作者出處未附（見 README.md） | |
 | nm-05 | 原作者出處未附（見 README.md） | |
 | nm-06 | 原作者出處未附（見 README.md） | |
@@ -127,6 +127,7 @@ status: draft
 | sr-15 | 原作者出處未附（見 README.md） | |
 | sr-16 | 原作者出處未附（見 README.md） | |
 | sr-17 | 原作者出處未附（見 README.md） | |
+| sr-18 | 原作者出處未附（見 README.md） | 新寫：外流或轉錄資料標真偽未驗 |
 
 ## 表 2：退役條號 → 去向
 

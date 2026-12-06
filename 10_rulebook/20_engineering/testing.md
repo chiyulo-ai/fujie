@@ -26,6 +26,7 @@ Components must be testable on their own; fixtures are only those the test build
 - **te-13** Processes, browsers, and temp files a test opens are closed and cleared by the test itself at the end; clear only what it created.
 - **te-14** Run commands and usage once before writing them into a README.
 - **te-15** Anything with a UI is opened in a real browser once before delivery, with a screenshot checked by yourself.
+- **te-16** When a test fails, fix the code, not the test: do not delete, skip, or loosen assertions to make it pass unless the card asks; if the test itself is wrong, say why in Deviations.
 
 ## Reference
 ### te-01

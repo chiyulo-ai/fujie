@@ -140,6 +140,7 @@ User to decide: <question; what is followed for now>
 Needs from others: <interface, path, field>
 ```
 - `partial`: only some items done; `unknown`: done but the result cannot be confirmed (e.g. a background job did not report). Batch results are always written "M of N done" (research 2026-11 AA2, AB2).
+- The first-line `HH:mm` is the actual time, never estimated ahead: when the Claude Code layer is installed, copy it from the latest `現在` line injected by the UserPromptSubmit hook (`20_shared/10_agents/claude-code/hooks/turn_line.py`); without that layer, or if that line is from an earlier turn, read the clock with 1 command first.
 - Omit empty lines. Line count per setting `common.reply.report_max_lines`; write longer content to a file, and Result gives only the path.
 - The evidence line gives only commit hash, test command and pass count, deliverable path; per-item checks and results for Done when go in the deliverable, not in Result.
 - Workers and reviewers print no text to the terminal while working: no plans, progress, reflections, or questions between tool calls, also not on the silent-turn reminder (card L####). Questions go into the card's Open (reviewer: the review result file) and to the lead by message, never to the user in the reply.

@@ -34,6 +34,7 @@ Precedence: Charter > rulebook > area rules > project definition > card. The rul
 - Charter: `10_rulebook/charter.md`. Rulebook: the 5 volumes under `10_rulebook/`. Area rules: `rules.md` of the company area and of the personal area. Project definition: each project's `definition.md` and `spec.json`. Card: per wf-01.
 - Machine rules (`domains/machines`) are at the same level as area rules.
 - Report conflicts per cd-05: full paths of both places, and which one you follow for now.
+- Two places at the same level conflict: follow the newer one (user's words by their date; rules by their origins date, gv-07) and report per cd-05. If the dates cannot tell, follow neither for that item and ask.
 - An administrative line (area or project `rules.md`, Rules section of `definition.md`) that loosens a higher level is void: follow the higher level and report.
 - Exception, company area: it follows the company, so where `30_workspace/10_company/rules.md` differs from the rulebook, the company area wins, even where it loosens a rule (the line above does not apply to it); the Charter, red lines (au-04), and secrets (`data/secrets`) are never exempt.
 - The user's instruction in the current conversation may override any level except the Charter, for that one time only, with a 1-line reminder; for red lines, per au-05, they must name the action explicitly. To make it long-term, per gv-11 and au-06.
@@ -96,6 +97,7 @@ verified: {by: none, at: none}
 - Size limits (`common.rules.size_limits`): Brief has a size cap; Core has a rule-count range and a size cap for all rule text (rule IDs and marks not counted); Reference has no limit on length or number of files. Current values are in `### 設定` at the end of this part.
 - How size is counted: the same count as the launcher's bundle size: 1 CJK character, 1 English word, number or path, or 1 other non-space symbol each counts as 1. Spaces are not counted.
 - If one Reference gets too long, split it into the reference library and leave a link.
+- Writing new or revised rules and bundles so the `light` tier can follow them: state the action to take, not only what to avoid; put the reason in Reference when it is not obvious; when output format matters, give 1 input→output example.
 - Reference subheadings use rule IDs (`### xx-01`). At the end there may be 1 `### 設定` section: the setting ids this part uses and their current values; the master is the settings table, which wins on mismatch.
 - Layer names are English: Charter, Brief, Core, Reference.
 - Check `rule-format`: front-matter fields complete; all 3 section headings present; Brief and Core size; rule-ID prefix matches the file name, no duplicates; Reference rule-ID headings map to Core. Fenced code blocks and inline code are not checked (so this section's example `### xx-01` does not count).
@@ -138,6 +140,7 @@ verified: {by: none, at: none}
 - The count value is in `### 設定` at the end of this part.
 - Periodic: every setting `common.records.lessons_review_every_terms` terms, that term's lead runs the lesson statistics once after taking over (currently `20_shared/30_tools/cli/lessons/report.py`); lessons occurring at least setting `common.records.lessons_repeat_min` times go to the merge-back list.
 - When merging back, also list rules and Notes lines that can be deleted; the rulebook and Notes do not only grow.
+- Admission test before merging a lesson: name the error the rule prevents, and whether an AI without it would make that error; if no record shows the error, the entry stays in the list and is not merged. The user's long-term decisions are exempt.
 - Each lesson records "which layer it belongs to": rulebook, AI self-check, human approval, hook or check. Statistics compute rates first; record only the first error per entry; LLM clustering results need human review before use (research 2026-11 CU14, EV11, EV9).
 
 ### gv-13

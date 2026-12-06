@@ -47,6 +47,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - When merging or synthesizing several reports after accepting, dispatch a subagent or worker to write it; lead only takes the result file path (rs-13, rs-14; card L####: lead<N> read 1 file of 8,926 characters, 6.4%; lead<N> read 9 files of 32,541 characters, 17.3%).
 - Each dispatch content file (`card.py dispatch --from`) within 1,000 characters: Goal, Done when, Scope state conclusions; details only as source file paths and line numbers, for the worker to read (card L#### item 3).
 - A framework shared by several cards goes in 1 file; each card's content file states only 1–3 lines of differences plus that file's path (card L####: lead<N> wrote 9, lead<N> wrote 6 full specs, 6.6% and 12.2%).
+  - The framework's delivery part fixes: Evidence format and whether to commit; no model names; Result 6 lines or fewer; first-line time is the actual time.
 
 ## Acceptance
 - For cards to be reviewed: after the worker sets the card to `review`, open a separate reviewer. The reviewer has not seen the process and gets only the card's Goal, Done when, Scope, Result (`launch.py reviewer --card <card ID>` assembles this automatically); result file `20_shared/20_work/cards/reviews/<card ID>.md` (wf-10).
@@ -62,10 +63,14 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - Do not load unneeded tool schemas: to wait, always use the shell tool with `run_in_background`; no foreground `Start-Sleep`; do not load Monitor via ToolSearch (card L#### item 1; card L####: lead<N> slept 75 seconds in the foreground waiting for 1 status file).
 - When workers and reviewers report by message, do not open background `Start-Sleep` polling; once the awaited event arrives, TaskStop the matching background job. Exception: a worker well past its estimate with no reply, possibly dead: open 1 once (card L####; lead<N> opened 5, 2 expired notices cost 1 extra turn each).
 - When `card.py lint` prints a lead-card cleanup reminder, run `card.py trim` in the same shift (ct-02).
+- Long results (clean review, research) go to a worker card that writes its own file; lead takes only the path. Read-only subagents do not write files.
+- Push: write the paste file for the user directly; do not try or check first (the deny list blocks it, au-04).
+- When no worker slot is free, do not write the dispatch content file yet; Next states which card it queues behind.
 - Lead card Decisions hold only valid authorizations, open decisions, and the current and previous term's user words; it is not a todo list or a rule store (card L####):
   - A user's long-term decision goes into Decisions (ct-05) and, in the same call, 1 line into the merge-back list `20_shared/20_work/inbox.md` (gv-11). Do not keep it in Decisions to stay findable.
   - Work left open by a decision goes onto a card or State Open, not only into Decisions.
   - Authorization lines use the form `使用者授權：…（至 <YYYY-MM-DD HH:mm>）` or `（至卡 <card ID> 結案）`, so `card.py trim` keeps them until expiry; no other expiry wording.
+  - Propagation (au-06 Reference, when the Claude Code layer is installed): the hooks read only this card's lines, for lead, sub-lead and worker; the launcher copies unexpired lines into lead and sub-lead bundles as information. The line does not convince auto mode; for that, ask the user to add their own `autoMode.allow` entry in user settings with the same scope and end time, and to delete it at expiry. Never write that entry yourself.
   - At handoff step 1, trim both sections in 1 call: `card.py trim L0001 --decisions-before "<predecessor's takeover time>" --log-before "<same>" --apply`.
   - Before asking the user (cd-11), also Grep `20_shared/20_work/cards/history/_L0001_lead.md`.
 - To close several workers and reviewers at once, use `20_shared/30_tools/cli/session-stop/session_stop.py` with repeated `--name` or `--all-closed-cards`, and `--card` set to the lead card. Common flag combinations: "lead 常用組合" in `20_shared/30_tools/cli/card/README.md`.
@@ -77,6 +82,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 ## When to open a sub-lead
 - Condition per ro-04 (card count per setting `common.roles.sub_lead_min_cards`).
 - Scope, writable paths, budget go on the sub-lead's own lead card (ro-04).
+- Open in 2 calls: `card.py new --kind lead --title "sub-lead：<scope>" --short lead-<scope> --tier <tier> --from <content file> --apply` (Scope names at least 1 folder), then, when the Claude Code layer is installed, `launch.py sub-lead --card <card ID>` (session name `sub-lead-<scope>`); a tier above the setting needs the user's line in that card's Decisions (launch.py header).
 - Close when the scope is done: sub-lead delivers a summary, lead accepts and closes it.
 - Close a sub-lead with `session_stop.py --name sub-lead-<scope> --card <top lead card> --as <self>`; refused while the sub-lead card's Running still lists live sessions: finish those first. No Stop-Process (card L####).
 - When the user discusses a scope, they may talk to that sub-lead directly.

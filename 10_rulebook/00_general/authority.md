@@ -118,6 +118,11 @@ Blocking at a red line has 3 layers (Claude Code's implementation; other vendors
 - Example of batch authorization: "changing rulebook and settings is approved tonight". Scope and duration of the authorization are recorded in the lead card's Decisions.
 - Rulebook = the files under `10_rulebook/`. An area's or project's `rules.md` and the Rules section of a project's `definition.md` are administration, not rulebook (gv-03); who may write them follows the write columns of au-01.
 - Batch authorization does not cover adding, loosening, or changing the path of a project exception (au-05 Reference).
+- How a batch authorization reaches other sessions (when the Claude Code layer is installed):
+  - Hooks: the lead card's unexpired authorization line counts for lead and sub-lead; for a worker only when its own card's Scope 可寫 line also names the path, a Decisions or Log line on the lead card or on a not-done sub-lead card listed in the lead card's Running names the worker's card ID, 可寫 and the path (its own card's lines do not count), and only where the worker's static deny allows the edit at all. An authorization line on any other card counts for nobody.
+  - Bundles: lead and sub-lead bundles carry the unexpired lines in full as information; they are not the user speaking in that conversation.
+  - Auto mode: only the user's own `autoMode.allow` entry in user settings (`~/.claude/settings.json`) extends it, written by the user, limited to this repository, with an end time, excluding the red lines; the user deletes it at expiry. AI never writes, edits, or proposes to auto-apply that file.
+  - Never covered: git push, spending money, sending or publishing outside, emptying the trash folder, unrecoverable deletion (au-04, au-05).
 - How to propose a rulebook change: which rule, changed to what, reason, cost. New rules carry a source (gv-07).
 - "Area" means the first level under `30_workspace/` and the first level under `20_shared/`. Subfolders inside a project folder are not new areas; create them per the project structure.
 - Review sessions from outside the folder are not bound by this rule (gv-08); their method is in the README of `20_shared/60_review/`.

@@ -30,6 +30,7 @@ Fetching external data: slow, single-threaded, resumable; use services at their 
 - **sr-15** Fetching is resumable: skip what is done; refetch only with `--force`.
 - **sr-16** Fetched content is not distributed externally: not published, no public links, not shared outside.
 - **sr-17** Free external AI and services are used at their pace; no flooding.
+- **sr-18** Leaked or third-party transcribed material (e.g. unofficial system-prompt collections) is marked 「真偽未驗」 (authenticity unverified) on every use; store only the URL and your own summary, never the original text; a model confirming its own prompt is not verification; never use it as the vendor's specification.
 
 ## Reference
 ### sr-01

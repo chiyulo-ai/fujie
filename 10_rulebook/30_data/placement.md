@@ -18,11 +18,11 @@ General matters are in the rulebook, single-project matters in the project defin
 - **pl-04** Place by ownership: things used by only 1 project go in that project folder; only things used by two or more areas go into `20_shared/`.
 - **pl-06** No auto-loaded instruction files anywhere in the repo: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.claude/skills/`, `.claude/agents/`. 〔guard: autoload-files〕
 - **pl-07** `.claude/settings.json` holds only protective settings: permission rules and protective hooks that inject no text into AI.
-- **pl-08** Scratch goes only in `20_shared\20_work\scratch\<card ID or date>\`; a tool's fixed scratch folder uses `<tool name>\`.
+- **pl-08** Scratch goes only in `20_shared/20_work/scratch/<card ID or date>/`; a tool's fixed scratch folder uses `<tool name>/`.
 - **pl-09** Output for the user goes in its project or area, not in scratch.
 - **pl-10** Runtime files (quota readings, session state, flags) go only in `20_shared/20_work/usage/`.
 - **pl-12** One folder per tool, in `20_shared/30_tools/cli/<tool>/`; tools with a UI or a service go in `20_shared/30_tools/<tool>/`; skills go in `20_shared/30_tools/skills/<name>/`.
-- **pl-13** Shared external reference material goes in `10_rulebook/80_library/`; material used by only 1 project goes in that project's `reference\`.
+- **pl-13** Shared external reference material goes in `10_rulebook/80_library/`; material used by only 1 project goes in that project's `reference/`.
 - **pl-14** Project folders always have `README.md`, `definition.md`, `card.md`; the rest follows the structure in Reference, created only when needed.
 - **pl-15** The company area `30_workspace/10_company/` is exempt from structure rules; AI does not tidy or move things there on its own.
 - **pl-16** References to things in the repo use paths relative to the repo root, without drive letter or the repo root's folder name; the separator is `/` (history files in Reference). 〔check: stale-paths〕〔check: path-sep〕
@@ -43,9 +43,9 @@ General matters are in the rulebook, single-project matters in the project defin
 | `README.md` | positioning, purpose of the rulebook, what each of the 4 folders holds |
 | `10_rulebook/` | rulebook, settings, roles, reference material |
 | `20_shared/` | each vendor's AI, work records, tools, credentials, trash folder |
-| `30_workspace/` | `10_company\`, `20_personal\`, `30_projects\` |
-| `90_archive\` | archive |
-| `.git\`, `.gitignore`, `.gitattributes` | git |
+| `30_workspace/` | `10_company/`, `20_personal/`, `30_projects/` |
+| `90_archive/` | archive |
+| `.git/`, `.gitignore`, `.gitattributes` | git |
 | `.claude/` | only the protective `settings.json` (pl-07) |
 | `.gitleaks.toml`, `.pre-commit-config.yaml` | pre-commit checks (secrets sc-10) |
 
@@ -70,7 +70,7 @@ General matters are in the rulebook, single-project matters in the project defin
 
 ### pl-08
 - Card-ID folders keep multiple sessions' scratch from overwriting each other; work without a card uses `YYYYMMDD`.
-- Tool-named scratch folders (e.g. `run-tests\`, `page-shot\`) are created and cleared by that tool.
+- Tool-named scratch folders (e.g. `run-tests/`, `page-shot/`) are created and cleared by that tool.
 - The whole scratch folder stays out of git. Anything to keep is moved to its proper location, not left in scratch.
 
 ### pl-10
@@ -78,7 +78,7 @@ General matters are in the rulebook, single-project matters in the project defin
 - Location setting: `common.session.runtime_dir`. The whole folder stays out of git.
 
 ### pl-12
-- Folder structure: `<tool>.py`, `README.md`, `tests\`.
+- Folder structure: `<tool>.py`, `README.md`, `tests/`.
 - Shared code components go in `20_shared/30_tools/components/`.
 
 ### pl-13
@@ -86,14 +86,14 @@ General matters are in the rulebook, single-project matters in the project defin
 
 ### pl-14
 ```
-<project>\
+<project>/
   README.md  definition.md  card.md      entry, project definition, project card (always)
   spec.json                              rules programs can query (only if needed)
-  docs\  src\  tests\  data\  output\    plans and decisions, code, tests, data, deliverables
-  reference\  changes\                   the project's own reference material, change proposals (only if needed)
-  <subproject>\                          same structure; at least definition.md and card.md
+  docs/  src/  tests/  data/  output/    plans and decisions, code, tests, data, deliverables
+  reference/  changes/                   the project's own reference material, change proposals (only if needed)
+  <subproject>/                          same structure; at least definition.md and card.md
 ```
-- Possible program check: every project folder under `30_projects\` has these 3 files.
+- Possible program check: every project folder under `30_projects/` has these 3 files.
 
 ### pl-15
 - Basis: the company area is the user's own space; AI does not tidy it on its own.
@@ -104,10 +104,10 @@ General matters are in the rulebook, single-project matters in the project defin
 - Form: `20_shared/30_tools/cli/check/check.py`. New text always uses `/`, in Markdown too; existing `\` in history files (cards, records, reviews) stays as written. Commands for PowerShell accept `/`.
 - Enforcement of `/`: check `path-sep`, WARN only; looks only at changed files within the fm-02 scope, cards and reviews skipped (source: user decision).
 - Programs find the repo root by walking up from their own location (the level holding both `10_rulebook` and `20_shared`), then append the relative path.
-- Exception: for things outside the repo (user-level settings, external drives), write the full path and state which machine. `origins\` and review and build records citing the old repo `<舊夾>\` keep it as written.
+- Exception: for things outside the repo (user-level settings, external drives), write the full path and state which machine. `origins/` and review and build records citing the old repo `<舊夾>/` keep it as written.
 - Enforcement: `stale-paths` scans for paths starting with a drive letter that point into this repo.
 
 ### pl-17
 - Lesson 2026-11-21: clearing scratch deleted files a card still referenced; before clearing, search the whole repo for card references. Cards reference scratch by folder name only, not file names.
-- Clear only files this session created in `scratch\<card ID or date>\`; leave others' files alone.
+- Clear only files this session created in `scratch/<card ID or date>/`; leave others' files alone.
 - Command: `python 20_shared/30_tools/cli/safe-delete/safe_delete.py <path> --reason <one sentence> --apply`; tool-named scratch folders use that tool's own cleanup command. The `Remove-Item` ban stands (lifecycle lc-01).
