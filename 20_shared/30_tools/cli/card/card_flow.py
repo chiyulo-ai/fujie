@@ -21,7 +21,9 @@ from pathlib import Path
 
 import card as C
 
-LAUNCHER_REL = Path("20_shared") / "10_agents" / "claude-code" / "launch" / "launch.py"
+# W01: one launcher per agent in the settings table; this default is used only when the table is unreadable
+LAUNCHERS_KEY = "common.session.launchers"
+LAUNCHERS_DEFAULT = {"claude-code": "20_shared/10_agents/claude-code/launch/launch.py"}
 SESSION_STOP_REL = Path("20_shared") / "30_tools" / "cli" / "session-stop" / "session_stop.py"
 LAUNCH_TIMEOUT_S = 100  # launcher waits up to 60 s for its receipt + 4 s; stays under the 120 s tool limit
 RESULT_LINES_KEY = "common.reply.report_max_lines"
@@ -56,7 +58,7 @@ def add_parser(sub) -> None:
     s.add_argument("--lead", help="lead 卡號（預設：AI_CARD 指向的未結案 lead 卡，否則唯一一張未結案的 lead 卡）")
     s.add_argument("--card", help="卡已建、只差開 worker 時給卡號：不再建卡")
     s.add_argument("--checks", help="這張是檢查卡：原卡號；建卡後原卡 checked_by 改成新卡號（卡 L####；同一問題已有檢查卡就拒）")
-    s.add_argument("--launcher", help=argparse.SUPPRESS)  # tests only
+    s.add_argument("--launcher", help=f"啟動器檔（預設讀設定 {LAUNCHERS_KEY}：AI_AGENT 那家，否則第 1 個存在的；都沒有就只建卡、印手動開 worker 步驟）")
     s.add_argument("--force-quota", help=f"5 小時額度或 CPU 過門檻仍要派的理由；寫進 lead 卡 Log（卡 L####）")
     lead_state_args(s)
     s.add_argument("--apply", action="store_true")
@@ -468,11 +470,32 @@ def git_children(ss, procs: list[dict], top_pid: int) -> list[dict]:
 
 # ---------------------------------------------------------------- dispatch
 
+def find_launcher(root: Path) -> Path | None:
+    """Launcher from the settings table: env AI_AGENT's entry first, then the first file that exists; None if none."""
+    v = C.load_setting(root, LAUNCHERS_KEY, None)
+    table = v if isinstance(v, dict) and v else LAUNCHERS_DEFAULT
+    agent = os.environ.get("AI_AGENT", "").strip()
+    for k in ([agent] if agent in table else []) + [k for k in table if k != agent]:
+        p = root / str(table[k])
+        if str(table[k]).strip() and p.is_file():
+            return p
+    return None
+
+
+def manual_steps(root: Path, dest: Path, cid: str, wtype: str, session: str) -> str:
+    return (f"開 1 個 agent session（名稱 {session}、角色 {wtype}；環境變數 AI_SESSION={session}、AI_ROLE=worker、"
+            f"AI_CARD={C.rel_win(root, dest)}），第一句只給卡路徑 {C.rel_win(root, dest)}；"
+            f"收件、關 session 照 wf-02 手動做")
+
+
 def cmd_dispatch(a, root: Path) -> int:
     lead = lead_card(root, a.lead)
-    launcher = Path(a.launcher).resolve() if a.launcher else root / LAUNCHER_REL
-    if not launcher.is_file():
-        raise C.CardError(f"找不到啟動器：{launcher}")
+    if a.launcher:
+        launcher = Path(a.launcher).resolve()
+        if not launcher.is_file():
+            raise C.CardError(f"找不到啟動器：{launcher}")
+    else:
+        launcher = find_launcher(root)
     probs: list[str] = []
     if a.card:
         dest = C.find_card(root, a.card)
@@ -545,11 +568,12 @@ def cmd_dispatch(a, root: Path) -> int:
     elif over:
         C.out("WARN", f"{'' if a.apply else '乾跑：'}lead 卡 Log 記 {over}")
     cmd = [sys.executable, str(launcher), "worker", "--card", "<卡號>" if not a.card and not a.apply else cid,
-           "--type", a.wtype]
+           "--type", a.wtype] if launcher else []
     if not a.apply:
+        opener = f"開 {a.wtype}（{' '.join(cmd[1:])}）" if launcher else "沒有啟動器，不開 worker、印手動開 worker 的步驟"
         C.out("OK", f"乾跑：會{'建 ' + C.rel_win(root, dest) + '（' + cid + '，號以實建為準）；' if not a.card else ''}"
               f"{'把 ' + a.checks + ' 的 checked_by 改成新卡號；' if checked is not None else ''}"
-              f"開 {a.wtype}（{' '.join(cmd[1:])}）；lead 卡 {lead.name} 寫 Running{''.join('、' + k for k in lstate)} 與 Log 1 行；"
+              f"{opener}；lead 卡 {lead.name} 寫 Running{''.join('、' + k for k in lstate)} 與 Log 1 行；"
               f"加 --apply 才做")
         return 0
 
@@ -567,7 +591,8 @@ def cmd_dispatch(a, root: Path) -> int:
             return fail_midway(done, "建卡", str(e), "")
         done.append(f"建卡 {cid} {C.rel_win(root, dest)}")
         C.out("OK", done[-1])
-        cmd[cmd.index("--card") + 1] = cid
+        if cmd:
+            cmd[cmd.index("--card") + 1] = cid
     if checked is not None:
         # before the launch: a launch failure must not leave the problem open for a second check card
         try:
@@ -591,6 +616,15 @@ def cmd_dispatch(a, root: Path) -> int:
         C.edit_card(dest, log_start, True)
     except (OSError, C.CardError) as e:
         C.out("WARN", f"{cid} Log 沒寫派工與開工額度，不擋派工：{e}")
+    if not launcher:
+        session = f"{a.wtype}-{cid}"
+        try:
+            lead_update(lead, cid, f"派 {cid}（{session}，手動開）：{title}",
+                        lambda cur: run_add(cur, f"{cid} {session}", cid), lstate, lead_extra_log(a), over)
+        except (OSError, C.CardError) as e:
+            return fail_midway(done, "寫 lead 卡", str(e), f"card.py do {card_id(lead)} --running \"…\" --log \"派 {cid}\" --apply")
+        C.out("OK", f"已建卡；沒有啟動器，請手動開 worker：{manual_steps(root, dest, cid, a.wtype, session)}")
+        return 0
     try:
         r = subprocess.run(cmd, cwd=root, capture_output=True, stdin=subprocess.DEVNULL, timeout=LAUNCH_TIMEOUT_S)
         lout = (r.stdout + r.stderr).decode("utf-8", "replace")

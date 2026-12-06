@@ -157,6 +157,44 @@ def test_dispatch_launcher_fails_then_resume_without_duplicate(root, lead, launc
     assert card.read_card(lead)["state"]["Running"] == f"{cid} builder-{cid}"
 
 
+def test_dispatch_without_launcher_creates_card_and_prints_manual_steps(root, lead, monkeypatch, capsys):
+    # W01: no launcher installed (fujie alone): card + lead Running, manual steps, exit 0
+    monkeypatch.delenv("AI_AGENT", raising=False)
+    c = content(root)
+    assert run(root, "dispatch", "--from", str(c), "--title", "x", "--name", "job") == 0
+    assert "沒有啟動器" in capsys.readouterr().out
+    assert task_cards(root) == []
+    assert run(root, "dispatch", "--from", str(c), "--title", "x", "--name", "job", "--apply") == 0
+    o = capsys.readouterr().out
+    [t] = task_cards(root)
+    cid = card.read_card(t)["head"]["id"]
+    assert f"[card] OK 已建卡；沒有啟動器，請手動開 worker：開 1 個 agent session（名稱 builder-{cid}" in o
+    assert card.read_card(lead)["state"]["Running"] == f"{cid} builder-{cid}"
+    assert card.lint_card(t) == [] and card.lint_card(lead) == []
+
+
+def test_find_launcher_reads_settings_and_ai_agent(root, monkeypatch):
+    a = root / "agents" / "a.py"
+    b = root / "agents" / "b.py"
+    a.parent.mkdir()
+    b.write_text("", encoding="utf-8")
+    table = {"vendor-a": "agents/a.py", "vendor-b": "agents/b.py"}
+    monkeypatch.setattr(card_flow.C, "load_setting", lambda r, k, d: table if k == card_flow.LAUNCHERS_KEY else d)
+    monkeypatch.delenv("AI_AGENT", raising=False)
+    assert card_flow.find_launcher(root) == b  # first that exists
+    a.write_text("", encoding="utf-8")
+    assert card_flow.find_launcher(root) == a
+    monkeypatch.setenv("AI_AGENT", "vendor-b")
+    assert card_flow.find_launcher(root) == b
+    monkeypatch.setattr(card_flow.C, "load_setting", lambda r, k, d: {"vendor-a": "agents/none.py"})
+    assert card_flow.find_launcher(root) is None
+
+
+def test_launchers_default_fixed():
+    # te-06
+    assert card_flow.LAUNCHERS_DEFAULT == {"claude-code": "20_shared/10_agents/claude-code/launch/launch.py"}
+
+
 # ---------------------------------------------------------------- accept / reject
 
 class FakeProcs:

@@ -298,13 +298,23 @@ def stamp(dt: datetime | None = None) -> str:
 def find_root(start: Path | None = None) -> Path:
     """Walk up from start (default: this file) to the folder holding both 10_rulebook and 20_shared."""
     env = os.environ.get("AI_ROOT")
-    if env:
-        return Path(env)
     p = (start or Path(__file__)).resolve()
-    for d in [p] + list(p.parents):
-        if (d / "10_rulebook").is_dir() and (d / "20_shared").is_dir():
-            return d
+    walked = next((d for d in [p] + list(p.parents) if (d / "10_rulebook").is_dir() and (d / "20_shared").is_dir()), None)
+    if env:
+        # I10: a stale AI_ROOT from another copy would put cards in that copy
+        if walked is not None and not same_path(Path(env), walked):
+            out("WARN", f"環境變數 AI_ROOT（{env}）和本工具所在的根（{walked}）不同；用 AI_ROOT。要用本夾請清掉 AI_ROOT")
+        return Path(env)
+    if walked is not None:
+        return walked
     raise CardError(f"找不到根目錄（同時有 10_rulebook 與 20_shared 的夾），起點 {p}")
+
+
+def same_path(a: Path, b: Path) -> bool:
+    try:
+        return os.path.normcase(str(a.resolve())) == os.path.normcase(str(b.resolve()))
+    except OSError:
+        return False
 
 
 def cards_dir(root: Path) -> Path:
