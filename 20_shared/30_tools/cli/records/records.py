@@ -1,6 +1,6 @@
-"""records: gather the user's own words into dated pending files, finalize cleaned files with an index, and scaffold per-session records.
+"""records Purpose: gather the user's own words into dated pending files, finalize cleaned files with an index, and scaffold per-session records.
 Usage: python records.py [--root DIR] collect [--since YYYY-MM-DD] [--transcripts DIR] | finalize <YYYY-MM-DD> | session <name>  (writers need --apply)
-Exit: 0 OK | 1 WARN (nothing to do, pending not cleaned yet, missing pieces) | 2 FAIL (bad arguments, files missing)
+Exit codes: 0 OK | 1 WARN (nothing to do, pending not cleaned yet, missing pieces) | 2 FAIL (bad arguments, files missing)
 """
 from __future__ import annotations
 

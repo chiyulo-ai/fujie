@@ -1,4 +1,4 @@
-"""usage-screen：開 1 個互動 claude、送 /usage、讀畫面上的用量百分比與重設時刻，寫進 20_shared/20_work/usage/usage_screen.json，然後關掉。
+"""usage-screen 用途：開 1 個互動 claude、送 /usage、讀畫面上的用量百分比與重設時刻，寫進 20_shared/20_work/usage/usage_screen.json，然後關掉。
 用法：python usage_screen.py [--apply] [--timeout 秒] [--claude 指令]｜python usage_screen.py --from-file <畫面文字檔> [--apply]
 結束碼：0 成功（或乾跑）｜1 拒絕且未動檔（缺 pywinpty、參數錯）｜2 中途失敗（開不起來、逾時、解析不到 5 小時或 7 天）
 """

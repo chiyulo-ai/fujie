@@ -39,6 +39,7 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - 新增 `10_rulebook/40_domains/public-product.md`（卷代號 pb：公開前檢查、隱私、授權），在 `10_rulebook/README.md`、`glossary.md`、`origins/domains.md` 登記；`enforcement.json` 補只在內文提到的檢查例外；WARN 基準重設（commit e954509）。原因：本包給外人用，對外產品條文原只在維護者版。
 - `denylist.py`：沒裝 Claude Code 層的判法改用 `check.py` 的 `agent_layer_installed`（1 處定義），刪 `AGENT_LAYER` 後備常數，沒有 check 設定檔算已裝；README 路徑改用 `/`（commit 87b7b34）。原因：同一判法 2 處定義會分歧。
 - `safe_delete.py --apply` 搬完印垃圾夾總大小，量不到只 WARN；`page-shot` 測試在 browser-driver 未 `npm install` 時實截各項 SKIP，參數拒收項照跑（commit 6d371a1）。原因：方便使用者決定何時清垃圾夾；沒裝選用套件不該整組失敗。
+- cli 6 檔（`library.py`、`office_com.py`、`records.py`、`run_tests.py`、`safe_delete.py`、`usage_screen.py`）檔頭補「用途」／`Purpose:`、`Exit codes:` 標籤，內容不變。原因：`check.py` co-header 認標籤，缺標籤報 WARN。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。

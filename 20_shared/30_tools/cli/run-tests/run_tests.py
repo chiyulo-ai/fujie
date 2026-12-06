@@ -1,4 +1,4 @@
-"""run-tests：找出全夾的測試並依序跑（pytest 以夾為 1 組；*.test.mjs 用 node；*.test.ps1 用 pwsh）。
+"""run-tests 用途：找出全夾的測試並依序跑（pytest 以夾為 1 組；*.test.mjs 用 node；*.test.ps1 用 pwsh）。
 用法：python run_tests.py [--projects] [--filter <路徑子字串>] [--timeout <秒>] [--list] [--json]
 結束碼：0 全過｜1 有不過｜2 參數錯或找不到根
 """

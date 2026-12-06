@@ -1,4 +1,4 @@
-"""safe-delete：刪＝搬進 20_shared/90_trash/<YYYYMMDD>/<原相對路徑>；搬前後比對檔數、大小、SHA256，記 delete.log。
+"""safe-delete 用途：刪＝搬進 20_shared/90_trash/<YYYYMMDD>/<原相對路徑>；搬前後比對檔數、大小、SHA256，記 delete.log。
 用法：python safe_delete.py <路徑>... --reason <一句> [--apply]｜--list-file <清單檔> --reason <一句> [--apply]｜clear --older-than <天> [--apply]（清垃圾，只給使用者用）
 結束碼：0 全成｜1 有拒或敗、參數錯｜2 中途失敗（log 寫不進、搬後比對不符）
 """

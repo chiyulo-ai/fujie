@@ -1,4 +1,4 @@
-"""library：參考資料庫（80_library 或專案的 reference）的來源清單產生、檢查與新增。
+"""library 用途：參考資料庫（80_library 或專案的 reference）的來源清單產生、檢查與新增。
 用法：python library.py {index [--apply] | check [--today YYYY-MM-DD] [--orphans] | add <代號> [--file 路徑 ...] [--access open] [--apply]} [--root 夾]
 結束碼：0 沒有 FAIL｜1 有 FAIL，或參數錯、找不到根（未動檔）｜2 寫檔中途失敗
 """

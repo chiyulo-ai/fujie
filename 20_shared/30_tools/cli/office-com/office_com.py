@@ -1,8 +1,8 @@
-"""office_com.py - recalc xlsx, check docx, make tracked edits in docx with local Microsoft 365 via COM (no LibreOffice).
+"""office_com.py Purpose: recalc xlsx, check docx, make tracked edits in docx with local Microsoft 365 via COM (no LibreOffice).
 Usage: python office_com.py xlsx-recalc <file.xlsx> [--apply] [--pdf out.pdf]
        python office_com.py docx-check <file.docx> [--pdf out.pdf]
        python office_com.py docx-track <in.docx> <out.docx> --edits edits.json --author <name|""> [--apply]
-Exit: 0 ok; 1 refused before touching files (bad args, missing --author) or formula errors / no cached values; 2 failure (COM error, edit text not found).
+Exit codes: 0 ok; 1 refused before touching files (bad args, missing --author) or formula errors / no cached values; 2 failure (COM error, edit text not found).
 """
 import argparse
 import json
