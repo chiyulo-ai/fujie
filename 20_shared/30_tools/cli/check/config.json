@@ -525,6 +525,7 @@
     "授權|License",
     "狀態|Status"
   ],
+  "agent_layer_dir": "20_shared/10_agents/claude-code",
   "launch_settings_glob": "20_shared/10_agents/claude-code/launch/settings/*.settings.json",
   "launch_required": {
     "permissions.denyInsteadOfPrompting": true,

@@ -996,6 +996,12 @@ def as_list(v) -> list[str]:
     return [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)]
 
 
+def agent_layer_installed(ctx: Ctx) -> bool:
+    """The Claude Code layer ships as a separate package laid over this one; absent means not installed."""
+    rel = ctx.cfg.get("agent_layer_dir")
+    return not rel or (ctx.root / rel).is_dir()
+
+
 @check
 def enforcement_registry(ctx: Ctx) -> Result:
     """規章的 guard、check 標記都有登記；登記的實作與測試存在；沒有條文引用的登記列 WARN。"""
@@ -1006,6 +1012,8 @@ def enforcement_registry(ctx: Ctx) -> Result:
     fails: list[str] = list(bare)
     warns: list[str] = []
     seen: dict[str, dict] = {}
+    layer = None if agent_layer_installed(ctx) else ctx.cfg.get("agent_layer_dir", "").rstrip("/") + "/"
+    skipped = 0
     for i, e in enumerate(data["entries"]):
         name = e.get("name") if isinstance(e, dict) else None
         if not name:
@@ -1022,6 +1030,9 @@ def enforcement_registry(ctx: Ctx) -> Result:
         for k in ("impl", "test"):
             for path in as_list(e.get(k)):
                 rel, _, frag = path.partition("#")
+                if layer and rel.startswith(layer):
+                    skipped += 1  # lives in the optional Claude Code layer package
+                    continue
                 if not (ctx.root / rel).exists():
                     fails.append(f"{name}：{k} 不存在 {rel}")
                 elif rel.endswith("cli/check/check.py") and frag and frag not in CHECKS:
@@ -1037,6 +1048,8 @@ def enforcement_registry(ctx: Ctx) -> Result:
         if name not in marks:
             warns.append(f"{name}：沒有條文引用")
     n = len(data["entries"])
+    if skipped:
+        n = f"{n}（{skipped} 個路徑在未裝的 Claude Code 層，略過）"
     if fails:
         return Result("enforcement-registry", FAIL,
                       f"登記 {n} 筆、標記 {len(marks)} 個；{len(fails)} 處錯、{len(warns)} 處提醒", fails + warns)
@@ -2072,6 +2085,8 @@ def launch_settings(ctx: Ctx) -> Result:
     """每個角色設定檔 JSON 可解析，有不停頓那組鍵值；lead、sub-lead 另有開、關 session 的 3 種放行規則。"""
     cfg = ctx.cfg
     files = sorted(ctx.root.glob(cfg["launch_settings_glob"]))
+    if not files and not agent_layer_installed(ctx):
+        return Result("launch-settings", SKIP, f"沒裝 Claude Code 層（{cfg['agent_layer_dir']}）")
     if not files:
         return Result("launch-settings", FAIL, f"沒有角色設定檔（{cfg['launch_settings_glob']}）")
     errs: list[str] = []
@@ -2411,7 +2426,9 @@ def run_tool(ctx: Ctx, name: str) -> Result:
 
 @check
 def denylist(ctx: Ctx) -> Result:
-    """呼叫 cli/denylist/denylist.py check：禁止清單與各家權限設定一致。"""
+    """呼叫 cli/denylist/denylist.py check：禁止清單與各家權限設定一致；沒裝 Claude Code 層時無設定檔可比，SKIP。"""
+    if not agent_layer_installed(ctx):
+        return Result("denylist", SKIP, f"沒裝 Claude Code 層（{ctx.cfg['agent_layer_dir']}），設定檔不比對")
     return run_tool(ctx, "denylist")
 
 

@@ -323,6 +323,26 @@ def test_registry_fail_and_warn(root):
     assert "x：check.py 沒有這項檢查 not-a-check" in text
 
 
+def test_registry_agent_layer_absent_skips_its_paths(root):
+    layer = "20_shared/10_agents/claude-code/hooks/"
+    registry(root, [entry("g", impl=layer + "g.py", test=layer + "tests/test_g.py"),
+                    entry("h", impl="20_shared/t/missing.py", test=layer + "tests/test_h.py")])
+    r = run(root, "enforcement-registry")
+    assert "g：impl 不存在" not in "\n".join(r.details) and "h：impl 不存在 20_shared/t/missing.py" in r.details
+    assert "3 個路徑在未裝的 Claude Code 層，略過" in r.summary
+    (root / layer).mkdir(parents=True)
+    assert f"g：impl 不存在 {layer}g.py" in run(root, "enforcement-registry").details
+
+
+def test_agent_layer_absent_skips_launch_and_denylist(root):
+    w(root, "20_shared/30_tools/cli/denylist/denylist.py", "import sys\nsys.exit(1)\n")
+    assert run(root, "launch-settings").status == "SKIP"
+    assert run(root, "denylist").status == "SKIP"
+    (root / "20_shared/10_agents/claude-code").mkdir(parents=True)
+    assert run(root, "launch-settings").status == "FAIL"
+    assert run(root, "denylist").status == "FAIL"
+
+
 def test_registry_kind_mismatch(root):
     w(root, "20_shared/t/impl.py"); w(root, "20_shared/t/test_impl.py")
     w(root, "10_rulebook/20_engineering/frontend.md", rule_text().replace("第 1 條。", "第 1 條。〔guard: tokens〕"))
@@ -886,6 +906,7 @@ def test_tool_missing_is_skip(root):
 
 
 def test_tool_exit_codes(root):
+    (root / "20_shared/10_agents/claude-code").mkdir(parents=True)  # denylist compares this layer's settings
     w(root, "20_shared/30_tools/cli/denylist/denylist.py", "print('[denylist] WARN 小事')\n")
     w(root, "20_shared/30_tools/cli/library/library.py",
       "import sys\nprint('[library] OK 乾跑：index.md 會更新' if sys.argv[1] == 'index' else '[library] OK 全對')\n")

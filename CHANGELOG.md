@@ -12,6 +12,7 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 
 ## 未發布 Unreleased
 ### 變更 Changes
+- `check.py`：沒裝 Claude Code 層（`20_shared/10_agents/claude-code`，在 fujie-claude-code）時，`launch-settings`、`denylist` 改 SKIP，`enforcement-registry` 略過登記在該層的實作與測試路徑；新設定 `agent_layer_dir`。原因：本包單獨用時這 3 項必 FAIL，檢查本包自己應 0 FAIL；疊上該層後照常檢查。
 - 新增 `CHANGELOG.md`（本檔）、`CONTRIBUTING.md`、`.github/` issue 與 PR 範本。
 - 新增 `docs/misconceptions.md`（常見誤解）、`docs/rule-change-checklist.md`（改規章前自檢與變更摘要範本）。
 - `docs/INSTALL.md` 每步改成 `- [ ]` 勾選清單。
