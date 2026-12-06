@@ -2567,9 +2567,13 @@ def readme_drift(ctx: Ctx) -> Result:
     if commits is None:
         return Result("readme-drift", SKIP, "沒有 git")
     exts = tuple(c["code_exts"])
+    # entries without a reason are not honoured, so every skip stays explained
+    ignore = [h for h, why in c.get("ignore_commits", {}).items() if str(why).strip()]
     hits = []
     caught_up: set[str] = set()  # tools whose README a newer commit already updated
     for label, paths in commits:  # newest first
+        if any(label.startswith(h) or h.startswith(label) for h in ignore):
+            continue
         code, docs = set(), set()
         for p in paths:
             for pre in c["tool_prefixes"]:

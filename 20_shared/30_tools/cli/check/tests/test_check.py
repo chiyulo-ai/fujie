@@ -1177,6 +1177,26 @@ def test_readme_drift(root):
     assert len(run(root, "readme-drift").details) == 1
 
 
+def test_readme_drift_ignore_commits(root):
+    _git(root, "init", "-q")
+    tool = "20_shared/30_tools/cli/foo"
+    w(root, f"{tool}/README.md", "r1")
+    w(root, f"{tool}/foo.py", "a")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "c1")
+    w(root, f"{tool}/foo.py", "b")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "c2 header only")
+    head = subprocess.run(["git", "-C", str(root), "rev-parse", "--short=7", "HEAD"], check=True,
+                          capture_output=True, text=True).stdout.strip()
+    c = ctx(root)
+    c.cfg = json.loads(json.dumps(c.cfg))
+    c.cfg["readme_drift"]["ignore_commits"] = {head: ""}
+    assert len(check.readme_drift(c).details) == 1  # blank reason is not honoured
+    c.cfg["readme_drift"]["ignore_commits"] = {head: "header only"}
+    assert check.readme_drift(c).status == "OK"
+
+
 def test_warn_ratchet(root, capsys):
     c = ctx(root)
     rs = [check.Result("a", "WARN", "s", ["1", "2"]), check.Result("b", "OK", "s")]
@@ -1192,6 +1212,8 @@ def test_warn_ratchet_config_values():
     assert CFG["warn_baseline"] == "20_shared/30_tools/cli/check/warn-baseline.json"
     assert CFG["readme_drift"]["tool_prefixes"] == ["20_shared/30_tools/cli/"]
     assert CFG["readme_drift"]["commits"] == 20
+    assert list(CFG["readme_drift"]["ignore_commits"]) == ["1d4c80c"]
+    assert all(v.strip() for v in CFG["readme_drift"]["ignore_commits"].values())
     assert CFG["recheck_due"]["skip_sections"] == ["Decisions", "Log"]
     assert CFG["gitleaks_config"] == ".gitleaks.toml"
 
