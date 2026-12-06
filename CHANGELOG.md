@@ -42,6 +42,7 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 - cli 6 檔（`library.py`、`office_com.py`、`records.py`、`run_tests.py`、`safe_delete.py`、`usage_screen.py`）檔頭補「用途」／`Purpose:`、`Exit codes:` 標籤，內容不變。原因：`check.py` co-header 認標籤，缺標籤報 WARN。
 - skill 範例 2 檔（`deliverable-methods/examples/budget_flow.py`、`xlsx/examples/budget_example.py`）檔頭補 `Purpose:`、`Exit codes:` 標籤。原因：同上，co-header 報 WARN。
 - `bundle.py`：notes 檔不存在且沒裝 Claude Code 層時印 `SKIP`、不算警告，判法用 `check.py` 的 `agent_layer_installed`（1 處定義）；裝了層卻缺 notes 仍 WARN；補 2 個測試。原因：只裝本包時 notes 在 fujie-claude-code，必然不存在，`check.py` bundles 每次報 WARN 屬預期狀況。
+- `20_shared/30_tools/cli/check/warn-baseline.json` 重設：co-header 8、bundles 4 清為 0，只剩 readme-drift 6（只加檔頭標籤的那次提交沒改各工具 README，最近 20 個提交滾出後消失）。原因：清完 WARN 後基準仍是舊數，新 WARN 會被蓋住。
 
 ### 遷移步驟 Migration steps
 1. `git pull`。
