@@ -214,8 +214,24 @@ def test_settings_ref_vendor_not_installed(root, capsys):
     capsys.readouterr()
     assert run(root, "check") == 0
     out = capsys.readouterr().out
-    assert "claude-code.limits.nope：廠商層 claude-code 未裝" in out
+    assert "[settings] SKIP settings-ref：廠商層 claude-code 未裝，略過 1 處引用" in out
     assert "設定表查不到" not in out
+    assert "WARN" not in out
+    assert out.strip().splitlines()[-1].startswith("[settings] OK ")
+
+
+def test_settings_ref_vendor_not_installed_one_line_per_vendor(root, capsys):
+    vol = root / "10_rulebook" / "30_data"
+    vol.mkdir(parents=True)
+    (vol / "x.md").write_text("照 `claude-code.limits.a`\n照 `claude-code.limits.b`\n", encoding="utf-8")
+    shutil.rmtree(root / "10_rulebook" / "50_settings" / "agents" / "claude-code")
+    S.main(["--root", str(root), "index", "--apply"])
+    capsys.readouterr()
+    assert run(root, "check") == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    skips = [x for x in lines if " SKIP " in x]
+    assert skips == ["[settings] SKIP settings-ref：廠商層 claude-code 未裝，略過 2 處引用"]
+    assert lines[-1].startswith("[settings] OK ")
 
 
 @pytest.mark.parametrize("prefix", ["common", "machines", "tools"])

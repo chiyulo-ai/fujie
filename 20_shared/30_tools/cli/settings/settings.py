@@ -162,15 +162,16 @@ def short(s: str, n: int = 80) -> str:
 
 
 # ---------------------------------------------------------------- check
-def check(root: Path | None = None) -> tuple[list[str], list[str]]:
-    """Return (fails, warns)."""
+def check(root: Path | None = None) -> tuple[list[str], list[str], list[str]]:
+    """Return (fails, warns, skips)."""
     root = root or find_root()
     tables = load_tables(root)
     fails: list[str] = []
     warns: list[str] = []
+    skips: list[str] = []
     if not tables:
         fails.append(f"{SETTINGS_REL.as_posix()} 沒有子表")
-        return fails, warns
+        return fails, warns, skips
 
     by_id: dict[str, dict] = {}
     for t, e in all_entries(tables):
@@ -258,13 +259,16 @@ def check(root: Path | None = None) -> tuple[list[str], list[str]]:
         if c > max_summary:
             fails.append(f"角色 {r} 的摘要 {c} 筆，超過 {max_summary}")
 
+    absent: dict[str, int] = {}
     for path, line, ref in settings_refs(root, by_id, table_ids):
         vendor = ref.split(".", 1)[0]
-        # vendor tables are an optional layer (shared pack ships without claude-code, card L####): warn, do not fail
+        # vendor tables are an optional layer (shared pack ships without them): 1 SKIP line per vendor, not fail
         if vendor not in ("common", "machines", "tools") and not (settings_dir(root) / "agents" / vendor).is_dir():
-            warns.append(f"settings-ref：{path}:{line} 引用的 {ref}：廠商層 {vendor} 未裝，略過")
+            absent[vendor] = absent.get(vendor, 0) + 1
         else:
             fails.append(f"settings-ref：{path}:{line} 引用的 {ref} 設定表查不到")
+    for vendor, c in sorted(absent.items()):
+        skips.append(f"settings-ref：廠商層 {vendor} 未裝，略過 {c} 處引用")
 
     idx = settings_dir(root) / INDEX_NAME
     if not idx.is_file():
@@ -277,7 +281,7 @@ def check(root: Path | None = None) -> tuple[list[str], list[str]]:
             fails.append(f"{INDEX_NAME} {lines} 行，超過 {max_lines}")
         if render_index(text, tables) != text:
             fails.append(f"{INDEX_NAME} 的子表或筆數過期；跑 index --apply")
-    return fails, warns
+    return fails, warns, skips
 
 
 def settings_refs(root: Path, by_id: dict, table_ids: set) -> list[tuple[str, int, str]]:
@@ -419,7 +423,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{TOOL}] WARN 查無：{args.keyword}")
         return 0
     if args.cmd == "check":
-        fails, warns = check(root)
+        fails, warns, skips = check(root)
+        for s in skips:
+            print(f"[{TOOL}] SKIP {s}")
         for w in warns:
             print(f"[{TOOL}] WARN {w}")
         for f in fails:
