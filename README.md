@@ -14,7 +14,7 @@ fujie 的核心是一套「規章」：一份寫給 AI 看的完整工作規範�
 |---|---|---|
 | `fujie`（本包） | 規章、設定表、命令列工具、skill、測試、卡範本、說明頁 | 想照現成做法直接用 |
 | [`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code) | Claude Code 的啟動器、hooks、看門、設定表，疊在本包上 | 用 Claude Code |
-| [`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton) | 規章架構與示範條、角色表、卡範本；沒有工具 | 想自己填內容 |
+| [`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton) | 規章架構與示範條、角色表、卡範本；只附無依賴自檢 `check.py`（跑自檢要 Python 3） | 想自己填內容 |
 
 宗旨：[`10_rulebook/charter.md`](10_rulebook/charter.md)。
 
@@ -55,14 +55,17 @@ Fits the author and advanced users in Taiwan who already use a CLI AI agent: one
 ```
 Paste this to any local AI agent: `Read https://github.com/chiyulo-ai/fujie/blob/main/docs/INSTALL.md and follow it: ask me its questions first, then install after I confirm.`
 
-自己動手（Python 3.11 以上、git、gitleaks、pre-commit）：
+自己動手（Python 3.11 以上、git、gitleaks、pre-commit、pytest）：
 ```
 git clone https://github.com/chiyulo-ai/fujie.git
 cd fujie
+pip install pytest
 pre-commit install --hook-type pre-commit --hook-type commit-msg
 python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
-全過或每個 SKIP 有原因就能用。選配套件、已知例外、要改的個人設定見 [`docs/REFERENCE.md`](docs/REFERENCE.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 [`PORTING.md`](PORTING.md)。
+`run_tests.py` 以 pytest 跑，約 6–11 分鐘；AI 代跑請放背景或拉長逾時。全過或每個 SKIP 有原因就能用。選配套件、已知例外、要改的個人設定見 [`docs/REFERENCE.md`](docs/REFERENCE.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 [`PORTING.md`](PORTING.md)。
+
+下一步：第 1 張卡是空白的 lead 卡 `20_shared/20_work/cards/L0001_lead.md`。起 lead（Claude Code 裝第 3 包後雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 見 REFERENCE「用別家 AI」），跟它講要做的事，它會填卡、建任務卡、開 worker。詳見 [`docs/REFERENCE.md`](docs/REFERENCE.md)「安裝細節」第 7 步與「第 1 張卡」。
 
 ## 文件 Docs
 - [`docs/INSTALL.md`](docs/INSTALL.md)：給 AI 的安裝步驟 / install steps for an AI agent
