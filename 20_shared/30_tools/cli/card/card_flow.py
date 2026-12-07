@@ -73,6 +73,7 @@ def add_parser(sub) -> None:
     s.add_argument("--add", action="extend", nargs="+", help="一起提交的檔（1 個 --add 可接多個，也可重複）；要配 --commit")
     s.add_argument("--commit", help="收件後 1 次提交：該卡、lead 卡、reviews/<卡號>.md（有改才帶）與 --add 的檔；首行先檢查格式")
     s.add_argument("--force", help="卡不是 review（不合 wf-02 轉換表）時的理由；寫進卡 Log")
+    s.add_argument("--skip-verify", help=C.SKIP_VERIFY_HELP)
     s.add_argument("--verbose", action="store_true",
                    help="印全部細節（Result 前幾行、關 session、提交各步）；預設只印 WARN／FAIL／SKIP、收件與提交結果，給 --lines 才印 Result")
     s.add_argument("--no-review", help="不審收件的理由（wf-11）：沒有審查結果檔或是佔位時用；Log 記「不審收件」")
@@ -734,6 +735,10 @@ def _accept(a, root: Path) -> int:
             probs.append(f"{why}；{C.FORCE_HINT}")
         elif why:
             forced.append(C.force_line(old, "done", "accept", why_force))
+        vprobs, vlog = C.verify_gate(root, p, getattr(a, "skip_verify", None))
+        probs += vprobs
+        if vlog:
+            forced.append(vlog)
         rv = "" if kind in C.FREE_KINDS else C.review_problem(root, cid)
         if rv and not why_nr:
             probs += [rv, C.review_fix(cid)]

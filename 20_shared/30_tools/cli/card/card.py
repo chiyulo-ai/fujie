@@ -110,44 +110,80 @@ REVIEW_CHECK_TIMEOUT_S = 120
 VERIFY_KEY = "verify"
 VERIFY_TIMEOUT_S = 60
 VERIFY_TAIL_LINES = 5
+# S-1: moving to done (accept, set/do --status done) refuses unless verify exits 0; more lines than the review WARN
+VERIFY_BLOCK_TAIL_LINES = 20
 VERIFY_SHELL_RE = re.compile(r"[|&;<>`$\r\n]")
+VERIFY_SKIP_HINT = '修好再收，或帶 --skip-verify "<理由>"（理由寫進卡 Log）'
+SKIP_VERIFY_HELP = "到 done 時不跑卡的 verify 的理由；寫進卡 Log（沒有 verify 時不記）"
 
 
-def verify_run(root: Path, card_path: Path) -> int | None:
-    """Run the card's verify command once; WARN with the last lines on non-zero. Never blocks. Returns the exit code."""
+def verify_cmd(card_path: Path) -> str:
+    """The card's verify command, '' when absent or unreadable."""
     try:
         cmd = read_card(card_path)["head"].get(VERIFY_KEY)
     except (OSError, UnicodeDecodeError):
-        return None
-    if not isinstance(cmd, str) or not cmd.strip():
-        return None
+        return ""
+    return cmd.strip() if isinstance(cmd, str) else ""
+
+
+def verify_exec(root: Path, cmd: str) -> tuple[int | None, list[str], str]:
+    """Run cmd once without a shell. (exit code, output lines, '') or (None, [], why it did not run)."""
     # F007 (L####): no shell. Anyone who can write a card must not get pipes, chaining or redirects at the root.
     if VERIFY_SHELL_RE.search(cmd):
-        out("WARN", f"驗法含 shell 符號（| & ; < > ` $ 換行），不跑（不擋）：{cmd}")
-        return None
+        return None, [], "驗法含 shell 符號（| & ; < > ` $ 換行），不跑"
     try:
         argv = shlex.split(cmd)
     except ValueError as e:
-        out("WARN", f"驗法拆不開：{e}（不擋）：{cmd}")
-        return None
+        return None, [], f"驗法拆不開：{e}"
     try:
         r = subprocess.run(argv, cwd=root, capture_output=True, stdin=subprocess.DEVNULL,
                            timeout=VERIFY_TIMEOUT_S)
     except subprocess.TimeoutExpired:
-        out("WARN", f"驗法逾 {VERIFY_TIMEOUT_S} 秒未結束，已中止（不擋）：{cmd}")
-        return None
+        return None, [], f"驗法逾 {VERIFY_TIMEOUT_S} 秒未結束，已中止"
     except OSError as e:
-        out("WARN", f"驗法沒跑成：{type(e).__name__}（不擋）：{cmd}")
+        return None, [], f"驗法沒跑成：{type(e).__name__}"
+    text = (r.stdout + b"\n" + r.stderr).decode("utf-8", "replace")
+    return r.returncode, [x.rstrip() for x in text.splitlines() if x.strip()], ""
+
+
+def verify_run(root: Path, card_path: Path) -> int | None:
+    """Run the card's verify command once; WARN with the last lines on non-zero. Never blocks. Returns the exit code."""
+    cmd = verify_cmd(card_path)
+    if not cmd:
         return None
-    if r.returncode == 0:
+    rc, lines, why = verify_exec(root, cmd)
+    if rc is None:
+        out("WARN", f"{why}（不擋）：{cmd}")
+        return None
+    if rc == 0:
         out("OK", f"驗法結束碼 0：{cmd}")
         return 0
-    text = (r.stdout + b"\n" + r.stderr).decode("utf-8", "replace")
-    tail = [x.rstrip() for x in text.splitlines() if x.strip()][-VERIFY_TAIL_LINES:]
-    out("WARN", f"驗法結束碼 {r.returncode}（不擋）：{cmd}")
-    for x in tail:
+    out("WARN", f"驗法結束碼 {rc}（不擋）：{cmd}")
+    for x in lines[-VERIFY_TAIL_LINES:]:
         out("WARN", f"驗法輸出｜{x}")
-    return r.returncode
+    return rc
+
+
+def verify_gate(root: Path, card_path: Path, skip: str | None) -> tuple[list[str], str]:
+    """Done gate (S-1): (FAIL lines, Log line). Exit 0 passes; non-zero or not run refuses unless --skip-verify
+    gives a reason, which becomes the Log line. Writes nothing; callers refuse before any write."""
+    cmd = verify_cmd(card_path)
+    if skip is not None and not skip.strip():
+        return ["--skip-verify 要寫理由"], ""
+    if not cmd:
+        if skip:
+            out("WARN", "卡沒有 verify：--skip-verify 不記")
+        return [], ""
+    if skip:
+        return [], f"略過驗法（{cmd}）：{one_line(skip)}"
+    rc, lines, why = verify_exec(root, cmd)
+    if rc == 0:
+        out("OK", f"驗法結束碼 0：{cmd}")
+        return [], ""
+    if rc is None:
+        return [f"{why}，不可到 done：{cmd}", VERIFY_SKIP_HINT], ""
+    return ([f"驗法結束碼 {rc}，不可到 done：{cmd}"]
+            + [f"驗法輸出｜{x}" for x in lines[-VERIFY_BLOCK_TAIL_LINES:]] + [VERIFY_SKIP_HINT]), ""
 
 
 def review_check(root: Path, card_path: Path) -> None:
@@ -1485,12 +1521,22 @@ def cmd_set(a, root: Path) -> int:
             return 1
         if why:
             forced = force_line(old, changes["status"], "set", force_reason(a))
+    vlog = ""
+    if changes.get("status") == "done" and old != "done":
+        vprobs, vlog = verify_gate(root, p, getattr(a, "skip_verify", None))
+        if vprobs:
+            for x in vprobs:
+                out("FAIL", x)
+            out("FAIL", "未動檔")
+            return 1
 
     def fn(ct: CardText):
         for k, v in changes.items():
             ct.set_head(k, v)
         if forced:
             ct.append("Log", f"{stamp()} {forced}")
+        if vlog:
+            ct.append("Log", f"{stamp()} {vlog}")
     if changes.get("status") == "review" and old != "review":
         # same evidence check as do and accept, before the move
         ct = CardText(p.read_bytes().decode("utf-8"))
@@ -1502,8 +1548,9 @@ def cmd_set(a, root: Path) -> int:
             out("FAIL", "未動檔")
             return 1
     edit_card(p, fn, a.apply)
-    if forced:
-        out("WARN", f"{'已' if a.apply else '乾跑：會'}在 Log 記 {forced}")
+    for x in (forced, vlog):
+        if x:
+            out("WARN", f"{'已' if a.apply else '乾跑：會'}在 Log 記 {x}")
     desc = "，".join(f"{k}={v or '（空）'}" for k, v in changes.items())
     out("OK", f"{'已改' if a.apply else '乾跑：會改'} {p.name}：{desc}")
     if a.apply and changes.get("status") == "review":
@@ -1700,6 +1747,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--previous")
     s.add_argument("--drive")
     s.add_argument("--force", help="不合 wf-02 轉換表時的例外理由；寫進卡 Log")
+    s.add_argument("--skip-verify", help=SKIP_VERIFY_HELP)
     s.add_argument("--apply", action="store_true")
 
     s = sub.add_parser("log", help="Log 加 1 行")
@@ -1730,6 +1778,7 @@ def build_parser() -> argparse.ArgumentParser:
     _card_do("card_flow").add_parser(sub)
     _card_do("card_must").add_parser(sub)
     _card_do("card_check").add_parser(sub)
+    _card_do("card_board").add_parser(sub)
     return ap
 
 
@@ -1752,7 +1801,7 @@ def main(argv: list[str] | None = None) -> int:
                 "dispatch": _card_do("card_flow").cmd_dispatch, "accept": _card_do("card_flow").cmd_accept,
                 "reject": _card_do("card_flow").cmd_reject,
                 "send-review": _card_do("card_flow").cmd_send_review, "scope": _card_do("card_flow").cmd_scope, "must": _card_do("card_must").cmd_must,
-                "checks": _card_do("card_check").cmd_checks}[a.cmd](a, root)
+                "checks": _card_do("card_check").cmd_checks, "board": _card_do("card_board").cmd_board}[a.cmd](a, root)
     except CardError as e:
         out("FAIL", str(e))
         usage_hint(USAGE_EXAMPLES, a.cmd)

@@ -57,6 +57,7 @@ def add_parser(sub) -> None:
         s.add_argument(f"--{i.lower()}")
     s.add_argument("--status")
     s.add_argument("--force", help="--status 不合 wf-02 轉換表時的例外理由；寫進卡 Log")
+    s.add_argument("--skip-verify", help=C.SKIP_VERIFY_HELP)
     s.add_argument("--owner")
     s.add_argument("--log", help="Log 加 1 行（自動加時刻）")
     s.add_argument("--decision", action="append", help="Decisions 加 1 行（自動加時刻；可重複，每個 1 行）")
@@ -398,7 +399,7 @@ def cmd_do(a, root: Path) -> int:
         adds.append(q)
     at = C.now()
     ts = C.stamp(at)
-    forced = ""
+    forced = hard = old = ""
     to_review = False
     if "status" in head_vals:
         h = C.read_card(p)["head"]
@@ -412,6 +413,10 @@ def cmd_do(a, root: Path) -> int:
             probs.append(f"{why}；{C.FORCE_HINT}")
         elif why:
             forced = C.force_line(old, head_vals["status"], "do", C.force_reason(a))
+    vlog = ""
+    if head_vals.get("status") == "done" and old != "done" and not hard:
+        vprobs, vlog = C.verify_gate(root, p, getattr(a, "skip_verify", None))
+        probs += vprobs
 
     def fn(ct: C.CardText):
         if result is not None:
@@ -420,6 +425,8 @@ def cmd_do(a, root: Path) -> int:
             ct.set_head(k, v)
         if forced:
             ct.append("Log", f"{ts} {forced}")
+        if vlog:
+            ct.append("Log", f"{ts} {vlog}")
         for k, v in state_vals.items():
             ct.set_state(k, C.one_line(v))
         for d in a.decision or []:
@@ -494,7 +501,7 @@ def cmd_do(a, root: Path) -> int:
     parts = [*(f"{k}={v or '（空）'}" for k, v in head_vals.items()), *state_vals,
              *([f"Decisions +{len(a.decision)}"] if a.decision else []),
              *([f"Log 記{REVIEW_LOG}"] if to_review else []), *(["Log +1"] if a.log else []),
-             *([f"Log 記{forced}"] if forced else []),
+             *([f"Log 記{forced}"] if forced else []), *([f"Log 記{vlog}"] if vlog else []),
              *([f"Result（首行時刻 {at.strftime('%H:%M')}）"] if result is not None else [])]
     plan = ([f"改卡 {p.name}：{'、'.join(parts)}"] if touch_card else []) \
         + [f"補檔頭 {C.rel_win(root, q)}" for q in reviews] \
