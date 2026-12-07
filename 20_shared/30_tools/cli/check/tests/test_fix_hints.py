@@ -39,6 +39,26 @@ def test_every_check_has_one_line_hint():
         assert hint.strip() and "\n" not in hint and check.HINT_MARK not in hint, name
 
 
+def banned_words() -> list[str]:
+    """Same list banned-words uses: setting common.reply.banned_words, else config.json."""
+    cfg = check.load_config()
+    words = check.Ctx(check.find_root(check.HERE), cfg).cfg_list("banned_words")
+    return sorted(set(words) | set(cfg["banned_words"]))
+
+
+def test_hints_have_no_banned_words():
+    words = banned_words()
+    assert words
+    texts = dict(check.FIX_HINTS, REGISTRY_HINT=check.REGISTRY_HINT, CRASH_HINT=check.CRASH_HINT)
+    # inline fix lines printed by main, scan_secrets, sync_registry: text after the marker in the source
+    src = (HERE.parent / "check.py").read_text(encoding="utf-8").splitlines()
+    for i, ln in enumerate(src, 1):
+        if "{HINT_MARK}" in ln:
+            texts[f"check.py:{i}"] = ln.split("{HINT_MARK}", 1)[1]
+    hits = {k: [w for w in words if w in t] for k, t in texts.items()}
+    assert not {k: v for k, v in hits.items() if v}
+
+
 def test_fail_line_carries_hint(root, capsys):
     w(root, "AGENTS.md")
     assert check.main(["--only", "root-allowlist"], root=root) == 1

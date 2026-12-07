@@ -470,7 +470,7 @@ FIX_HINTS: dict[str, str] = {
     "launch-settings": "照細項在角色設定檔補不停頓那組鍵值（lead、sub-lead 另補開、關 session 的放行規則）",
     "schedule": "排程照設定 common.schedule.registered 增刪，或把新排程登記進該設定（要使用者同意）",
     "machine-rules": "在 50_machines/<機器>/rules.md 補用途、shell、路徑、電源、更新 5 個小節",
-    "ar-dep-direction": "共用的部分抽成元件放 20_shared，專案去引用它，不反向",
+    "ar-dep-direction": "共用的程式抽成元件放 20_shared，專案去引用它，不反向",
     "co-header": "檔頭前 10 行補 用途、用法、結束碼 3 行",
     "co-no-abs-path": "改成從檔案位置往上找 repo 根再接相對路徑，路徑常數集中 1 處",
     "co-bat-ascii": ".bat、.cmd 只留 ASCII，非 ASCII 路徑在執行時算",
