@@ -73,3 +73,10 @@ def test_missing_table_and_group(root):
 def test_config_values():
     assert CFG["bundle_triggers"] == {"table": "10_rulebook/bundles.json", "rule_root": "10_rulebook",
                                       "groups": ["lead", "sub-lead"]}
+
+
+def test_bundles_runs_measure_lead_with_lead_card():
+    # the lead start bundle includes the lead card, so the check measures it with the card
+    assert CFG["tools"]["bundles"]["runs"] == [
+        ["minimal", "--check"], ["baseline", "--check"], ["worker", "--check"], ["reviewer", "--check"],
+        ["sub-lead", "--check"], ["lead", "--check", "--card", "20_shared/20_work/cards/L0001_lead.md"]]

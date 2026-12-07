@@ -620,7 +620,9 @@
         ],
         [
           "lead",
-          "--check"
+          "--check",
+          "--card",
+          "20_shared/20_work/cards/L0001_lead.md"
         ]
       ]
     },
