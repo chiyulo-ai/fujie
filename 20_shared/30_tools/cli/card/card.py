@@ -1,6 +1,6 @@
 """Purpose: card: create, lint, read and update cards (lead / project / task) per contract section 7.
 Usage: python card.py [--root DIR] new|lint|show|list|search|stats|set|log|state|trim|do|review-header|dispatch|accept|reject|scope|must|checks ...  (writers are dry-run unless --apply; do, review-header in card_do.py; dispatch, accept, reject, scope in card_flow.py; must in card_must.py; checks in card_check.py)
-Exit codes: 0 OK | 1 WARN, lint problems, or rejected without writing (bad arguments, card not found, lock timeout, do pre-checks) | 2 FAIL midway (do commit rejected after the card was written, dispatch/accept stopped partway)
+Exit codes: 0 OK | 1 WARN, lint problems, or rejected without writing (bad arguments, card not found, lock timeout, do pre-checks; a blocked verify still records Open/Log under --apply) | 2 FAIL midway (do commit rejected after the card was written, dispatch/accept stopped partway)
 """
 from __future__ import annotations
 
@@ -27,9 +27,12 @@ STATE_ITEMS = ["Now", "Next", "Waiting", "Open", "Running", "Notes"]
 HEAD_KEYS = ["type", "id", "title", "kind", "status", "drive", "owner", "previous",
              "tier", "rules", "rules_ref", "created"]
 KINDS = ("lead", "project", "task")
-STATUSES = ("todo", "doing", "blocked", "review", "done")
+STATUSES = ("todo", "doing", "blocked", "review", "done", "cancel")
+# closed statuses: no further moves without --force (cancel = dropped, S-1)
+CLOSED = ("done", "cancel")
 # wf-02 status table (10_rulebook/10_collaboration/workflow.md ### wf-02).
-# set / do may make these moves; review -> done only via accept, review -> doing only via reject.
+# set / do may make these moves; review -> done only via accept, review -> doing only via reject;
+# any open status -> blocked, and -> cancel with --reason.
 # tests/test_state.py binds these to the wf-02 table once it has a Via column.
 SET_MOVES = {("todo", "doing"), ("doing", "review"), ("blocked", "doing"), ("blocked", "todo")}
 FLOW_MOVES = {"accept": {("review", "done")}, "reject": {("review", "doing")}}
@@ -164,9 +167,10 @@ def verify_run(root: Path, card_path: Path) -> int | None:
     return rc
 
 
-def verify_gate(root: Path, card_path: Path, skip: str | None) -> tuple[list[str], str]:
+def verify_gate(root: Path, card_path: Path, skip: str | None, apply: bool = False) -> tuple[list[str], str]:
     """Done gate (S-1): (FAIL lines, Log line). Exit 0 passes; non-zero or not run refuses unless --skip-verify
-    gives a reason, which becomes the Log line. Writes nothing; callers refuse before any write."""
+    gives a reason, which becomes the Log line. The status is never changed here; a refusal is recorded in the
+    card's Open and Log for the retry loop (verify_fail_record), only with apply."""
     cmd = verify_cmd(card_path)
     if skip is not None and not skip.strip():
         return ["--skip-verify 要寫理由"], ""
@@ -180,10 +184,65 @@ def verify_gate(root: Path, card_path: Path, skip: str | None) -> tuple[list[str
     if rc == 0:
         out("OK", f"驗法結束碼 0：{cmd}")
         return [], ""
-    if rc is None:
-        return [f"{why}，不可到 done：{cmd}", VERIFY_SKIP_HINT], ""
-    return ([f"驗法結束碼 {rc}，不可到 done：{cmd}"]
-            + [f"驗法輸出｜{x}" for x in lines[-VERIFY_BLOCK_TAIL_LINES:]] + [VERIFY_SKIP_HINT]), ""
+    tail = [why] if rc is None else lines[-VERIFY_BLOCK_TAIL_LINES:]
+    head = f"{why}，不可到 done：{cmd}" if rc is None else f"驗法結束碼 {rc}，不可到 done：{cmd}"
+    verify_fail_record(root, card_path, f"結束碼 {rc}" if rc is not None else why, cmd, tail, apply)
+    body = [] if rc is None else [f"驗法輸出｜{x}" for x in tail]
+    return [head, *body, VERIFY_SKIP_HINT], ""
+
+
+# S-1 retry loop: a blocked verify leaves its last lines in Open; the count lives in Log
+VERIFY_FAIL_TAG = "verify 失敗 #"
+VERIFY_FAIL_LOG_RE = re.compile(r"verify 失敗 #(\d+)")
+VERIFY_FAIL_OPEN_RE = re.compile(r"(?:；\s*)?〔verify 失敗 #\d+[^〕]*〕")
+VERIFY_FAIL_BLOCK_AT = 3
+CARD_TOOL_REL = "20_shared/30_tools/cli/card/card.py"
+
+
+def verify_refused_note(vprobs: list[str], apply: bool) -> str:
+    """Closing FAIL line after a verify refusal: the status is untouched, but the failure may have been recorded."""
+    if apply and VERIFY_SKIP_HINT in vprobs:
+        return "status 未改（verify 失敗已記卡 Open 與 Log）"
+    return "未動檔"
+
+
+def verify_fail_open(open_now: str, n: int, at: str, what: str, tail: list[str], cap: int) -> str:
+    """Open with the previous verify block replaced by `〔verify 失敗 #n …〕` at the end, within cap chars;
+    when long, the oldest of the tail lines are cut first."""
+    rest = VERIFY_FAIL_OPEN_RE.sub("", one_line(open_now)).strip()
+    rest = re.sub(r"^；\s*", "", rest)
+    lead = f"〔{VERIFY_FAIL_TAG}{n}（{at}，{what}）："
+    body = "｜".join(one_line(x).replace("〔", "[").replace("〕", "]") for x in tail)
+    sep = "；" if rest else ""
+    room = cap - len(rest) - len(sep) - len(lead) - 1 if cap else len(body)
+    if len(body) > room:
+        body = "…" + body[len(body) - max(room - 1, 0):] if room > 1 else "…"
+    return f"{rest}{sep}{lead}{body}〕"
+
+
+def verify_fail_record(root: Path, card_path: Path, what: str, cmd: str, tail: list[str], apply: bool) -> int:
+    """Write `verify 失敗 #n` into Open (last lines) and Log; from the VERIFY_FAIL_BLOCK_AT-th time on, WARN with the
+    turn-blocked command. Never changes status. Returns n."""
+    c = read_card(card_path)
+    n = 1 + max((int(m) for m in VERIFY_FAIL_LOG_RE.findall(c["sections"].get("Log", ""))), default=0)
+    at = stamp()
+    cap = state_field_limits(root).get("open", 0)
+    log = f"{at} {VERIFY_FAIL_TAG}{n}：{what}（{cmd}）；末 {len(tail)} 行寫進 Open"
+
+    def fn(ct: CardText):
+        ct.set_state("Open", verify_fail_open(c["state"].get("Open", ""), n, at[11:], what, tail, cap))
+        ct.append("Log", log)
+    try:
+        edit_card(card_path, fn, apply)
+    except CardError as e:
+        out("WARN", f"verify 失敗沒記進卡：{e}")
+        return n
+    out("WARN", f"{'已' if apply else '乾跑：會'}在卡 Open 記 {VERIFY_FAIL_TAG}{n}（末 {len(tail)} 行）、Log 記 1 行")
+    if n >= VERIFY_FAIL_BLOCK_AT:
+        cid = c["head"].get("id") or card_path.stem
+        out("WARN", f"同卡第 {n} 次 verify 失敗：轉 blocked（不自動改）："
+                    f"python {CARD_TOOL_REL} set {cid} --status blocked --apply，原因寫進 Open")
+    return n
 
 
 def review_check(root: Path, card_path: Path) -> None:
@@ -230,7 +289,7 @@ def move_problem(kind: str, old: str, new: str, via: str) -> str:
         return "" if (old, new) in FLOW_MOVES[via] else f"{via} 只收 status=review 的卡（目前 {old or '（空）'}）"
     if old == new or old not in STATUSES:
         return ""
-    if (old, new) in SET_MOVES or (new == "blocked" and old != "done"):
+    if (old, new) in SET_MOVES or (new in ("blocked", "cancel") and old not in CLOSED):
         return ""
     fix = ("done 只經 card.py accept" if new == "done"
            else "退回用 card.py reject" if (old, new) == ("review", "doing") else "照 wf-02 表")
@@ -295,6 +354,21 @@ def no_review_reason(a) -> str:
 
 def force_line(old: str, new: str, via: str, reason: str) -> str:
     return f"強制轉換 {old or '（空）'}→{new}（{via}）：{one_line(reason)}"
+
+
+CANCEL_HELP = "--status cancel 的理由（必給）；寫進卡 Log"
+
+
+def cancel_line(a, old: str, new: str | None) -> str:
+    """Log line for a move to cancel; --reason is required there and refused elsewhere (S-1)."""
+    v = getattr(a, "reason", None)
+    if new != "cancel" or old == "cancel":
+        if v is not None:
+            raise CardError("--reason 只配 --status cancel")
+        return ""
+    if v is None or not v.strip():
+        raise CardError('--status cancel 要寫理由：--reason "<理由>"')
+    return f"取消 {old or '（空）'}→cancel：{one_line(v)}"
 
 
 def review_problem(root: Path, cid: str) -> str:
@@ -1505,10 +1579,12 @@ def cmd_set(a, root: Path) -> int:
             changes[k] = v
     if not changes:
         raise CardError("沒有要改的欄位")
-    forced = ""
+    forced = old = ""
     if "status" in changes:
         h = read_card(p)["head"]
         old = h.get("status", "")
+    cancel = cancel_line(a, old, changes.get("status"))
+    if "status" in changes:
         hard = done_problem(h.get("kind", ""), changes["status"])
         if hard:
             out("FAIL", hard)
@@ -1523,20 +1599,19 @@ def cmd_set(a, root: Path) -> int:
             forced = force_line(old, changes["status"], "set", force_reason(a))
     vlog = ""
     if changes.get("status") == "done" and old != "done":
-        vprobs, vlog = verify_gate(root, p, getattr(a, "skip_verify", None))
+        vprobs, vlog = verify_gate(root, p, getattr(a, "skip_verify", None), a.apply)
         if vprobs:
             for x in vprobs:
                 out("FAIL", x)
-            out("FAIL", "未動檔")
+            out("FAIL", verify_refused_note(vprobs, a.apply))
             return 1
 
     def fn(ct: CardText):
         for k, v in changes.items():
             ct.set_head(k, v)
-        if forced:
-            ct.append("Log", f"{stamp()} {forced}")
-        if vlog:
-            ct.append("Log", f"{stamp()} {vlog}")
+        for x in (forced, cancel, vlog):
+            if x:
+                ct.append("Log", f"{stamp()} {x}")
     if changes.get("status") == "review" and old != "review":
         # same evidence check as do and accept, before the move
         ct = CardText(p.read_bytes().decode("utf-8"))
@@ -1548,7 +1623,7 @@ def cmd_set(a, root: Path) -> int:
             out("FAIL", "未動檔")
             return 1
     edit_card(p, fn, a.apply)
-    for x in (forced, vlog):
+    for x in (forced, cancel, vlog):
         if x:
             out("WARN", f"{'已' if a.apply else '乾跑：會'}在 Log 記 {x}")
     desc = "，".join(f"{k}={v or '（空）'}" for k, v in changes.items())
@@ -1747,6 +1822,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--previous")
     s.add_argument("--drive")
     s.add_argument("--force", help="不合 wf-02 轉換表時的例外理由；寫進卡 Log")
+    s.add_argument("--reason", help=CANCEL_HELP)
     s.add_argument("--skip-verify", help=SKIP_VERIFY_HELP)
     s.add_argument("--apply", action="store_true")
 

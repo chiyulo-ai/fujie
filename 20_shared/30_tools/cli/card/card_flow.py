@@ -856,7 +856,7 @@ def _accept(a, root: Path) -> int:
             probs.append(f"{why}；{C.FORCE_HINT}")
         elif why:
             forced.append(C.force_line(old, "done", "accept", why_force))
-        vprobs, vlog = C.verify_gate(root, p, getattr(a, "skip_verify", None))
+        vprobs, vlog = C.verify_gate(root, p, getattr(a, "skip_verify", None), a.apply)
         probs += vprobs
         if vlog:
             forced.append(vlog)
@@ -925,7 +925,7 @@ def _accept(a, root: Path) -> int:
     if probs:
         for x in probs:
             C.out("FAIL", x)
-        C.out("FAIL", "未動檔")
+        C.out("FAIL", C.verify_refused_note(probs, a.apply))
         return 1
     verdict = C.one_line(a.verdict)
     # wf-10: verdict plus the review file path go into the task card Log (a2-F16)

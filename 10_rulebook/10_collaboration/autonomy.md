@@ -138,6 +138,7 @@ Stop gate rules, judged in the order listed (4b, 9b, 9t, 8w are labels, not posi
 4b. lead, sub-lead: a card on the card's Running (or a card with `checked_by: pending`) reports partial, blocked, failed, and has no check card yet → block once, require opening a check card per wf-20. Decided by `card.py checks <lead card> --json`; blocks even if Waiting has a value.
 9b. lead, sub-lead card `blocked`, Next has an item that is neither blocked nor waiting, and either a card on Running has reported (review, done, blocked, failed) or Waiting is empty or expired → block once per Next and report set, require status back to `doing`.
 5. Waiting has a value (states what and until when), not expired, the awaited party still there → allow.
+   Expired `until:` (S-25): the reason the later rule prints carries a WARN with the turn-blocked command, `python 20_shared/30_tools/cli/card/card.py set <id> --status blocked --apply`, plus what was awaited written into Open; the hook never edits the card.
 6. Conversation at the handoff threshold (ct-06) → block once, require handoff.
 7. Quota at setting `common.quota.five_hour_checkpoint` and State not current → block once.
 9t. worker: its own card is still `todo` → block: set status to `doing` and start.

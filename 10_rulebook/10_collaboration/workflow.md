@@ -59,7 +59,7 @@ type: Card
 id: W0001                 # given by the numbering tool; prefix per role
 title: <1 sentence>
 kind: task                # lead｜project｜task
-status: todo              # todo｜doing｜blocked｜review｜done
+status: todo              # todo｜doing｜blocked｜review｜done｜cancel
 drive: auto               # auto = drives itself｜wait = waits for the user
 owner: <owning session name; empty if unclaimed>
 previous: <predecessor session name on handoff standby; empty if none>
@@ -99,12 +99,13 @@ Who changes status. This table is the only definition of allowed moves; command 
 | todo, doing, review → blocked | Owning session | `set`, `do` | Per an-03; the card tool auto-generates a check-card draft (wf-20) |
 | blocked → doing | Owning session | `set`, `do` | What it waited for has arrived; empty State Waiting |
 | blocked → todo | Dispatching lead or sub-lead | `set`, `do` | Release the owner and requeue |
-| Outside the table (incl. done → any) | Lead or sub-lead, not the card's owner | `set`, `do` with `--force "<reason>"` | The tool writes the reason to Log; never reaches done |
+| todo, doing, review, blocked → cancel | Dispatching lead or sub-lead | `set`, `do` | Dropped, not done: `--status cancel --reason "<reason>"` (required); the tool writes `取消 <old>→cancel：<reason>` to Log. cancel is closed like done; leaving it needs `--force` (S-1) |
+| Outside the table (incl. done, cancel → any) | Lead or sub-lead, not the card's owner | `set`, `do` with `--force "<reason>"` | The tool writes the reason to Log; never reaches done |
 | review → done, blocked on a sub-lead's card (kind `lead`) | The upper lead that opened the sub-lead, not the sub-lead | `set`, `do` | Sub-lead writes its summary and sets `review`; upper lead closes the card and the session (`60_roles/lead.md` When to open a sub-lead) |
 | Any move on kind `lead`, `project` | The card's own session | `set`, `do` | Not checked |
 
 - Self-accept gate: a caller whose `AI_SESSION` equals the card's `owner` cannot run `accept`, `reject`, or `--force`. For kinds other than `lead`, `project`, `set` and `do` never reach done, including with `--force` or an old status outside the enum; done comes only through `accept`. `AI_ROLE` is only an aid.
-- Verify gate: a card's optional front-matter `verify: <1 command>` runs once from the repo root, without a shell. At doing → review it only warns. Before any move to done (`accept`, `set`/`do --status done`), a non-zero exit or a command that cannot run refuses, prints the last 20 output lines, and changes no file; `--skip-verify "<reason>"` passes without running it and writes the reason to Log.
+- Verify gate: a card's optional front-matter `verify: <1 command>` runs once from the repo root, without a shell. At doing → review it only warns. Before any move to done (`accept`, `set`/`do --status done`), a non-zero exit or a command that cannot run refuses and prints the last 20 output lines; status is not changed. With `--apply` the refusal is written back for retry: the card's Open gets `〔verify 失敗 #n（HH:mm，<exit>）：<last 20 lines joined by ｜>〕` (replacing the previous one, cut to the Open limit) and Log gets `verify 失敗 #n`; n counts those Log lines. From the 3rd failure on the same card the tool prints the turn-blocked command (WARN, not applied). `--skip-verify "<reason>"` passes without running it and writes the reason to Log.
 - Checklist against cards: `card.py board <checklist.md>` (read-only) compares a GFM task list's ticks with card status and lists the drift; the tracked card is the card ID after the last `｜` of the line.
 - Not gated: empty `AI_SESSION` (the user's own terminal, tests, check). Subagents opened by a lead inherit `AI_ROLE=lead` and `AI_SESSION` (measured), so the gate cannot stop them; check `card-moves` (WARN) finds them afterwards. The gate prevents misuse, not deliberate bypass (`accept --as` is self-reported).
 - A sub-lead accepts only cards it dispatched: if the card carries a dispatcher field, the tool compares it; otherwise not blocked, left to `card-moves`.

@@ -486,6 +486,7 @@ SAMPLE_TABLE = """### wf-02
 | todo, doing, review → blocked | Owner | `set`, `do` |
 | blocked → doing | Owner | `set`, `do` |
 | blocked → todo | Dispatching lead or sub-lead | `set`, `do` |
+| todo, doing, review, blocked → cancel | Dispatching lead or sub-lead | `set`, `do` |
 | Outside the table (incl. done → any) | lead, sub-lead | `--force "<reason>"`, written to Log |
 | kind lead, project | Self | not checked |
 """

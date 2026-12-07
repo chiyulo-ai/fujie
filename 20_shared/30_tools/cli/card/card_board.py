@@ -16,7 +16,7 @@ import card as C
 TASK_RE = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s+(.*)$")
 NUM_RE = re.compile(r"^(\d+)\s+")
 CARD_RE = re.compile(r"(?<![A-Za-z0-9])([LMSWX]\d{4})(?![0-9])")
-DONE = {"done", "cancelled"}
+DONE = {"done", "cancel"}  # closed statuses (card.CLOSED)
 ACTIVE = {"doing", "review", "blocked"}
 SEP = "｜"
 
@@ -98,7 +98,17 @@ def judge(item: dict, cards: dict) -> str:
     return "；".join(flags)
 
 
-def build(checklist: Path, cards_dir: Path, orphans: bool) -> dict:
+def shown_path(path: Path, root: Path | None) -> str:
+    """Repo-root relative posix path for titles (W0947 review nit); absolute when outside the root."""
+    if root is not None:
+        try:
+            return path.resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            pass
+    return path.as_posix()
+
+
+def build(checklist: Path, cards_dir: Path, orphans: bool, root: Path | None = None) -> dict:
     cards = read_cards(cards_dir)
     items = parse_checklist(checklist.read_text(encoding="utf-8"))
     for it in items:
@@ -109,7 +119,7 @@ def build(checklist: Path, cards_dir: Path, orphans: bool) -> dict:
         s = sections.setdefault(it["section"], [0, 0])
         s[0] += it["checked"]
         s[1] += 1
-    res = {"checklist": checklist.as_posix(), "done": sum(it["checked"] for it in items), "total": len(items),
+    res = {"checklist": shown_path(checklist, root), "done": sum(it["checked"] for it in items), "total": len(items),
            "sections": [{"section": k, "done": v[0], "total": v[1]} for k, v in sections.items()],
            "items": items, "orphans": []}
     if orphans:
@@ -171,7 +181,7 @@ def cmd_board(a, root: Path) -> int:
     cards = Path(a.cards) if a.cards else C.cards_dir(root)
     if not cards.is_absolute():
         cards = (Path.cwd() / cards).resolve()
-    res = build(cl, cards, a.orphans)
+    res = build(cl, cards, a.orphans, root)
     render = {"md": to_md, "html": to_html, "json": lambda r: json.dumps(r, ensure_ascii=False, indent=1) + "\n"}
     sys.stdout.write(render[a.format](res))
     return 0

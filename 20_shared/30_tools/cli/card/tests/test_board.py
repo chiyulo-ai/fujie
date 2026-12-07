@@ -72,7 +72,15 @@ def test_orphans(res):
 
 
 def test_constants():
-    assert (B.DONE, B.ACTIVE, B.SEP) == ({"done", "cancelled"}, {"doing", "review", "blocked"}, "｜")
+    assert (B.DONE, B.ACTIVE, B.SEP) == ({"done", "cancel"}, {"doing", "review", "blocked"}, "｜")
+    assert B.DONE == set(card.CLOSED)
+
+
+def test_cancel_counts_closed(root):
+    # W0961: a cancelled card is closed like done, so its unchecked item is flagged
+    (card.cards_dir(root) / "W0002_x.md").write_text(CARD.format(id="W0002", st="cancel"), encoding="utf-8")
+    res = B.build(root / "plan.md", card.cards_dir(root), orphans=True)
+    assert flag(res, "2") == "卡已 done 未打勾"
 
 
 def test_cli_formats_and_read_only(root, capsys):
@@ -80,7 +88,7 @@ def test_cli_formats_and_read_only(root, capsys):
     assert card.main(["--root", str(root), "board", "plan.md", "--orphans"]) == 0
     md = capsys.readouterr().out
     assert "完成 3/7" in md and "| W0005 | review |" in md
-    assert f"# 進度表：{(root / 'plan.md').as_posix()}" in md  # relative path printed absolute
+    assert "# 進度表：plan.md\n" in md  # W0961: title is repo-root relative (W0947 review nit)
     assert card.main(["--root", str(root), "board", "plan.md", "--format", "html", "--orphans"]) == 0
     h = capsys.readouterr().out
     assert "<progress value='3' max='7'>" in h and "<td>W0005</td>" in h

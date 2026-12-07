@@ -39,9 +39,13 @@ def test_accept_refuses_on_nonzero_and_prints_last_20(root, lead, launcher, ss, 
     assert "FAIL 驗法結束碼 3，不可到 done" in o
     tail = [ln.split("｜")[-1] for ln in o.splitlines() if "驗法輸出｜" in ln]
     assert tail == [f"line{i}" for i in range(6, 26)]
-    assert "--skip-verify" in o and "FAIL 未動檔" in o
-    assert snapshot(root) == before and fp.killed == []
-    assert card.read_card(t)["head"]["status"] == "review"
+    # W0961: the refusal is recorded in the task card's Open and Log; nothing else changes
+    assert "--skip-verify" in o and "FAIL status 未改（verify 失敗已記卡 Open 與 Log）" in o
+    after = snapshot(root)
+    assert {k for k in set(before) | set(after) if before.get(k) != after.get(k)} == {t}
+    assert fp.killed == []
+    tc = card.read_card(t)
+    assert tc["head"]["status"] == "review" and "〔verify 失敗 #1" in tc["state"]["Open"]
 
 
 def test_accept_dry_run_also_refuses(root, lead, launcher, ss, monkeypatch, capsys):
@@ -106,8 +110,8 @@ def test_set_done_blocks_and_skips(root, lead, capsys):
     before = lead.read_bytes()
     assert run(root, "set", lead.name[:5], "--status", "done", "--apply") == 1
     o = capsys.readouterr().out
-    assert "FAIL 驗法結束碼 2，不可到 done" in o and "FAIL 未動檔" in o
-    assert lead.read_bytes() == before
+    assert "FAIL 驗法結束碼 2，不可到 done" in o and "FAIL status 未改" in o
+    assert card.read_card(lead)["head"]["status"] != "done" and lead.read_bytes() != before  # W0961 record
     assert run(root, "set", lead.name[:5], "--status", "done", "--skip-verify", "人工驗過", "--apply") == 0
     c = card.read_card(lead)
     assert c["head"]["status"] == "done"
@@ -119,7 +123,7 @@ def test_do_done_blocks_and_skips(root, lead, capsys):
     before = lead.read_bytes()
     assert run(root, "do", lead.name[:5], "--status", "done", "--apply") == 1
     assert "FAIL 驗法結束碼 2，不可到 done" in capsys.readouterr().out
-    assert lead.read_bytes() == before
+    assert card.read_card(lead)["head"]["status"] != "done" and lead.read_bytes() != before  # W0961 record
     assert run(root, "do", lead.name[:5], "--status", "done", "--skip-verify", "人工驗過", "--apply") == 0
     c = card.read_card(lead)
     assert c["head"]["status"] == "done"
