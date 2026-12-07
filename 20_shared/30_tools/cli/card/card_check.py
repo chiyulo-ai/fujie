@@ -9,7 +9,7 @@ import hashlib
 import io
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import card as C
@@ -31,6 +31,9 @@ WAIT_RE = re.compile(r"待使用者|等\s*[A-Z]\d{4}|waiting on (?:user|[A-Z]\d{
 # 「已轉 L#### 處理 L####」 hands the card to a sub-lead; L#### was still dispatched
 DISPOSE_RE = re.compile(r"處置|不另?開檢查卡|免開|轉給?\s*[A-Z]\d{4}|\bresolved\b|no check card|handed to [A-Z]\d{4}", re.I)
 REJECT_LOG = ("退回：", "rejected:", "Rejected:")
+SEND_LOG = "送審（"  # the task card Log line `card.py send-review` writes (card_flow.cmd_send_review)
+REVIEW_WAIT_KEY = "common.card.review_wait_minutes"
+REVIEW_WAIT_DEFAULT = 60
 LOG_TIME_RE = re.compile(r"^\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})")
 REVIEW_DIR_REL = Path("20_shared") / "20_work" / "cards" / "reviews"
 # the dispatch line `card.py dispatch` writes on the worker card names the dispatching lead card
@@ -89,6 +92,11 @@ def log_time(line: str) -> datetime | None:
     return datetime.strptime(m.group(1), "%Y-%m-%d %H:%M") if m else None
 
 
+def review_wait(root: Path) -> float:
+    v = C.load_setting(root, REVIEW_WAIT_KEY, REVIEW_WAIT_DEFAULT)
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else REVIEW_WAIT_DEFAULT
+
+
 def find_lead(root: Path) -> Path | None:
     """The open main lead card, None when there is none or several (lead_card's own OK line is swallowed)."""
     try:
@@ -100,7 +108,7 @@ def find_lead(root: Path) -> Path | None:
 
 def waived(root: Path, path: Path, lead: Path | None) -> str:
     """Why a reported problem needs no check card ('' = it still does): accepted (done), rejected (doing with a
-    退回 Log line), reviewer opened (review file exists), Open / Waiting waits on the user or another card, or the
+    退回 Log line), reviewer opened (review file exists, or a 送審 Log line younger than review_wait minutes), Open / Waiting waits on the user or another card, or the
     lead card's Log has a disposition line naming this card. Reject counts only while the card is back at doing (the
     next report moves it on); a review file counts only when written after the last reject (a later round is new)."""
     c = C.read_card(path)
@@ -108,7 +116,8 @@ def waived(root: Path, path: Path, lead: Path | None) -> str:
     status = c["head"].get("status")
     if status == "done":
         return "已 accept"
-    rejects = [ln for ln in c["sections"].get("Log", "").split("\n") if any(k in ln for k in REJECT_LOG)]
+    log = c["sections"].get("Log", "").split("\n")
+    rejects = [ln for ln in log if any(k in ln for k in REJECT_LOG)]
     if status == "doing" and rejects:
         return "已 reject"
     # partial on a card still at todo / doing is progress (a report moves the card to review)
@@ -119,6 +128,13 @@ def waived(root: Path, path: Path, lead: Path | None) -> str:
         last = log_time(rejects[-1]) if rejects else None
         if last is None or datetime.fromtimestamp(rv.stat().st_mtime) >= last:
             return "已開 reviewer"
+    # the stop gate can run between send-review and the reviewer's first write; the waiver expires after review_wait
+    sends = [ln for ln in log if SEND_LOG in ln]
+    if sends:
+        last, sent = (log_time(rejects[-1]) if rejects else None), log_time(sends[-1])
+        if last is None or (sent is not None and sent >= last):
+            if sent is None or C.now() - sent <= timedelta(minutes=review_wait(root)):
+                return "已送審"
     for k in ("Open", "Waiting"):
         m = WAIT_RE.search(c["state"].get(k) or "")
         if m:

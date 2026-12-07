@@ -211,6 +211,22 @@
       ],
       "source": "內部卡；內部草稿 第 20 行 K35",
       "note": "單位天；7 由 lead<N> 核定（可回復）。清的動作由 lead 用 safe-delete"
+    },
+    {
+      "id": "common.card.review_wait_minutes",
+      "name": "Minutes a send-review waives the stop-gate check before a review file must exist",
+      "kind": "value",
+      "value": 60,
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card_check.py",
+          "verify": "card.py checks --json：送審 Log 距今超過此分鐘數且 reviews/<卡號>.md 不在，不列「已送審」豁免；測試 20_shared/30_tools/cli/card/tests/test_send_review_waive.py"
+        }
+      ],
+      "source": "內部卡（審查 nit：reviewer 沒開或沒寫結果檔時豁免不該無限期）",
+      "note": "單位分鐘；讀不到或非正數用 60"
     }
   ]
 }
