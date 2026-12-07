@@ -414,7 +414,7 @@ def cmd_do(a, root: Path) -> int:
             probs.append(f"{why}；{C.FORCE_HINT}")
         elif why:
             forced = C.force_line(old, head_vals["status"], "do", C.force_reason(a))
-    cancel = C.cancel_line(a, old, head_vals.get("status"))
+    cancel = C.cancel_line(a, old, head_vals.get("status"), h if "status" in head_vals else None)
     vlog = ""
     vprobs: list[str] = []
     if head_vals.get("status") == "done" and old != "done" and not hard:

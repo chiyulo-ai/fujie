@@ -99,7 +99,7 @@ Who changes status. This table is the only definition of allowed moves; command 
 | todo, doing, review → blocked | Owning session | `set`, `do` | Per an-03; the card tool auto-generates a check-card draft (wf-20) |
 | blocked → doing | Owning session | `set`, `do` | What it waited for has arrived; empty State Waiting |
 | blocked → todo | Dispatching lead or sub-lead | `set`, `do` | Release the owner and requeue |
-| todo, doing, review, blocked → cancel | Dispatching lead or sub-lead | `set`, `do` | Dropped, not done: `--status cancel --reason "<reason>"` (required); the tool writes `取消 <old>→cancel：<reason>` to Log. cancel is closed like done; leaving it needs `--force` (S-1) |
+| todo, doing, review, blocked → cancel | Dispatching lead or sub-lead | `set`, `do` | Dropped, not done: `--status cancel --reason "<reason>"` (required); the tool writes `取消 <old>→cancel：<reason>` to Log. cancel is closed like done; leaving it needs `--force` (S-1). On task cards the tool refuses `AI_ROLE` worker, reviewer, baseline (mistake guard, like self-close) |
 | Outside the table (incl. done, cancel → any) | Lead or sub-lead, not the card's owner | `set`, `do` with `--force "<reason>"` | The tool writes the reason to Log; never reaches done |
 | review → done, blocked on a sub-lead's card (kind `lead`) | The upper lead that opened the sub-lead, not the sub-lead | `set`, `do` | Sub-lead writes its summary and sets `review`; upper lead closes the card and the session (`60_roles/lead.md` When to open a sub-lead) |
 | Any move on kind `lead`, `project` | The card's own session | `set`, `do` | Not checked |

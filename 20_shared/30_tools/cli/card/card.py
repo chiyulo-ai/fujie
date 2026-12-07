@@ -359,13 +359,25 @@ def force_line(old: str, new: str, via: str, reason: str) -> str:
 CANCEL_HELP = "--status cancel 的理由（必給）；寫進卡 Log"
 
 
-def cancel_line(a, old: str, new: str | None) -> str:
+def cancel_role_problem(kind: str, cid: str) -> str:
+    """'' unless a worker-side AI_ROLE cancels a task card: cancelling is the dispatcher's call (W0961 review).
+    Mistake guard only, like self_close_problem: env is self-reported and an empty env passes."""
+    role = os.environ.get("AI_ROLE", "").strip()
+    if kind in FREE_KINDS or role not in NO_CLOSE_ROLES:
+        return ""
+    return f'--status cancel 只給派工者（AI_ROLE={role}）：請派工者執行 card.py set {cid} --status cancel --reason "<理由>" --apply'
+
+
+def cancel_line(a, old: str, new: str | None, head: dict | None = None) -> str:
     """Log line for a move to cancel; --reason is required there and refused elsewhere (S-1)."""
     v = getattr(a, "reason", None)
     if new != "cancel" or old == "cancel":
         if v is not None:
             raise CardError("--reason 只配 --status cancel")
         return ""
+    h = head or {}
+    if why := cancel_role_problem(h.get("kind", ""), h.get("id", "")):
+        raise CardError(why)
     if v is None or not v.strip():
         raise CardError('--status cancel 要寫理由：--reason "<理由>"')
     return f"取消 {old or '（空）'}→cancel：{one_line(v)}"
@@ -1583,7 +1595,7 @@ def cmd_set(a, root: Path) -> int:
     if "status" in changes:
         h = read_card(p)["head"]
         old = h.get("status", "")
-    cancel = cancel_line(a, old, changes.get("status"))
+    cancel = cancel_line(a, old, changes.get("status"), h if "status" in changes else None)
     if "status" in changes:
         hard = done_problem(h.get("kind", ""), changes["status"])
         if hard:

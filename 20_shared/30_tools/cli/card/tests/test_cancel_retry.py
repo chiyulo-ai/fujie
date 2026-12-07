@@ -14,6 +14,7 @@ from test_verify_gate import add_verify  # noqa: E402
 @pytest.fixture(autouse=True)
 def no_env_card(monkeypatch):
     monkeypatch.delenv("AI_CARD", raising=False)
+    monkeypatch.delenv("AI_ROLE", raising=False)
 
 
 def test_constants():
@@ -76,6 +77,32 @@ def test_cancel_dry_run_writes_nothing(root, capsys):
     assert run(root, "set", str(p), "--status", "cancel", "--reason", "x") == 0
     assert "乾跑：會在 Log 記 取消 doing→cancel：x" in capsys.readouterr().out
     assert p.read_bytes() == before
+
+
+@pytest.mark.parametrize("via", ["set", "do"])
+@pytest.mark.parametrize("role", ["worker", "reviewer", "baseline"])
+def test_cancel_refused_for_worker_roles(root, capsys, monkeypatch, via, role):
+    p = task(root, "doing")
+    before = p.read_bytes()
+    capsys.readouterr()
+    monkeypatch.setenv("AI_ROLE", role)
+    assert run(root, via, str(p), "--status", "cancel", "--reason", "x", "--apply") == 1
+    assert f"--status cancel 只給派工者（AI_ROLE={role}）" in capsys.readouterr().out
+    assert p.read_bytes() == before
+
+
+@pytest.mark.parametrize("role", ["lead", "sub-lead", ""])
+def test_cancel_allowed_for_dispatchers(root, capsys, monkeypatch, role):
+    p = task(root, "doing")
+    monkeypatch.setenv("AI_ROLE", role)
+    assert run(root, "set", str(p), "--status", "cancel", "--reason", "x", "--apply") == 0
+    assert status(p) == "cancel"
+
+
+def test_worker_may_still_block(root, capsys, monkeypatch):
+    p = task(root, "doing")
+    monkeypatch.setenv("AI_ROLE", "worker")
+    assert run(root, "set", str(p), "--status", "blocked", "--apply") == 0
 
 
 def test_list_status_cancel(root, capsys):
