@@ -14,7 +14,7 @@ The master copy of permissions is `general/authority` au-01. Section 2 of this f
 |---|---|---|---|---|---|
 | 0 | user | — | Sets direction, decides, reviews outcomes | — | — |
 | 1 | lead (only one) | `lead.md` | Single point of contact; sets goals and acceptance, splits cards, dispatches, verifies, collects reports, reports to the user. No detail work | Rotates per setting `common.models.lead_rotation`; the launcher picks from the launch record; rs-08 does not downgrade it (`exempt_roles`) | `lead` |
-| 2 | sub-lead (`sub-lead-<scope>`) | `sub-lead.md` | Opened only when needed, closed when done; manages cards and workers in 1 scope | `strong/medium`; no `frontier` unless the user specifies it (rs-02) | `sub-lead` |
+| 2 | sub-lead (`sl-<card ID>`) | `sub-lead.md` | Opened only when needed, closed when done; manages cards and workers in 1 scope | `strong/medium`; no `frontier` unless the user specifies it (rs-02) | `sub-lead` |
 | 3 | worker: builder | `functional\builder.md` | Writes code, tools, tests | `strong/medium` | `worker` |
 | 3 | worker: researcher | `functional\researcher.md` | Verifies, selects options, gathers sources; delivers conclusions and evidence | `strong/medium` | `worker` |
 | 3 | worker: designer | `functional\designer.md` | Proposals for screens, interaction, menu pages, data structures | `strong/medium`; no `frontier` (rs-02) | `worker` |

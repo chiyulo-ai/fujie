@@ -290,6 +290,16 @@ def test_lead_closes_sub_lead(root, capsys):
     assert C.log_lines(C.read_card(main))[-1][1] == "已關 session sub-lead-mkt（pid 90，由 lead）"
 
 
+def test_lead_closes_short_named_sub_lead(root, capsys):
+    # launch.py names sub-leads sl-<card id>; same permit as the old sub-lead-<scope> form
+    main = lead_card(root, "lead", "lead")
+    mkt = lead_card(root, "lead-mkt", "sl-L0300")
+    launch_card_rec(root, "sl-L0300", "sub-lead", mkt)
+    box = Box(LEAD_PROCS + [{"pid": 90, "ppid": 1, "name": "claude.exe", "cmd": "claude.exe -n sl-L0300"}])
+    assert S.stop(args("sl-L0300", main, "lead", True), root, box.lister, box.killer, self_pid=41) == 0
+    assert box.killed == [90] and "lead 關 sub-lead" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("caller", ["builder-L0099", "reviewer-L0099"])
 def test_worker_reviewer_cannot_close_sub_lead(root, capsys, caller):
     main, _, _ = sub_setup(root)

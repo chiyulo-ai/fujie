@@ -1,4 +1,4 @@
-"""Card L#### D4 (a2-F09): accept also closes reviewer-<id> and reviewer-<id>-<n>, through session_stop's permit."""
+"""Card L#### D4 (a2-F09): accept also closes rv-<id>[-<n>] and old reviewer-<id>[-<n>], through session_stop's permit."""
 import json
 import sys
 from pathlib import Path
@@ -13,9 +13,9 @@ def reviewer_rec(root, name, t):
     (root / "20_shared/20_work/usage/launch" / f"{name}.json").write_text(json.dumps(rec), encoding="utf-8")
 
 
-def setup(root, lead, launcher, ss, monkeypatch, records=True):
+def setup(root, lead, launcher, ss, monkeypatch, records=True, tag="reviewer"):
     t, cid, sess = worker_card(root, lead, launcher)
-    names = [f"reviewer-{cid}", f"reviewer-{cid}-2", "reviewer-L9999"]
+    names = [f"{tag}-{cid}", f"{tag}-{cid}-2", f"{tag}-L9999"]
     ps = [{"pid": 100, "ppid": 1, "name": "claude.exe", "cmd": f"claude --name {sess} x"}]
     for i, n in enumerate(names):
         ps.append({"pid": 200 + i, "ppid": 1, "name": "claude.exe", "cmd": f"claude --name {n} x"})
@@ -36,6 +36,13 @@ def test_accept_closes_reviewers(root, lead, launcher, ss, monkeypatch):
     lc = card.read_card(lead)
     assert card.log_lines(lc)[-1][1] == f"收 {cid}：ok；已關 {sess}、reviewer-{cid}、reviewer-{cid}-2"
     assert lc["state"]["Waiting"] == "" and lc["state"]["Running"] == ""
+
+
+def test_accept_closes_short_named_reviewers(root, lead, launcher, ss, monkeypatch):
+    t, cid, sess, fp = setup(root, lead, launcher, ss, monkeypatch, tag="rv")
+    assert run(root, "accept", cid, "--verdict", "ok", "--apply") == 0
+    assert fp.killed == [100, 200, 201]
+    assert card.log_lines(card.read_card(lead))[-1][1] == f"收 {cid}：ok；已關 {sess}、rv-{cid}、rv-{cid}-2"
 
 
 def test_reviewer_refused_only_warns(root, lead, launcher, ss, monkeypatch, capsys):

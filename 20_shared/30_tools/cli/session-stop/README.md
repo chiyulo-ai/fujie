@@ -26,7 +26,7 @@ status: draft
 - 權限過、而目標行程已不在：一律印 `SKIP <名> 的行程已不在或不是 Claude 行程（<卡 <卡檔> 已 done｜權限理由>）；Claude 不用關，非 Claude agent 請手動關`（只認 Claude Code 行程），結束碼 0；帶 `--apply` 時照上條清 lead 卡 State。權限不過照拒（結束碼 1）。這句只在 `gone_message()` 定義；`card.py accept` 找不到 worker 行程時印同一句（前加 `不關 session：`、不帶括號理由）。
 - 結束碼：0 成（含乾跑、上一條的 SKIP）｜1 拒（權限不過、對到多個行程、是呼叫者自己）｜2 停後仍在。
 - lead 關自己派的 worker、reviewer：`--card` 給 lead 卡（例 `L0001`），不是 worker 的卡；`--as` 給 lead 自己的 session 名。
-- 總 lead 關 sub-lead：`python session_stop.py --name sub-lead-<範圍> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
+- 總 lead 關 sub-lead：`python session_stop.py --name sl-<卡號> --card <總 lead 卡> --as <lead 名> [--apply]`；要 `--card` 是總 lead 卡（短名不是 `lead-` 開頭）且 owner＝呼叫者、對象名 `sl-` 或舊式 `sub-lead-` 開頭、啟動紀錄 `role: sub-lead` 且 `card` 指向 sub-lead 卡（短名 `lead-` 開頭）、對象不是總 lead 卡的 owner 或 previous；sub-lead 卡 Running 列的 session 還有行程時 `FAIL`、結束碼 1、不關，列出名字。
 - 總 lead 關已交棒的舊 lead：`python session_stop.py --name lead<N> ----as <lead 名> [--apply]`；要 `--card` 是總 lead 卡且 owner＝呼叫者、啟動紀錄 `role: lead` 且 `card` 指向同一張卡、對象不是任何總 lead 卡的 owner 或 previous（現任與待命中的前任走 `handoff.py release`）、對象不在卡的 Running、對象啟動紀錄的 `started_epoch` 早於呼叫者的。行程已不在時印 `SKIP`、結束碼 0、不動卡。
 
 ## 批次
