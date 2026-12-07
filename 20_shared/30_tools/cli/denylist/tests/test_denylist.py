@@ -73,12 +73,14 @@ def test_build_keeps_other_keys_and_scopes_rules_by_role(root):
         assert not any('my-site' in x for x in s['autoMode']['allow'])
     for role in ('sub-lead', 'worker', 'reviewer', 'baseline'):
         s = settings(root, role)
-        assert 'Edit(**/exceptions.json)' in s['permissions']['deny'] and 'Edit(**/20_shared/30_tools/cli/denylist/**)' in s['permissions']['deny']
+        assert 'Edit(**/exceptions.json)' in s['permissions']['deny'] and 'Edit(${AI_ROOT_ANCHOR}/20_shared/30_tools/cli/denylist/**)' in s['permissions']['deny']
     assert 'Edit(**/exceptions.json)' not in lead['permissions']['deny']
     launch = 'PowerShell(python 20_shared\\10_agents\\claude-code\\launch\\launch.py*)'
     assert launch in worker['permissions']['deny'] and launch not in lead['permissions']['deny']
-    assert 'Edit(**/10_rulebook/00_general/**)' in worker['permissions']['deny']
-    assert 'Edit(**/10_rulebook/00_general/**)' not in lead['permissions']['deny']        # lead: hook with user grant
+    # protected paths anchor at the repo root only, not at nested copies such as a project's 10_rulebook
+    assert 'Edit(${AI_ROOT_ANCHOR}/10_rulebook/00_general/**)' in worker['permissions']['deny']
+    assert 'Edit(**/10_rulebook/00_general/**)' not in worker['permissions']['deny']
+    assert 'Edit(${AI_ROOT_ANCHOR}/10_rulebook/00_general/**)' not in lead['permissions']['deny']        # lead: hook with user grant
     assert 'Agent' in reviewer['permissions']['deny'] and 'Agent' not in worker['permissions']['deny']
     assert 'PowerShell(git commit -m *)' in worker['permissions']['allow'] and 'PowerShell(git commit -m *)' not in reviewer['permissions']['allow']
     assert lead['fastModePerSessionOptIn'] is True
