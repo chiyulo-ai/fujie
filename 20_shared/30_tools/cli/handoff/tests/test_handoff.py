@@ -266,12 +266,35 @@ def test_takeover_usage_over_threshold(root, cardp, monkeypatch, capsys):
     assert C.log_lines(C.read_card(cardp))[-1][1].endswith("超過交棒門檻 200 的 100")
 
 
+def test_takeover_usage_map_by_role(root, cardp, monkeypatch, capsys):
+    """Map without 'other'; a sub-lead predecessor uses sub_lead, a worker card has no threshold."""
+    m = {"lead": 1000, "sub_lead": 150}
+    monkeypatch.setattr(C, "load_setting", lambda r, k, d: m if k == handoff.HANDOFF_KEY else d)
+    fake_transcript(root, "s-old", "sid-3")
+    run(root, "start", str(cardp), "--to", "s-new", "--apply")
+    capsys.readouterr()
+    assert run(root, "takeover", str(cardp), "--now", "a", "--next", "b", "--apply") == 0
+    assert "超過交棒門檻" not in capsys.readouterr().out
+    assert C.main(["--root", str(root), "new", "--kind", "lead", "--title", "子領班", "--name", "lead-sub", "--apply"]) == 0
+    lp = next(C.cards_dir(root).glob("*_lead-sub.md"))
+    C.main(["--root", str(root), "set", str(lp), "--owner", "s-sub", "--status", "doing", "--apply"])
+    C.main(["--root", str(root), "state", str(lp), "--now", "x", "--next", "y", "--apply"])
+    fake_transcript(root, "s-sub", "sid-4")
+    handoff.launch_dir(root).mkdir(parents=True, exist_ok=True)
+    (handoff.launch_dir(root) / "s-sub.json").write_text(json.dumps({"role": "sub-lead"}), encoding="utf-8")
+    run(root, "start", str(lp), "--to", "s-sub2", "--apply")
+    capsys.readouterr()
+    assert run(root, "takeover", str(lp), "--now", "a", "--next", "b", "--apply") == 0
+    assert "[handoff] WARN s-sub 超過交棒門檻 150 的 150" in capsys.readouterr().out
+
+
 def test_handoff_limit_values(root, monkeypatch):
-    m = {"lead": 250000, "sub_lead": 250000, "other": 200000}
+    m = {"lead": 250000, "sub_lead": 240000}
     monkeypatch.setattr(C, "load_setting", lambda r, k, d: m)
     assert handoff.handoff_limit(root, "lead") == 250000
-    assert handoff.handoff_limit(root, "other") == 200000
-    assert handoff.handoff_limit(root, "reviewer") == 200000
+    assert handoff.handoff_limit(root, "sub-lead") == 240000
+    assert handoff.handoff_limit(root, "worker") == 0      # no "other" fallback
+    assert handoff.handoff_limit(root, "reviewer") == 0
     monkeypatch.setattr(C, "load_setting", lambda r, k, d: "x")
     assert handoff.handoff_limit(root, "lead") == 0
     monkeypatch.setattr(C, "load_setting", lambda r, k, d: d)

@@ -11,7 +11,7 @@ verified: {by: none, at: none}
 Precedence: Charter > rulebook > area rules > project definition > card. The rulebook rarely changes: lessons and long-term decisions go to the merge-back list first, then are merged back in one go. Each rule has a stable ID and a source; rules tagged for program checks need an implementation and tests. The rulebook reaches AIs only through the launcher; rules do not depend on any one vendor's mechanism.
 
 ## Core
-- **gv-01** Precedence: Charter > rulebook > area rules > project definition > card. A lower level may only add to or narrow a higher one; on conflict follow the higher one and report it.
+- **gv-01** Precedence: Charter > rulebook > area rules > project definition > card. A lower level may only add to or narrow a higher one, except the company-area exemption (Reference); on conflict follow the higher one and report it.
 - **gv-02** Define each thing in one place only. Elsewhere, point to it by rule ID or path; do not copy. 〔check: rule-xref〕
 - **gv-03** Division: the rulebook says how; settings say how much; the project definition says what this project needs and when it is done; skills give steps.
 - **gv-04** Rules contain no values, model names, old paths, or single-project matters. Values are written "per setting `<id>`"; every setting is registered in the settings table. 〔check: settings-ref〕〔check: settings-planned-used〕
@@ -31,7 +31,7 @@ Precedence: Charter > rulebook > area rules > project definition > card. The rul
 
 ## Reference
 ### gv-01
-- Charter: `10_rulebook/charter.md`. Rulebook: the 5 volumes under `10_rulebook/`. Area rules: `rules.md` of the company area and of the personal area. Project definition: each project's `definition.md` and `spec.json`. Card: per wf-01.
+- Charter: `10_rulebook/charter.md`. Rulebook: per au-06 Reference. Area rules: `rules.md` of the company area and of the personal area. Project definition: each project's `definition.md` and `spec.json`. Card: per wf-01.
 - Machine rules (`domains/machines`) are at the same level as area rules.
 - Report conflicts per cd-05: full paths of both places, and which one you follow for now.
 - Two places at the same level conflict: follow the newer one (user's words by their date; rules by their origins date, gv-07) and report per cd-05. If the dates cannot tell, follow neither for that item and ask.
@@ -70,6 +70,7 @@ Precedence: Charter > rulebook > area rules > project definition > card. The rul
 - Sub-table ids: vendors `<vendor>.<area>.<name>` (e.g. `claude-code.handoff.cache_ttl_minutes`), machines `machines.<machine>.<name>`.
 - Check `settings-ref`: every id starting with `common.` in the rulebook is found in the settings table.
 - Model names appear only in the model map of the settings (rs-01).
+- Standard constants (e.g. WCAG contrast ratios) are not values.
 - Change settings through the tool and register them at the same time; tools we write read the settings table directly and keep no second copy of numbers.
 
 ### gv-05

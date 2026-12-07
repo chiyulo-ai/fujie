@@ -19,7 +19,7 @@ Near the threshold, work may go to another vendor's equivalent tier. Heavy readi
 - **rs-04** Before each dispatch, the lead checks the quota verdict and follows it.
 - **rs-05** 5-hour quota at setting `common.quota.five_hour_stop_new_workers`: open no new workers; running ones continue.
 - **rs-06** 5-hour quota at setting `common.quota.five_hour_checkpoint`: all sessions first write State and commit.
-- **rs-07** No wrap-up by default: stop at setting `common.quota.five_hour_stop`, resume after reset; wrap up only when the user asks, taking no new work.
+- **rs-07** No finish-only by default: stop at setting `common.quota.five_hour_stop`, resume after reset; finish-only for the current period only when the user asks, taking no new work; not a pause (an-10).
 - **rs-08** 7-day quota at setting `common.quota.seven_day_downgrade` with reset still far off: new sessions use `strong`, effort unchanged; running ones switch at their next handoff; with only the last day left, keep using `frontier`. Roles in the setting's `exempt_roles` (the lead) are not downgraded.
 - **rs-09** Quota unreadable or reading stale: workers at most setting `common.quota.unknown_max_workers`, noted in 1 line in the reply.
 - **rs-10** No fixed cap on concurrent workers; the quota verdict decides.
@@ -76,8 +76,8 @@ Quota thresholds (current values; master in settings):
 |---|---|---|---|
 | 5-hour at 85% | Open no new workers | `common.quota.five_hour_stop_new_workers` | 85 |
 | 5-hour at 90% | All sessions first write State and commit | `common.quota.five_hour_checkpoint` | 90 |
-| After that (default) | No wrap-up; stop at 99%, resume after reset | `common.quota.five_hour_stop`, `common.quota.five_hour_mode` | 99; `run_to_stop` |
-| After that (user asked to wrap up) | Wrap up, take no new work | `common.quota.five_hour_mode` | `wrap_up` |
+| After that (default) | No finish-only; stop at 99%, resume after reset | `common.quota.five_hour_stop`, `common.quota.five_hour_mode` | 99; `run_to_stop` |
+| After that (user asked for finish-only) | Finish current work, take no new work; resumes after reset without a start word | Lead card Decisions line (rs-07); setting unchanged | |
 | 7-day at 80%, more than 24 hours to reset | New sessions use `strong` | `common.quota.seven_day_downgrade` | 80; 24 hours |
 | 7-day at 80%, only the last day left | Keep using `frontier` | Same as above | |
 | Quota unreadable, or reading not updated for over 15 minutes | At most 2 workers, noted in the reply | `common.quota.unknown_max_workers`, `common.quota.reading_stale_minutes` | 2; 15 |
@@ -90,9 +90,9 @@ Quota thresholds (current values; master in settings):
 
 ### rs-07
 - Stop = send no new requests; State was already written at rs-06. After reset, auto-continue and the stop gate take over (an-12 table, an-14).
-- If the user said pause or wrap up, per an-10: a reset does not count as start.
+- If the user said pause, per an-10: a reset does not count as start.
 - While waiting for reset, write it in Waiting (waiting for quota reset｜reset time).
-- When the user asks to wrap up: the lead writes it into the lead card's Decisions, valid only for the current period. Do not change setting `common.quota.five_hour_mode` (changing settings requires asking the user, au-06).
+- When the user asks for finish-only: the lead writes it into the lead card's Decisions, valid only for the current period. Do not change setting `common.quota.five_hour_mode` (changing settings requires asking the user, au-06).
 
 ### rs-08
 - "Reset still far off" = more than the hours in `common.quota.seven_day_downgrade` until the 7-day quota reset.

@@ -53,14 +53,16 @@ Current value (master in setting `common.reply.banned_words`):
 Reply skeleton (every reply to the user):
 ```
 HH:mm
-更正：<錯在哪；正確是什麼>（1–3 行；有錯才寫）
+Fix：<錯在哪；正確是什麼>（1–3 行；有錯才寫）
 <結論：做了什麼、現在的狀態>（1–3 行）
 <內容：依主題分小標>
-待決定
+Decide
 1. <題目>：<選項>；建議 <X>
-接下來：<不必等回覆就會做的事>
+Next：<不必等回覆就會做的事；沒有就寫「無」>
 ```
-- Omit empty sections; do not write "none".
+- Omit empty sections except Next; do not write "none".
+- The wrap-up word (收工詞) is the last section `Next`; with nothing pending write 「Next 無」.
+- Section names are English (Fix, Decide, Next); extra sections use Unverified, Cost, Note; no Chinese section names.
 - Scope of "correction" per cd-05.
 - Things you can decide yourself and that are reversible: do them per the recommendation, write them in conclusion or next, not in to decide (au-11).
 - Check `reply-shape` reads reply text saved by the program, checks the first-line format and line count, counts only (ex-16).
@@ -70,7 +72,7 @@ Passing example:
 ```
 14:32
 
-更正：backup 不是每天跑，是每週一 03:00。
+Fix：backup 不是每天跑，是每週一 03:00。
 
 報表頁改好，已在瀏覽器開。
 
@@ -78,10 +80,10 @@ Passing example:
 - 新增 7 日趨勢圖
 - 篩選條件寫進網址
 
-待決定
+Decide
 1. 舊報表頁：保留／刪除；建議 刪除
 
-接下來：補報表頁的測試
+Next：補報表頁的測試
 ```
 
 ### ex-07

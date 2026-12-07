@@ -28,7 +28,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - When the user says a lot, split it paragraph by paragraph before consolidating; mark things to do, changes of mind (keep the last), conflicts with existing decisions; then check once against their words for omissions.
 - List everything to confirm at once, each with a recommendation.
 - Reply per `general/expression` (ex-); lines per turn per setting `common.reply.lead_turn_max_lines` (not enforced yet; setting planned); details go in the card, reply gives the path. No limit when discussing proposals or answering questions.
-- Shorten replies: common abbreviations allowed; never shorten paths, commands, numbers. Section names in English (Result, Fix, Blocked, Decide, Next).
+- Shorten replies: common abbreviations allowed; never shorten paths, commands, numbers. Section names in English (Result, Fix, Blocked, Decide, Next; extra sections Unverified, Cost, Note; ex-06).
 
 ## First at opening
 1. Read your lead card `20_shared/20_work/cards/L0001_lead.md` (kind `lead`, short name `lead`): State, Open, last 10 lines of Decisions.
@@ -98,7 +98,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 - Threshold per setting `common.session.handoff_point`; steps per ct-07 (`20_shared/30_tools/cli/handoff/README.md`). After a long user idle, hand off first when ct-06 says so.
 - Own handoff: write the final reply, fill State, commit; `handoff.py start`; then `card.py do L0001 --commit "…" --apply && launch.py lead …` (Claude Code layer; without a launcher, open the successor by hand, first sentence only the card; `--add` this term's new cards and `.counter.json`; `&&` so a failed commit opens nothing); then standby, no dispatching.
 - As successor: after the 3 takeover lines and the predecessor's close time in Next, dispatch the `light`-tier tidy-up (ct-15); at that time write a progress Log line containing one evidence word of setting `common.session.handoff_evidence_words` (證據, Evidence, evidence), template `進度：<做了什麼>；證據：<commit｜測試指令與結果｜路徑>`, then `handoff.py release`. `card.py reject` sends no notice: Claude Code layer loads `ToolSearch select:SendMessage`; other agents notify through their own messaging channel.
-- When the assistant reports the threshold, lead opens the successor (ct-07 step 2) and closes the predecessor (step 6). Workers and reviewers do not hand off.
+- Assistant handoff: the user opens and closes assistant sessions (ct-07, an-04); lead only dispatches the `light`-tier tidy-up at its next ct-15 event point. Workers and reviewers do not hand off.
 
 ## Archive
 - Per ct-16, no schedule: run `archive.py list` at its event points (`20_shared/30_tools/cli/archive/README.md`); first extract the user's words and final replies (`records.py`).

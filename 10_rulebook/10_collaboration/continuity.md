@@ -83,7 +83,7 @@ The 6 items of State:
 
 ### ct-06
 - Handoff threshold per setting `common.session.handoff_point`, deadline per `common.session.handoff_deadline`; values per `python 20_shared/30_tools/cli/settings/settings.py get <id>`. `common.session.compact_fuse` see this file's 設定 section.
-- Workers and reviewers: `common.session.compact_window` 172000 × the role settings file's `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 87% = auto-compact at about 150k; the 200k `handoff_point` is never reached. After compacting, the SessionStart hook `compact_reread.py` reminds to reread the card (Goal, Done when, Scope, State).
+- Workers and reviewers: `common.session.compact_window` 172000 × the role settings file's `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 87% = auto-compact at about 150k; they have no handoff threshold (`handoff_point` lists only lead and sub-lead). After compacting, the SessionStart hook `compact_reread.py` reminds to reread the card (Goal, Done when, Scope, State).
 - Workers and reviewers never hand off (ct-07). If the card is not done after its first auto-compact and would need a second one, it reports `partial` per ex-18 with what is done and what is left; the lead opens a new card for the rest (wf-20 applies).
 - Basis: records of 45 workers and reviewers: handoff at 150k saves 5.4%, auto-compact saves 6.5%; each handoff costs the lead about 3 extra calls. Reviewer peak 97,483, never reaching the threshold.
 - After compacting, leads and sub-leads also record 1 lesson.

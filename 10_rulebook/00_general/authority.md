@@ -145,7 +145,7 @@ Blocking at a red line has 3 layers (Claude Code's implementation; other vendors
 - Irreversible or costly examples: data formats, things sent outside, spending money, deletes.
 
 ### au-13
-- Present = the user has a new message this turn; otherwise always treat as absent. Do not rely on declaring away to switch (au-03).
+- Present or away per an-06.
 - How to record in Open when the user is absent: 「到場驗證：<事情>；需要他做什麼」.
 
 ### 設定

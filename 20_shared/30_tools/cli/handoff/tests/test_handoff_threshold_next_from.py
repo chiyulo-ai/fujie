@@ -129,13 +129,24 @@ def test_d3_under_threshold_needs_reason(root, capsys):
     p = card(root)
     status(root, "s-old", 50000)
     before = p.read_bytes()
-    assert run(root, "start", str(p), "--to", "s-new", "--apply") == 1
+    assert run(root, "start", str(p), "--to", "s-new", "--role", "lead", "--apply") == 1
     o = capsys.readouterr().out
     assert "WARN" in o and "50,000" in o and "200,000" in o and "--reason" in o
     assert p.read_bytes() == before
-    assert run(root, "start", str(p), "--to", "s-new", "--reason", "卡已結，換人接下一張", "--apply") == 0
+    assert run(root, "start", str(p), "--to", "s-new", "--role", "lead", "--reason", "卡已結，換人接下一張",
+               "--apply") == 0
     texts = [t for _, t in C.log_lines(C.read_card(p))]
     assert any(t.startswith("未到門檻交棒：") and "卡已結，換人接下一張" in t for t in texts)
+
+
+def test_worker_has_no_threshold(root, capsys):
+    # a worker card below the old threshold needs no --reason and prints no WARN
+    p = card(root)
+    status(root, "s-old", 50000)
+    capsys.readouterr()
+    assert run(root, "start", str(p), "--to", "s-new", "--apply") == 0
+    o = capsys.readouterr().out
+    assert "--reason" not in o and "交棒門檻" not in o
 
 
 def test_d3_at_threshold_no_reason_needed(root, capsys):

@@ -30,7 +30,7 @@ This file stays for now; once the launcher supports it, the opening bundle is bu
 - Do not open sessions or subagents, do not change rulebook or settings.
 
 ## Handoff
-- Threshold per setting `common.session.handoff_point`. The assistant has no card: `00_context.md` in its folder plays the card (ct-07 Reference, no-card branch).
+- Threshold per setting `claude-code.limits.handoff_tokens` key `assistant` (`common.session.handoff_point` lists only lead and sub-lead). The assistant has no card: `00_context.md` in its folder plays the card (ct-07 Reference, no-card branch).
 - At the threshold: write the final reply; in the same response update `00_context.md` (current state, next step) and `10_log.md`; skip `handoff.py check`.
 - The final reply asks the user to open the successor (same role, first sentence only the path of `00_context.md`) and to close the old one after standby (ct-09). The lead does not open or close assistant sessions (an-04).
 

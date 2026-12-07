@@ -9,8 +9,7 @@
       "kind": "map",
       "value": {
         "lead": 170000,
-        "sub_lead": 170000,
-        "other": 200000
+        "sub_lead": 170000
       },
       "status": "applied",
       "implements": "",
@@ -25,12 +24,10 @@
         }
       ],
       "source": "維護者 2026-11-21；設計 final2 第 10 節；維護者 2026-11-23（lead 交棒 25–34 萬，內部卡）；維護者 2026-11-27（再降交棒門檻，內部卡）",
-      "note": "單位 token。lead、sub-lead、worker、reviewer 都已落實：hooks/common.py 的 handoff_tokens 依角色名讀本筆（sub-lead 取 sub_lead，worker、reviewer 取 other），launch.py 可開 sub-lead；claude-code.limits.handoff_tokens 是讀不到本筆時的後備。lead、sub-lead 170000（維護者 2026-11-27，內部卡；前值 lead 200000、sub-lead 250000）起交棒，最晚 common.session.handoff_deadline 前交出。自動 compact 的窗照 common.session.compact_window；狀態檔的 context_size 仍回 1000000（usage\\sessions\\lead5.status.json，2026-11-23 實讀），畫面的分母未查證；compact_fuse 是最後防線",
+      "note": "單位 token。只對 lead、sub-lead：hooks/common.py 的 handoff_tokens 依角色名讀本筆（sub-lead 取 sub_lead）；worker、reviewer 不交棒（ct-06、ct-07），handoff_tokens 回 None、hook 不提醒。assistant 讀不到本筆，照 claude-code.limits.handoff_tokens；launch.py 可開 sub-lead；claude-code.limits.handoff_tokens 是讀不到本筆時的後備。lead、sub-lead 170000（維護者 2026-11-27，內部卡；前值 lead 200000、sub-lead 250000）起交棒，最晚 common.session.handoff_deadline 前交出。自動 compact 的窗照 common.session.compact_window；狀態檔的 context_size 仍回 1000000（usage\\sessions\\lead5.status.json，2026-11-23 實讀），畫面的分母未查證；compact_fuse 是最後防線",
       "roles": [
         "lead",
-        "sub-lead",
-        "worker",
-        "reviewer"
+        "sub-lead"
       ]
     },
     {

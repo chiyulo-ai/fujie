@@ -279,7 +279,9 @@ def status_tokens(root: Path, session: str) -> int | None:
 
 def under_threshold(root: Path, old: str, role: str, reason: str) -> tuple[bool, str]:
     """Card L#### D3: (refuse, Log line). Below the handoff threshold start needs --reason; refuse=True means stop."""
-    key = role.replace("-", "_") if role in LEAD_ROLES else "other"
+    if role not in LEAD_ROLES:
+        return False, ""        # workers and reviewers have no handoff threshold (ct-06)
+    key = role.replace("-", "_")
     limit = handoff_limit(root, key)
     tokens = status_tokens(root, old)
     if tokens is None or not limit:
@@ -327,18 +329,19 @@ def read_next(root: Path, src: str) -> tuple[str | None, str]:
 
 
 def handoff_limit(root: Path, role: str) -> int:
-    """Handoff threshold for role; setting is a number or {"lead": n, "sub_lead": n, "other": n}; 0 = unknown."""
+    """Handoff threshold for role; setting is a number or {"lead": n, "sub_lead": n}; 0 = no threshold or unknown.
+    Workers and reviewers have no key: they auto-compact instead (ct-06)."""
     v = C.load_setting(root, HANDOFF_KEY, 0)
     try:
         if isinstance(v, dict):
-            v = v.get(role, v.get("other", 0))
+            v = v.get(role.replace("-", "_"), 0)
         return int(v or 0)
     except (TypeError, ValueError):
         return 0
 
 
 def prev_usage(root: Path, prev: str, projects: Path | None = None,
-               role: str = "other") -> tuple[str | None, str | None]:
+               role: str = "worker") -> tuple[str | None, str | None]:
     """(Log body, warning) for the predecessor's transcript usage; never raises."""
     mp = sessions_dir(root) / f"{prev}.json"
     if not mp.is_file():
@@ -737,7 +740,7 @@ def cmd_takeover(a, root: Path) -> int:
               f"下一步：{nxt}"]
     warn = None
     if prev != "無":
-        body, warn = prev_usage(root, prev, PROJECTS, "lead" if c["head"].get("kind") == "lead" else "other")
+        body, warn = prev_usage(root, prev, PROJECTS, successor_role(root, c, prev)[0])
         if body:
             bodies.append(body)
         elif warn:
