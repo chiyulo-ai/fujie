@@ -9,8 +9,8 @@ lead 卡與任務卡放這裡；專案卡是專案夾的 `card.md`。格式照�
 
 ## 建
 - 只用工具建：`python 20_shared\30_tools\cli\card\card.py new --kind lead|project|task --title <一句> [--name <短名>] [--project <專案夾>] [--rules a,b] [--tier strong/medium] [--drive auto|wait] --apply`
-- 號：機器字首＋4 位數（筆電 `L`、Linux 機 `X`）。字首讀 `10_rulebook\50_settings\machines\<機器>.json` 的 `card_prefix`；讀不到時 Windows 用 `L`、其餘用 `X`
-- 取號鎖 `.counter.json`，取「計數檔」與「現有卡號」較大者 +1；兩台各用自己的字首，不相撞
+- 號：角色字首＋4 位數（worker `W`、sub-lead `S`、lead `M`，設定 `common.card.role_prefix`）；舊卡 `L`、`X` 不改號
+- 取號鎖 `.counter.json`，取「計數檔所有值」與「現有卡號」最大者 +1，號碼跨字首全域連續；同時只在 1 台機器建卡
 - lead 卡短名以 `lead` 開頭；任務卡檔名 `<id>_<短名>.md`；短名不含空白與 `\ / : * ? " < > | [ ]`
 
 ## 改
@@ -31,7 +31,7 @@ lead 卡與任務卡放這裡；專案卡是專案夾的 `card.md`。格式照�
 | 檔 | 是什麼 |
 |---|---|
 | `_template.md` | 樣板；`card.py new` 讀它，`<id>` 等佔位字由工具填 |
-| `.counter.json` | 各字首最後用掉的號；只由 `card.py` 改 |
+| `.counter.json` | `seq` 為最後用掉的號（舊鍵 `L`、`X` 保留）；只由 `card.py` 改 |
 | `<id>_<短名>.md` | lead 卡、任務卡 |
 
 - 完成的卡不刪

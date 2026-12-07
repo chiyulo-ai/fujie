@@ -20,7 +20,7 @@ PROJECT_FORBIDDEN = ('autoMode', 'autoContinueAtUsageLimit', 'hooks', 'statusLin
 PINNED = ('10_rulebook/denylist.json', '20_shared/30_tools/cli/denylist/denylist.py',
           '20_shared/10_agents/claude-code/hooks/pay_guard.py', '20_shared/10_agents/claude-code/launch/launch.py')
 # Once project_exceptions exists, shared allow rules must not name a project folder or a scratch card folder.
-PROJECT_PATH_RE = re.compile(r'30_projects[/\\]|scratch[/\\]L\d', re.I)
+PROJECT_PATH_RE = re.compile(r'30_projects[/\\]|scratch[/\\][A-Z]\d', re.I)
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 EXCEPTION_ITEM_KEYS = ('id', 'roles', 'commands', 'source', 'card', 'review_after')
 # The Claude Code layer ships as a separate package laid over this one; check.py owns the installed test,

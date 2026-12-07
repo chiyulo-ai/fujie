@@ -105,8 +105,8 @@ def section(text, name):
     return body.strip('\n')
 
 
-PROVENANCE = re.compile(r'（[^（）]*(?:卡 L\d{4}|研究 \d{4}-\d{2}|使用者 \d{4}-\d{2}-\d{2})[^（）]*）'
-                        r'| ?\([^()]*(?:\bcard L\d{4}|\bresearch \d{4}-\d{2}|\buser \d{4}-\d{2}-\d{2})[^()]*\)')  # en
+PROVENANCE = re.compile(r'（[^（）]*(?:卡 [A-Z]\d{4}|研究 \d{4}-\d{2}|使用者 \d{4}-\d{2}-\d{2})[^（）]*）'
+                        r'| ?\([^()]*(?:\bcard [A-Z]\d{4}|\bresearch \d{4}-\d{2}|\buser \d{4}-\d{2}-\d{2})[^()]*\)')  # en
 
 
 def strip_provenance(text):

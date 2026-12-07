@@ -46,8 +46,8 @@ Hard-to-reverse designs: inventory scope first, then hold a council; councils mu
 - Things the user mentions in passing, not yet on a card: record in the lead card's Notes or to-do; the lead reads them once at takeover.
 - Things to tell the lead: write into the card's Log or Open, or send a cross-session message. `20_shared/20_work/inbox.md` is only the merge-back list for lessons and long-term decisions (gv-11), not an inbox.
 - The numbering tool takes a serial number and locks the file: several sessions creating cards at once do not collide. No hand-picked numbers, no hand-made files.
-- Each machine has its own prefix (setting `common.card.id_prefix`), so cards created on each do not collide.
-- Card numbers are only serial numbers, not indicating project or order.
+- The prefix shows the role that works the card (setting `common.card.role_prefix`): W worker, S sub-lead, M lead. Numbers form one sequence across all prefixes. Old cards keep their machine prefix (L, X) and number.
+- Card numbers are only serial numbers, not indicating project or order. Cards created on two machines before syncing can collide; create cards on one machine at a time.
 - Numbering format is checked together by `card-schema`.
 - wf-03 (cards only through the numbering tool) is retired and merged into this rule (2026-12-03).
 
@@ -56,7 +56,7 @@ Card format:
 ```markdown
 ---
 type: Card
-id: L0001                 # given by the numbering tool; prefix per machine
+id: W0001                 # given by the numbering tool; prefix per role
 title: <1 sentence>
 kind: task                # lead｜project｜task
 status: todo              # todo｜doing｜blocked｜review｜done

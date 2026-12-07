@@ -75,9 +75,10 @@ safe_delete.py <路徑> --reason "<一句>" --apply
 - 輸出 `[card] OK｜WARN｜FAIL …`。結束碼：0 成｜1 WARN、lint 不合格、或拒絕且未動檔（`state --field` 欄名不存在）｜1 也含參數錯、找不到卡、鎖不到（都未動檔）｜2 寫到一半失敗（do 卡已寫入但提交遭拒、dispatch／accept 中途停）。
 
 ## 取號
-- 字首：`10_rulebook/50_settings/machines/<機器>.json` 的條目 `machines.<機器>.card_prefix`；沒有就讀 `common.card.id_prefix` 的對照表；都讀不到：Windows `L`、其餘 `X`。
-- 機器：環境變數 `AI_MACHINE`；沒有就找條目 `<機器>.hostname` 等於主機名的子表；再沒有就 Windows 算 `laptop`、其餘算 `linux`。
-- 號＝max（`.counter.json` 該字首的值，現有卡號）＋1，4 位數補零。乾跑不動計數檔。
+- 字首依角色：`--kind lead` 且短名 `lead` 為 lead（`M`）；其他 lead 卡為 sub-lead（`S`）；task、project、check、`dispatch` 建的卡為 worker（`W`）。字母讀設定 `common.card.role_prefix`，讀不到或不是 1 個大寫字母就用預設。
+- 號全域 1 條：max（`.counter.json` 所有值，現有任何字首的卡號）＋1，4 位數補零，寫回 `seq`。舊的 `L`、`X` 鍵留著不動。乾跑不動計數檔。
+- 舊卡（`L`、`X`）不改號；工具同時認舊字首與新字首（`check/config.json` 的卡號樣式 `[LXWSM]`，改字母要一起改）。
+- 兩台機器同步前各自建卡會撞號；同時只在 1 台建卡。`machine_prefix()` 留著讀舊設定，取號不再用。
 - 取號鎖：對 `.counter.json` 本身加作業系統層的鎖（Windows `msvcrt.locking`、Linux `fcntl.flock`），原地改寫；持有的行程結束或被砍，鎖由系統放掉，不用 `.lock` 檔、不靠時間判斷過期。等不到 30 秒回 2。
 - 舊版留下的 `.counter.json.lock` 已不再使用，可搬進垃圾夾。
 

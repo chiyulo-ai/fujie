@@ -51,7 +51,7 @@ def test_new_dry_run_does_not_write(root, capsys):
 
 def test_new_task_and_lint_clean(root):
     p = new_task(root, extra=("--rules", "engineering/code,data/naming"))
-    prefix = "L" if card.os.name == "nt" else "X"
+    prefix = "W"
     assert p.name == f"{prefix}0001_t1.md"
     c = card.read_card(p)
     assert c["head"]["id"] == f"{prefix}0001"
@@ -60,17 +60,40 @@ def test_new_task_and_lint_clean(root):
     assert c["order"] == card.SECTIONS
     assert card.lint_card(p) == []
     counter = json.loads((card.cards_dir(root) / ".counter.json").read_text(encoding="utf-8"))
-    assert counter[prefix] == 1
+    assert counter["seq"] == 1
     p2 = new_task(root, name="t2")
     assert p2.name.startswith(f"{prefix}0002_")
 
 
-def test_machine_prefix_from_settings(root):
-    d = root / "10_rulebook" / "50_settings" / "machines"
-    d.mkdir(parents=True)
-    (d / "testbox.json").write_text(json.dumps({"card_prefix": "Q"}), encoding="utf-8")
-    p = new_task(root)
-    assert p.name.startswith("Q0001_")
+def test_role_prefix_defaults():
+    assert card.ROLE_PREFIX == {"worker": "W", "sub-lead": "S", "lead": "M"}
+    assert card.card_role("lead", "lead") == "lead"
+    assert card.card_role("lead", "lead-games") == "sub-lead"
+    for kind in ("task", "project", "check"):
+        assert card.card_role(kind, "x") == "worker"
+
+
+def test_new_prefix_by_role_and_global_number(root):
+    """One number sequence across roles; old machine-letter cards and counter keys are continued, not renumbered."""
+    (card.cards_dir(root) / "L0041_old.md").write_text("x", encoding="utf-8")
+    (card.cards_dir(root) / ".counter.json").write_text('{"L": 40, "X": 0}', encoding="utf-8")
+    assert run(root, "new", "--kind", "lead", "--title", "總 lead", "--short", "lead", "--apply") == 0
+    assert run(root, "new", "--kind", "lead", "--title", "s", "--short", "lead-games", "--apply") == 0
+    w = new_task(root)
+    names = sorted(p.name for p in card.cards_dir(root).glob("*.md"))
+    assert names == ["L0041_old.md", "M0042_lead.md", "S0043_lead-games.md", "W0044_t1.md"]
+    assert card.read_card(w)["head"]["id"] == "W0044"
+    data = json.loads((card.cards_dir(root) / ".counter.json").read_text(encoding="utf-8"))
+    assert data == {"L": 40, "X": 0, "seq": 44}
+
+
+def test_role_prefix_from_settings(root, monkeypatch):
+    monkeypatch.setattr(card, "load_setting",
+                        lambda r, k, d: {"worker": "Q", "lead": "bad"} if k == "common.card.role_prefix" else d)
+    assert card.role_prefix(root, "worker") == "Q"
+    assert card.role_prefix(root, "lead") == "M"  # invalid value falls back
+    assert card.role_prefix(root, "sub-lead") == "S"
+    assert new_task(root).name.startswith("Q0001_")
 
 
 def test_machine_prefix_from_settings_table(root, monkeypatch):
@@ -89,10 +112,9 @@ def test_machine_prefix_from_settings_table(root, monkeypatch):
 
 
 def test_counter_respects_existing_ids(root):
-    pre = card.machine_prefix(root)
-    (card.cards_dir(root) / f"{pre}0041_old.md").write_text("x", encoding="utf-8")
+    (card.cards_dir(root) / "W0041_old.md").write_text("x", encoding="utf-8")
     p = new_task(root)
-    assert p.name.startswith(f"{pre}0042_")
+    assert p.name.startswith("W0042_")
 
 
 def test_parallel_numbering_unique(root):
@@ -108,7 +130,7 @@ def test_parallel_numbering_unique(root):
     [t.join() for t in ts]
     assert not errs
     data = json.loads((card.cards_dir(root) / ".counter.json").read_text(encoding="utf-8"))
-    assert data["L"] == 8
+    assert data["seq"] == 8
 
 
 CHILD = r'''
@@ -117,7 +139,7 @@ sys.path.insert(0, sys.argv[1])
 import card
 from pathlib import Path
 orig = card.existing_max
-def slow(r, p):
+def slow(r, p=None):
     print("inside", flush=True)
     time.sleep(float(sys.argv[3]))
     return orig(r, p)
@@ -168,7 +190,7 @@ def test_parallel_processes_unique(root):
                            stdout=subprocess.PIPE, env=env) for _ in range(6)]
     ids = [p.communicate()[0].strip() for p in ps]
     assert sorted(ids) == [b"L%04d" % i for i in range(1, 7)]
-    assert json.loads((card.cards_dir(root) / ".counter.json").read_text(encoding="utf-8"))["L"] == 6
+    assert json.loads((card.cards_dir(root) / ".counter.json").read_text(encoding="utf-8"))["seq"] == 6
 
 
 def test_new_with_args_fills_sections(root):

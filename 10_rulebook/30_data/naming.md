@@ -76,10 +76,10 @@ Current file names carry no version; old versions live in git.
 - The old rule "JSON keys camelCase" is dropped: the OKF fields borrowed for front matter are snake_case, and one repo does not mix both.
 
 ### nm-10
-- Examples: `L0001_lead.md`, `L####_lead-travel.md`, `L####_rulebook-data.md`. id prefix L = laptop, X = Linux machine; lead card short names start with `lead`.
+- Examples: `M0001_lead.md`, `S####_lead-travel.md`, `W####_rulebook-data.md`. id prefix by role: W worker, S sub-lead, M lead; old cards keep L (laptop) or X (Linux). Lead card short names start with `lead`.
 - The Chinese title goes in the card's front matter `title`.
 - Card fields and status values follow the card format (collaboration volume). The session name format is set by the launcher.
-- Possible program check: file names in the card folder match `^[LX]\d{4}_[a-z0-9-]+\.md$` (templates excepted).
+- Possible program check: file names in the card folder match `^[LXWSM]\d{4}_[a-z0-9-]+\.md$` (templates excepted).
 
 ### nm-12
 - Glossary columns: standard term｜English｜meaning｜retired old terms.

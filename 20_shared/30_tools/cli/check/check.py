@@ -1401,7 +1401,7 @@ def check_card(ctx: Ctx, rel: str) -> list[str]:
     if fm.get("type", "Card") != "Card":
         errs.append(f"{rel}：type 應為 Card")
     if "id" in fm and not re.match(c["id_pattern"], fm["id"]):
-        errs.append(f"{rel}：id {fm['id'] or '（空）'} 格式不對（L0001、X####）")
+        errs.append(f"{rel}：id {fm['id'] or '（空）'} 格式不對（{c['id_pattern']}，例 W0931）")
     for k in ("kind", "status", "drive"):
         if k in fm and fm[k] not in c[k]:
             errs.append(f"{rel}：{k} 值 {fm[k] or '（空）'} 不在 {'｜'.join(c[k])}")

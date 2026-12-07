@@ -41,7 +41,7 @@ status: draft
 ## 4. CLI 工具裡和平台有關的地方
 | 檔 | 現況 | 改法 |
 |---|---|---|
-| `20_shared/30_tools/cli/card/card.py` 的 `machine_prefix` | 機器先看環境變數，再比對 `machines/<機器>.json` 的 `hostname`，都沒有時 Windows 算 `laptop`、其他算 `linux` | 建 `10_rulebook/50_settings/machines/<你的機器>.json`，填 `hostname` 與 `card_prefix`，不用改程式 |
+| `20_shared/30_tools/cli/card/card.py` 的 `role_prefix` | 卡號字首依角色（W、S、M），號碼全域 1 條，不分機器 | 多台機器都建卡時，同步前只在 1 台建；要換字母改 `common.card.role_prefix` 並同步 `check/config.json` 卡號樣式 |
 | `card.py` 的鎖檔 | Windows `msvcrt.locking`，其他 `fcntl` | 已有 `fcntl` 分支；跑測試確認 |
 | `session-stop/session_stop.py`、`watch/watch.py`（第 3 包） | 用 PowerShell `Get-CimInstance Win32_Process` 列行程、`taskkill /T /F` 關 | 非 Windows 分支用 `ps -axo pid,ppid,comm,args` 與 `os.killpg` |
 | `run-tests/run_tests.py` | `*.test.ps1` 用 `pwsh` 跑；Windows 用 `taskkill` 收子行程 | 沒有 `pwsh` 時跳過 `.test.ps1`（或裝 PowerShell）；非 Windows 已用 `start_new_session` |

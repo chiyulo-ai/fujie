@@ -591,9 +591,9 @@ def test_report_partial_fix_message(root):
 
 
 def test_report_partial_config_values():
-    assert CFG["report_first_line"] == "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?(?:done|partial|blocked|failed|unknown)(?:：|: ?)\\S"
+    assert CFG["report_first_line"] == "^\\d{2}:\\d{2} (?:[LXWSM]\\d{4} )?(?:done|partial|blocked|failed|unknown)(?:：|: ?)\\S"
     p = CFG["report_partial"]
-    assert p["first_line"] == "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?partial(?:：|: ?)"
+    assert p["first_line"] == "^\\d{2}:\\d{2} (?:[LXWSM]\\d{4} )?partial(?:：|: ?)"
     assert p["count"] == "\\d+ 項中完成 \\d+|\\d+ of \\d+ done"
 
 
@@ -1117,7 +1117,7 @@ def test_scratch_stale_config_fixed():
     assert s["cards_dir"] == "20_shared/20_work/cards"
     assert s["closed_status"] == ["done", "closed"]
     assert s["days_setting"] == "common.card.scratch_stale_days" and s["days"] == 7
-    assert s["card_dir_pattern"] == r"^([LX]\d{4})(?:[-_].*)?$" and s["date_dir_pattern"] == r"^\d{8}$"
+    assert s["card_dir_pattern"] == r"^([LXWSM]\d{4})(?:[-_].*)?$" and s["date_dir_pattern"] == r"^\d{8}$"
     assert "scratch-stale" not in CFG["precommit_checks"]
 
 

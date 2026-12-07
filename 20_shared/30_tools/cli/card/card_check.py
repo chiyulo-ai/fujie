@@ -27,9 +27,9 @@ TIER = "strong/medium"
 RUN_SEP = "；"
 # rule 4b (stop_gate reads `checks --json`) no longer asks for a check card when the problem is handled
 # Chinese and English labels both match
-WAIT_RE = re.compile(r"待使用者|等\s*L\d{4}|waiting on (?:user|L\d{4})", re.I)
+WAIT_RE = re.compile(r"待使用者|等\s*[A-Z]\d{4}|waiting on (?:user|[A-Z]\d{4})", re.I)
 # 「已轉 L#### 處理 L####」 hands the card to a sub-lead; L#### was still dispatched
-DISPOSE_RE = re.compile(r"處置|不另?開檢查卡|免開|轉給?\s*L\d{4}|\bresolved\b|no check card|handed to L\d{4}", re.I)
+DISPOSE_RE = re.compile(r"處置|不另?開檢查卡|免開|轉給?\s*[A-Z]\d{4}|\bresolved\b|no check card|handed to [A-Z]\d{4}", re.I)
 REJECT_LOG = ("退回：", "rejected:", "Rejected:")
 LOG_TIME_RE = re.compile(r"^\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})")
 REVIEW_DIR_REL = Path("20_shared") / "20_work" / "cards" / "reviews"

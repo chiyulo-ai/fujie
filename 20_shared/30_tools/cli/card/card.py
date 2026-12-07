@@ -948,7 +948,24 @@ def machine_prefix(root: Path) -> str:
     return p if isinstance(p, str) and re.fullmatch(r"[A-Z]", p) else fallback
 
 
-def existing_max(root: Path, prefix: str) -> int:
+ROLE_PREFIX = {"worker": "W", "sub-lead": "S", "lead": "M"}   # override: setting common.card.role_prefix
+
+
+def card_role(kind: str, name: str) -> str:
+    """lead card named exactly 'lead' is the main lead; other lead cards are sub-leads; everything else is worker."""
+    if kind == "lead":
+        return "lead" if name == "lead" else "sub-lead"
+    return "worker"
+
+
+def role_prefix(root: Path, role: str) -> str:
+    m = load_setting(root, "common.card.role_prefix", {})
+    p = m.get(role) if isinstance(m, dict) else None
+    return p if isinstance(p, str) and re.fullmatch(r"[A-Z]", p) else ROLE_PREFIX[role]
+
+
+def existing_max(root: Path, prefix: str | None = None) -> int:
+    """Highest card number; prefix None counts every letter (numbers are global across prefixes)."""
     m = 0
     for c in all_cards(root):
         cid = ""
@@ -957,9 +974,15 @@ def existing_max(root: Path, prefix: str) -> int:
         else:
             with contextlib.suppress(OSError, UnicodeDecodeError):
                 cid = str(read_card(c)["head"].get("id", ""))
-        if cid.startswith(prefix) and cid[1:].isdigit():
+        if ID_RE.match(cid) and (prefix is None or cid.startswith(prefix)):
             m = max(m, int(cid[1:]))
     return m
+
+
+def _counter_max(data: dict) -> int:
+    """Old counters keep one key per machine letter; the global number continues from the largest."""
+    vals = [int(v) for v in data.values() if isinstance(v, int) or (isinstance(v, str) and v.isdigit())]
+    return max(vals, default=0)
 
 
 LOCK_OFFSET = 1 << 30   # Windows: lock a byte far past the data so readers of .counter.json are not blocked
@@ -1008,7 +1031,7 @@ def take_id(root: Path, prefix: str, apply: bool, timeout: float = 30.0) -> str:
     counter = cards_dir(root) / ".counter.json"
     if not apply:
         data = _parse_counter(counter.read_bytes()) if counter.is_file() else {}
-        return f"{prefix}{max(int(data.get(prefix, 0) or 0), existing_max(root, prefix)) + 1:04d}"
+        return f"{prefix}{max(_counter_max(data), existing_max(root)) + 1:04d}"
     counter.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(counter, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
     try:
@@ -1021,8 +1044,8 @@ def take_id(root: Path, prefix: str, apply: bool, timeout: float = 30.0) -> str:
                     break
                 chunks.append(b)
             data = _parse_counter(b"".join(chunks))
-            n = max(int(data.get(prefix, 0) or 0), existing_max(root, prefix)) + 1
-            data[prefix] = n
+            n = max(_counter_max(data), existing_max(root)) + 1
+            data["seq"] = n
             out_b = (json.dumps(data, ensure_ascii=False) + "\n").encode("utf-8")
             os.lseek(fd, 0, 0)
             os.ftruncate(fd, 0)
@@ -1208,7 +1231,7 @@ def cmd_new(a, root: Path) -> int:
     if a.from_file:
         out("OK", f"讀檔 {Path(a.from_file).resolve()}")
     fill = collect_fill(a)
-    prefix = machine_prefix(root)
+    prefix = role_prefix(root, card_role(a.kind, "" if a.kind == "project" else name))
     cid = take_id(root, prefix, a.apply)
     if dest is None:
         dest = cards_dir(root) / f"{cid}_{name}.md"
@@ -1372,7 +1395,7 @@ SEARCH_LINE_CHARS = 120
 
 # only the return action line counts: 退回：…／退回（換人）：…／退回 L####：…, optionally after 1 actor word ("lead 退回：");
 # 「收件：退回後補齊」「退回項補完」「不退回」「退回未附審查（」 are not returns (L#### D6 b)
-RETURN_RE = re.compile(r"^(?:\S+ )?退回(?:[：:（(]|\s+L\d+)|^(?:(?!not\b)\S+ )?rejected\b", re.I)
+RETURN_RE = re.compile(r"^(?:\S+ )?退回(?:[：:（(]|\s+[A-Z]\d{4})|^(?:(?!not\b)\S+ )?rejected\b", re.I)
 REVIEWED_RE = re.compile(r"審完|收件|退回|\b(?:reviewed|accepted|rejected)\b", re.I)
 
 

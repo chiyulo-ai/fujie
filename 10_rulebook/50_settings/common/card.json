@@ -122,7 +122,31 @@
         }
       ],
       "source": "contract 第 7 節",
-      "note": "兩台各自建卡不相撞"
+      "note": "舊制：新卡改用 common.card.role_prefix；本筆只留給舊卡說明與 machine_prefix()，取號不再讀"
+    },
+    {
+      "id": "common.card.role_prefix",
+      "name": "Card ID prefix by role",
+      "kind": "map",
+      "value": {
+        "worker": "W",
+        "sub-lead": "S",
+        "lead": "M"
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/card/card.py",
+          "verify": "role_prefix()：kind lead 且短名 lead 為 lead，其餘 lead 卡為 sub-lead，其他 worker；號碼全域 1 條（.counter.json 的 seq）"
+        },
+        {
+          "at": "20_shared/30_tools/cli/check/config.json",
+          "verify": "id_pattern 等卡號樣式含新字母；改字母要一起改"
+        }
+      ],
+      "source": "使用者 2026-12-07 卡號依角色分前綴",
+      "note": "舊卡 L、X 不改號；M 不用 L 是因為舊 L 卡角色混雜，看字首會誤認成 lead"
     },
     {
       "id": "common.card.cards_dir",

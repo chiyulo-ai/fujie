@@ -526,7 +526,7 @@ def cmd_dispatch(a, root: Path) -> int:
             probs.append(str(e))
         title = a.title
         if not probs:
-            prefix = C.machine_prefix(root)
+            prefix = C.role_prefix(root, "worker")
             cid = C.take_id(root, prefix, False)
             dest = C.cards_dir(root) / f"{cid}_{name}.md"
             rules = [r.strip() for r in a.rules.split(",") if r.strip()]
@@ -580,7 +580,7 @@ def cmd_dispatch(a, root: Path) -> int:
     done: list[str] = []
     if not a.card:
         try:
-            cid = C.take_id(root, C.machine_prefix(root), True)
+            cid = C.take_id(root, C.role_prefix(root, "worker"), True)
             dest = C.cards_dir(root) / f"{cid}_{name}.md"
             text = C.fill_card(C.render_card(root, cid=cid, title=title, kind="task", drive="auto",
                                              tier=a.tier, rules=rules), fill)

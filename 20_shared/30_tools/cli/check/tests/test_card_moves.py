@@ -76,10 +76,10 @@ def test_config_values():
     assert cm["since"] == "2026-12-02 14:27"
     assert cm["lead_kind"] == "lead"
     assert cm["accept_log"] == "^收件（([^）]*)）"
-    assert cm["dispatch_log"] == "^派工（([LX]\\d{4})\\s"
+    assert cm["dispatch_log"] == "^派工（([LXWSM]\\d{4})\\s"
     assert cm["force_log"] == "^強制轉換 (\\S+?)→(\\S+?)（"
-    assert cm["lead_accept_log"] == "^收 ([LX]\\d{4})："
-    assert cm["lead_reject_log"] == "^退回 ([LX]\\d{4})："
+    assert cm["lead_accept_log"] == "^收 ([LXWSM]\\d{4})："
+    assert cm["lead_reject_log"] == "^退回 ([LXWSM]\\d{4})："
 
 
 def test_a_b_c_and_clean(root):

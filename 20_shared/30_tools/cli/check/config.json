@@ -199,7 +199,7 @@
       "_template",
       "reviews"
     ],
-    "id_pattern": "^[LX]\\d{4}$",
+    "id_pattern": "^[LXWSM]\\d{4}$",
     "kind": [
       "lead",
       "project",
@@ -252,16 +252,16 @@
     "lint_tool": "20_shared/30_tools/cli/card/card.py"
   },
   "settings_tables_prefix": "10_rulebook/50_settings/",
-  "report_first_line": "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?(?:done|partial|blocked|failed|unknown)(?:：|: ?)\\S",
+  "report_first_line": "^\\d{2}:\\d{2} (?:[LXWSM]\\d{4} )?(?:done|partial|blocked|failed|unknown)(?:：|: ?)\\S",
   "report_partial": {
     "_note": "report-format 的 partial 首行：首行 partial 時要含「N 項中完成 M」（ex-18），不含 FAIL",
-    "first_line": "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?partial(?:：|: ?)",
+    "first_line": "^\\d{2}:\\d{2} (?:[LXWSM]\\d{4} )?partial(?:：|: ?)",
     "count": "\\d+ 項中完成 \\d+|\\d+ of \\d+ done",
     "fix": "改成：HH:mm <卡號> partial：N 項中完成 M，<結果>"
   },
   "report_evidence": {
     "_note": "report-format 的證據行：首行 done 時，證據行或審查結果檔的「過」行要命中 patterns 其一（反引號內容、路徑、檔名、指令、commit hash）",
-    "done_first_line": "^\\d{2}:\\d{2} (?:[LX]\\d{4} )?done(?:：|: ?)",
+    "done_first_line": "^\\d{2}:\\d{2} (?:[LXWSM]\\d{4} )?done(?:：|: ?)",
     "evidence_line": "^(?:[-*]\\s+)?(?:證據|Evidence)[：:]\\s*",
     "pass_line": "^(?:[-*]\\s+)?(?:過|Pass)[：:]\\s*",
     "review_dir": "20_shared/20_work/cards/reviews/",
@@ -305,8 +305,8 @@
     "skip_kinds": ["lead", "project"],
     "id_placeholders": ["L<本卡卡號>", "L<本卡號>", "L<卡號>", "<本卡卡號>", "<本卡號>", "<卡號>", "L<this card id>", "<this card id>"],
     "writable_line": "(?i)^\\s*[-*]\\s*(?:可寫|可動|writable|write)\\s*[：:]",
-    "id_in_message": "(?<![A-Za-z0-9])([LX]\\d{4})(?!\\d)",
-    "card_file": "^20_shared/20_work/cards/([LX]\\d{4})_[^/]+\\.md$",
+    "id_in_message": "(?<![A-Za-z0-9])([LXWSM]\\d{4})(?!\\d)",
+    "card_file": "^20_shared/20_work/cards/([LXWSM]\\d{4})_[^/]+\\.md$",
     "exempt_prefixes": ["20_shared/20_work/cards/"]
   },
   "card_moves": {
@@ -314,10 +314,10 @@
     "since": "2026-12-02 14:27",
     "lead_kind": "lead",
     "accept_log": "^收件（([^）]*)）",
-    "dispatch_log": "^派工（([LX]\\d{4})\\s",
+    "dispatch_log": "^派工（([LXWSM]\\d{4})\\s",
     "force_log": "^強制轉換 (\\S+?)→(\\S+?)（",
-    "lead_accept_log": "^收 ([LX]\\d{4})：",
-    "lead_reject_log": "^退回 ([LX]\\d{4})："
+    "lead_accept_log": "^收 ([LXWSM]\\d{4})：",
+    "lead_reject_log": "^退回 ([LXWSM]\\d{4})："
   },
   "evidence_status": [
     "review",
@@ -562,7 +562,7 @@
     ],
     "days_setting": "common.card.scratch_stale_days",
     "days": 7,
-    "card_dir_pattern": "^([LX]\\d{4})(?:[-_].*)?$",
+    "card_dir_pattern": "^([LXWSM]\\d{4})(?:[-_].*)?$",
     "date_dir_pattern": "^\\d{8}$"
   },
   "precommit_checks": [
