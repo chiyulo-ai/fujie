@@ -434,6 +434,71 @@ def sections(lines: list[str], level: str = "## ") -> list[tuple[str, int, list[
 
 CHECKS: dict[str, Callable[[Ctx], Result]] = {}
 
+HINT_MARK = "改法："
+# One line per check, appended to a FAIL summary (also WARN turned FAIL by --strict) so an AI can fix it unaided.
+FIX_HINTS: dict[str, str] = {
+    "root-allowlist": "把列出的項移進對應的夾，或改設定 common.layout.root_allowlist（要 lead 同意）",
+    "autoload-files": "列出的指示檔改名或移出（內容併進規章或角色檔），.claude/skills、.claude/agents 移到 20_shared",
+    "filename-chars": "改名成只含 ASCII 英數字與 - _ .，再全倉找舊名改引用",
+    "text-encoding": "用編輯工具或程式另存成 UTF-8 無 BOM，行尾照原檔",
+    "md-frontmatter": "照細項補檔頭：type、title、status 填值，status 用值域內的值，deprecated 補 superseded_by",
+    "md-body": "# 標題留 1 個、不跳級，清單符號改成 -",
+    "path-sep": "倉內路徑的 \\ 改成 /",
+    "git-forbidden-files": "git rm --cached <檔> 移出追蹤，樣式補進 .gitignore；大檔改放倉外",
+    "rule-format": "照細項逐處改規章：檔頭、3 段標題、條號字首不重複、Brief／Core 字數條數、Reference 小標對到條號",
+    "rule-xref": "細項列的條號或 <卷>/<份> 改成存在的，或先建該條",
+    "settings-ref": "照細項把設定 id 改成設定表裡有的，或在設定表補該 id；再跑 settings.py check",
+    "origins": "在 10_rulebook/origins/<卷>.md 第 1 表給每個條號補 1 列、刪重複列",
+    "verified-stale": "審過列出的規章後更新審查標記",
+    "enforcement-registry": "在 10_rulebook/enforcement.json 補登記，或把登記的實作與測試路徑改成存在的",
+    "no-model-names": "具體型號改寫成等級名（strong、medium 等），型號只留在設定表",
+    "banned-words": "照細項把禁用詞換成設定 common.reply.banned_words 外的說法，一次改完",
+    "stale-paths": "舊路徑改成新路徑；真要保留的寫進 allow-old-path.txt",
+    "role-file": "補檔頭 type、tier、rules 與 用在、不用在、做事步驟 3 段；tier 只用 4 個等級名",
+    "role-registry": "在來源名冊給每個外來角色補 1 列，網址、commit、授權、狀態填值",
+    "scratch-stale": "lead 用 safe-delete 清列出的卡號夾",
+    "card-schema": "照細項改卡格式，改完跑 card.py lint <卡檔> 確認",
+    "report-format": "Result 首行改成 `HH:mm <卡號> <done｜partial｜blocked｜failed｜unknown>: <結果>`，partial 寫「N 項中完成 M」；用 card.py do <卡號> --result-from <檔> --apply",
+    "must-list": "使用者 Log 行標 M 號或〔無交辦〕，done 項補證據，有 target 的項做到 target × 比例",
+    "scope-write": "Scope 外的檔撤回提交，或請 lead 用 card.py scope 加可寫路徑",
+    "card-moves": "照 wf-02 轉換表改 status；收件與退回由派工的 lead 做",
+    "test-deletions": "還原刪掉的斷言或測試；確定要刪，把原因寫進 Result 的 Deviations",
+    "evidence": "Result 證據行補 commit hash、測試指令與通過數、或存在的交付路徑",
+    "handoff": "owner 填接手者名，且不同於 previous",
+    "decisions-append": "Decisions 舊行還原原文，修正寫成新的 1 行；搬舊行用 card.py trim",
+    "reply-shape": "回覆首行用系統給的 HH:mm，行數壓到設定上限內",
+    "launch-settings": "照細項在角色設定檔補不停頓那組鍵值（lead、sub-lead 另補開、關 session 的放行規則）",
+    "schedule": "排程照設定 common.schedule.registered 增刪，或把新排程登記進該設定（要使用者同意）",
+    "machine-rules": "在 50_machines/<機器>/rules.md 補用途、shell、路徑、電源、更新 5 個小節",
+    "ar-dep-direction": "共用的部分抽成元件放 20_shared，專案去引用它，不反向",
+    "co-header": "檔頭前 10 行補 用途、用法、結束碼 3 行",
+    "co-no-abs-path": "改成從檔案位置往上找 repo 根再接相對路徑，路徑常數集中 1 處",
+    "co-bat-ascii": ".bat、.cmd 只留 ASCII，非 ASCII 路徑在執行時算",
+    "te-no-real-path": "測試自建暫存夾（tmp_path），路徑用參數傳入",
+    "fe-no-external": "外部資源下載進倉內，改用相對路徑載入",
+    "be-loopback-only": "主機改成 127.0.0.1",
+    "settings-planned-used": "確認已落實後把該設定 status 改 applied",
+    "dl-pinned-deps": "每個依賴寫死版本：requirements 用 ==，package.json 去掉 ^ ~ * > < latest",
+    "dl-commit-msg": "首行改成 <類型>:<範圍>-<改了什麼>，例 fix:check-W0950 FAIL 附改法",
+    "denylist": "照細項改 10_rulebook/denylist.json 或各家權限設定讓兩邊一致，再跑 denylist.py check",
+    "bundles": "照細項刪減該組合超字數的段落，再跑 bundle.py <組合> --check",
+    "bundle-triggers": "該份規章加進 brief，或在 on_demand 寫觸發點（該檔或該卷資料夾）",
+    "source-card": "照細項補來源卡必填欄、更新原檔雜湊或檢查期，再跑 library.py check",
+    "library-index": "跑 library.py index --apply 重產 index.md",
+    "recheck-due": "回查後改寫或刪掉到期的日期",
+    "readme-drift": "同夾 README.md 補上用法、參數、結束碼的變動",
+}
+REGISTRY_HINT = "修好登記表：檔要在、是合法 JSON、頂層有 entries 陣列"
+CRASH_HINT = "用 --only <名> -v 重跑看錯誤；修不了記進卡的 Open 報 lead"
+
+
+def with_hint(r: Result) -> Result:
+    """Append the check's fix line to a FAIL summary unless the summary already carries one."""
+    if r.status != FAIL or HINT_MARK in r.summary:
+        return r
+    hint = FIX_HINTS.get(r.name)
+    return Result(r.name, r.status, f"{r.summary}；{HINT_MARK}{hint}", r.details) if hint else r
+
 
 def check(fn: Callable[[Ctx], Result]) -> Callable[[Ctx], Result]:
     """Register a check; its registry name is the function name with '_' -> '-'."""
@@ -1017,7 +1082,7 @@ def enforcement_registry(ctx: Ctx) -> Result:
     """規章的 guard、check 標記都有登記；登記的實作與測試存在；沒有條文引用的登記列 WARN。"""
     data, err = load_registry(ctx)
     if err:
-        return Result("enforcement-registry", FAIL, err)
+        return Result("enforcement-registry", FAIL, f"{err}；{HINT_MARK}{REGISTRY_HINT}")
     marks, bare = collect_markers(ctx)
     fails: list[str] = list(bare)
     warns: list[str] = []
@@ -2634,7 +2699,7 @@ def scan_secrets(root: Path, cfg: dict, paths: list[str]) -> int:
     """Run gitleaks on files, folders or stdin ("-") before sending them outside; no own scanner."""
     exe = shutil.which("gitleaks")
     if exe is None:
-        print(f"[{TOOL}] STOP 找不到 gitleaks（登記在 tools.external）；沒掃，不要送")
+        print(f"[{TOOL}] STOP 找不到 gitleaks（登記在 tools.external）；沒掃，不要送；{HINT_MARK}裝 gitleaks 並放進 PATH 後重跑")
         return 1  # co-04: refused before scanning anything
     conf = root / cfg["gitleaks_config"]
     base = [exe, "--no-banner", "--redact", "--exit-code", "1", "--log-level", "warn", "-v"]
@@ -2650,7 +2715,7 @@ def scan_secrets(root: Path, cfg: dict, paths: list[str]) -> int:
             p = p if p.is_absolute() else Path.cwd() / p
             print(f"[{TOOL}] OK 掃 {p}")
             if not p.exists():
-                print(f"[{TOOL}] FAIL 不存在：{p}")
+                print(f"[{TOOL}] FAIL 不存在：{p}；{HINT_MARK}改給存在的檔或夾，或用 - 從 stdin 送")
                 return 1
             r = subprocess.run([exe, "dir", *base[1:], str(p)], capture_output=True, timeout=300)
             label = str(p)
@@ -2662,7 +2727,7 @@ def scan_secrets(root: Path, cfg: dict, paths: list[str]) -> int:
                 if ln.strip().startswith(("Finding:", "RuleID:", "File:", "Line:")):
                     print(f"    {ln.strip()}")
         elif r.returncode != 0:
-            print(f"[{TOOL}] FAIL gitleaks 結束碼 {r.returncode}：{text.strip()[:200]}")
+            print(f"[{TOOL}] FAIL gitleaks 結束碼 {r.returncode}：{text.strip()[:200]}；{HINT_MARK}照錯誤訊息修參數或 gitleaks 安裝後重跑")
             return 2
     status = "WARN" if found else "OK"
     print(f"[{TOOL}] {status} 送外部前掃機密：{len(paths)} 項中 {found} 項有疑似機密")
@@ -2674,7 +2739,7 @@ def scan_secrets(root: Path, cfg: dict, paths: list[str]) -> int:
 def sync_registry(ctx: Ctx, apply: bool) -> int:
     data, err = load_registry(ctx)
     if err:
-        print(f"[{TOOL}] FAIL {err}")
+        print(f"[{TOOL}] FAIL {err}；{HINT_MARK}{REGISTRY_HINT}")
         return 1
     marks, bare = collect_markers(ctx)
     changed = 0
@@ -2756,20 +2821,20 @@ def main(argv: list[str] | None = None, root: Path | None = None, cfg: dict | No
         return 0
     root = root or find_root(HERE)
     if root is None:
-        print(f"[{TOOL}] FAIL 找不到根（同時有 10_rulebook 與 20_shared 的夾）")
+        print(f"[{TOOL}] FAIL 找不到根（同時有 10_rulebook 與 20_shared 的夾）；{HINT_MARK}在 repo 內的 check.py 執行，或確認這 2 個夾都在")
         return 1
     cfg = cfg or load_config()
     if a.secrets:
         return scan_secrets(root, cfg, a.secrets)
     names = [n.strip() for o in a.only for n in o.split(",") if n.strip()]
     if a.save_baseline and (names or a.files or a.precommit):
-        print(f"[{TOOL}] FAIL --save-baseline 只配全量跑（不給 --only、--precommit、檔）")
+        print(f"[{TOOL}] FAIL --save-baseline 只配全量跑；{HINT_MARK}拿掉 --only、--precommit 與檔名再跑")
         return 1
     if a.precommit:
         names = names or list(cfg["precommit_checks"])
     unknown = [n for n in names if n not in CHECKS]
     if unknown:
-        print(f"[{TOOL}] FAIL 沒有這項檢查：{'、'.join(unknown)}（--list 看全部）")
+        print(f"[{TOOL}] FAIL 沒有這項檢查：{'、'.join(unknown)}；{HINT_MARK}用 --list 列出的名字")
         return 1
     ctx = Ctx(root, cfg, rel_args(root, a.files) if a.files else None)
     ctx.projects = a.projects
@@ -2786,10 +2851,10 @@ def main(argv: list[str] | None = None, root: Path | None = None, cfg: dict | No
         try:
             r = CHECKS[n](ctx)
         except Exception as e:  # one broken check must not hide the rest
-            r = Result(n, FAIL, f"檢查本身出錯：{type(e).__name__}: {e}")
+            r = Result(n, FAIL, f"檢查本身出錯：{type(e).__name__}: {e}；{HINT_MARK}{CRASH_HINT}")
         if a.strict and r.status == WARN and r.name not in cfg.get("strict_keep_warn", []):
             r = Result(r.name, FAIL, "（strict）" + r.summary, r.details)
-        results.append(r)
+        results.append(with_hint(r))
     if not (names or a.files or a.precommit):
         results.append(warn_ratchet(ctx, results, a.save_baseline))
     counts = {s: sum(r.status == s for r in results) for s in (OK, WARN, FAIL, SKIP)}
