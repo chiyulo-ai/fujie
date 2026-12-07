@@ -34,6 +34,14 @@
         {
           "at": "20_shared/10_agents/claude-code/hooks/battery_watch.py",
           "verify": "load_cfg 讀成危險門檻 crit"
+        },
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/turn_line.py",
+          "verify": "load_limits() 讀成 battery_floor；用電池且電量 ≤ 本值，每回合那行加負載高（電量）"
+        },
+        {
+          "at": "20_shared/30_tools/cli/card/card_flow.py",
+          "verify": "battery_gate：用電池且電量 ≤ 本值，dispatch STOP"
         }
       ],
       "source": "原作者設定",

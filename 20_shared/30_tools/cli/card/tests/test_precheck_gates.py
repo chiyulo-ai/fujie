@@ -200,3 +200,96 @@ def test_unknown_readings_only_warn(root, lead, launcher, monkeypatch, capsys):
 def test_cpu_percent_reads_a_number():
     v = card_flow.cpu_percent()
     assert v is None or 0.0 <= v <= 100.0
+
+
+# ---------------------------------------------------------------- battery
+
+FLOOR_KEY = "machines.laptop.battery_floor"
+BAT = {"cpu_pct": 85, "cpu_pct_battery": 30, "battery_unplug_seconds": 120, "battery_charge_w_min": 40,
+       "battery_charge_skip_pct": 80}
+
+
+def power(ac, pct=60, unplug=None, net=None):
+    return {"ac": ac, "pct": pct, "unplug": unplug, "net": net}
+
+
+def test_battery_constants():
+    assert card_flow.LOAD_CPU_BATTERY_FIELD == "cpu_pct_battery"
+    assert card_flow.LOAD_BATTERY_FIELDS == ("cpu_pct_battery", "battery_unplug_seconds", "battery_charge_w_min",
+                                             "battery_charge_skip_pct")
+    assert card_flow.BATTERY_FLOOR_KEY == FLOOR_KEY
+
+
+@pytest.mark.parametrize("p,want", [
+    (None, ""), (power(1, net=60000), ""), (power(1, net=0), ""), (power(1, net=None), ""),
+    (power(1, net=30000), "充電 30.0W"), (power(1, net=40000), ""), (power(1, net=-2000), "充電 -2.0W"),
+    (power(0, unplug=60), ""), (power(0, unplug=120), "斷電 2 分"), (power(0, unplug=180), "斷電 3 分"),
+    (power(0, unplug=None), "斷電"),
+    # plugged in at skip_pct (80) % or more ignores the net charge
+    (power(1, 95, net=3500), ""), (power(1, 80, net=3500), ""), (power(1, 79, net=3500), "充電 3.5W"),
+    (power(1, 70, net=30000), "充電 30.0W"), (power(1, None, net=30000), "充電 30.0W"),
+    (power(0, 95, unplug=180), "斷電 3 分")])
+def test_on_battery(p, want):
+    assert card_flow.on_battery(p, 120, 40, 80) == want
+
+
+def test_event_age_reads_utc_and_ac_flag():
+    xml = ("<Event><System><TimeCreated SystemTime='2026-12-07T06:09:37.5760302Z'/></System><EventData>"
+           "<Data Name='AcOnline'>%s</Data></EventData></Event>")
+    at = card_flow.datetime(2026, 12, 7, 6, 9, 37, tzinfo=card_flow.timezone.utc).timestamp()
+    assert card_flow.event_age(xml % "false", at + 150) == 150
+    assert card_flow.event_age(xml % "true", at + 150) is None
+    assert card_flow.event_age("", at) is None
+
+
+@pytest.mark.parametrize("p,cpu,code,line", [
+    (power(1, net=60000), 35.0, 0, None),
+    (power(0, unplug=60), 35.0, 0, None),
+    (power(0, unplug=180), 35.0, 1, f"[card] STOP CPU 35% ≥ 30%（{LOAD_KEY}.cpu_pct_battery，用電池：斷電 3 分）"),
+    (power(1, net=30000), 35.0, 1, f"[card] STOP CPU 35% ≥ 30%（{LOAD_KEY}.cpu_pct_battery，用電池：充電 30.0W）"),
+    (power(0, pct=20, unplug=300), 10.0, 1, f"[card] STOP 用電池（斷電 5 分）電量 20% ≤ 20%（{FLOOR_KEY}）"),
+    (power(0, pct=21, unplug=300), 10.0, 0, None),
+    # plugged in at skip_pct or more
+    (power(1, pct=95, net=3500), 35.0, 0, None),
+    (power(1, pct=70, net=30000), 35.0, 1, f"[card] STOP CPU 35% ≥ 30%（{LOAD_KEY}.cpu_pct_battery，用電池：充電 30.0W）")])
+def test_dispatch_battery_gate(root, lead, launcher, monkeypatch, capsys, p, cpu, code, line):
+    settings(monkeypatch, {QUOTA_KEY: 85, LOAD_KEY: BAT, FLOOR_KEY: 20})
+    monkeypatch.setattr(card_flow, "CPU_READER", lambda: cpu)
+    monkeypatch.setattr(card_flow, "POWER_READER", lambda: p)
+    write_quota(root, five=10.0)
+    capsys.readouterr()
+    assert dispatch(root, launcher, "--apply") == code
+    o = capsys.readouterr().out
+    assert (line in o) if line else ("STOP" not in o and len(task_cards(root)) == 1)
+
+
+def test_battery_missing_keys_only_warn(root, lead, launcher, monkeypatch, capsys):
+    settings(monkeypatch, {QUOTA_KEY: 85, LOAD_KEY: {"cpu_pct": 85}, FLOOR_KEY: None})
+    monkeypatch.setattr(card_flow, "CPU_READER", lambda: 35.0)
+    monkeypatch.setattr(card_flow, "POWER_READER", lambda: power(0, pct=5, unplug=999))
+    write_quota(root, five=10.0)
+    capsys.readouterr()
+    assert dispatch(root, launcher, "--apply") == 0
+    o = capsys.readouterr().out
+    assert f"[card] WARN 設定表找不到 {LOAD_KEY} 的 cpu_pct_battery、battery_unplug_seconds、battery_charge_w_min、" \
+           "battery_charge_skip_pct" in o
+    settings(monkeypatch, {QUOTA_KEY: 85, LOAD_KEY: BAT, FLOOR_KEY: None})
+    monkeypatch.setattr(card_flow, "CPU_READER", lambda: 10.0)
+    capsys.readouterr()
+    assert dispatch(root, launcher, "--apply") == 0
+    assert f"[card] WARN 設定表找不到 {FLOOR_KEY}" in capsys.readouterr().out
+
+
+def test_unknown_charge_warns_and_counts_as_plugged(root, lead, launcher, monkeypatch, capsys):
+    settings(monkeypatch, {QUOTA_KEY: 85, LOAD_KEY: BAT, FLOOR_KEY: 20})
+    monkeypatch.setattr(card_flow, "CPU_READER", lambda: 35.0)
+    monkeypatch.setattr(card_flow, "POWER_READER", lambda: power(1, net=None))
+    write_quota(root, five=10.0)
+    capsys.readouterr()
+    assert dispatch(root, launcher, "--apply") == 0
+    assert "[card] WARN 充電功率讀不到，插電一律當插電" in capsys.readouterr().out
+
+
+def test_read_power_shape():
+    p = card_flow.read_power()
+    assert p is None or (p["ac"] in (0, 1) and (p["pct"] is None or 0 <= p["pct"] <= 100))

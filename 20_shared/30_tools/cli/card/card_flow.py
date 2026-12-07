@@ -16,7 +16,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import card as C
@@ -42,6 +42,14 @@ QUOTA_STOP_KEY = "common.quota.five_hour_stop_new_workers"
 LOAD_LIMITS_KEY = "claude-code.hooks.load_limits"
 LOAD_CPU_FIELD = "cpu_pct"
 CPU_SAMPLE_S = 0.1
+# on battery the CPU limit is LOAD_CPU_BATTERY_FIELD and battery % <= BATTERY_FLOOR_KEY stops
+LOAD_CPU_BATTERY_FIELD = "cpu_pct_battery"
+LOAD_BATTERY_FIELDS = (LOAD_CPU_BATTERY_FIELD, "battery_unplug_seconds", "battery_charge_w_min",
+                       "battery_charge_skip_pct")
+BATTERY_FLOOR_KEY = "machines.laptop.battery_floor"
+POWER_EVENT_QUERY = "*[System[Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=105)]]"
+CHARGE_PS = ("$b=Get-CimInstance -Namespace root\\wmi -ClassName BatteryStatus|Select-Object -First 1;"
+             "'{0},{1},{2}' -f [int]$b.Charging,$b.ChargeRate,$b.DischargeRate")
 # check.py items run on the card before accept writes anything
 ACCEPT_CHECKS = ("card-schema", "report-format")
 
@@ -398,13 +406,123 @@ def cpu_percent() -> float | None:
 CPU_READER = cpu_percent  # tests swap in a fixed reading
 
 
+# Power reading. Same rule as hooks/turn_line.py on_battery; kept as a copy for the same one-way
+# dependency reason as _cpu_times. Windows only; elsewhere, or with no battery, the reading is None (= plugged in).
+
+def _power_status():
+    """(ac 0/1, battery % or None) from GetSystemPowerStatus; None when unreadable, unknown or no battery."""
+    if os.name != "nt":
+        return None
+    import ctypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [("ac", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("pct", ctypes.c_ubyte),
+                    ("saver", ctypes.c_ubyte), ("life", ctypes.c_ulong), ("full", ctypes.c_ulong)]
+    s = Status()
+    if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(s)) or s.ac not in (0, 1) or s.flag & 128:
+        return None  # flag 128 = no battery, 255 = unknown
+    return s.ac, (None if s.pct == 255 else s.pct)
+
+
+def event_age(xml: str, now: float | None = None) -> float | None:
+    """Seconds since a Kernel-Power 105 event whose AcOnline is false; None otherwise. SystemTime in the XML is UTC."""
+    t = re.search(r"SystemTime=['\"](\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)", xml or "")
+    ac = re.search(r"Name=['\"]AcOnline['\"]>(\w+)<", xml or "")
+    if not t or not ac or ac.group(1).lower() != "false":
+        return None
+    at = datetime.strptime(t.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+    return max(0.0, (time.time() if now is None else now) - at)
+
+
+def _unplugged_seconds() -> float | None:
+    out = subprocess.run(["wevtutil", "qe", "System", "/q:" + POWER_EVENT_QUERY, "/c:1", "/rd:true", "/f:xml"],
+                         capture_output=True, timeout=5).stdout.decode("utf-8", "replace")
+    return event_age(out)
+
+
+def _charge_mw() -> float | None:
+    """Net battery charge in mW (WMI BatteryStatus, about 0.5-1.4 s; dispatch only, once per call)."""
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", CHARGE_PS],
+                         capture_output=True, timeout=8).stdout.decode("utf-8", "replace").strip()
+    charging, rate, drain = (int(x) for x in out.split(","))
+    return rate if charging else -drain
+
+
+def read_power() -> dict | None:
+    """{'ac', 'pct', 'unplug', 'net'}; None when there is no battery reading. A failed sub-read is None."""
+    try:
+        st = _power_status()
+    except Exception:  # noqa: BLE001  unreadable = no battery reading, never a crash
+        return None
+    if not st:
+        return None
+    ac, pct = st
+
+    def safe(fn):
+        try:
+            return fn()
+        except Exception:  # noqa: BLE001
+            return None
+    return {"ac": ac, "pct": pct, "unplug": safe(_unplugged_seconds) if ac == 0 else None,
+            "net": safe(_charge_mw) if ac == 1 else None}
+
+
+POWER_READER = read_power  # tests swap in a fixed reading
+
+
+def on_battery(power, unplug_s: float, charge_w: float, skip_pct: float) -> str:
+    """Reason text when the machine counts as on battery, else ''. Unplugged for unplug_s or more (an unknown length
+    counts), or plugged in with a net charge under charge_w; a net of 0 (full, idle) or unknown counts as plugged in.
+    Plugged in at skip_pct % or more counts as plugged in whatever the net (charging slows near full)."""
+    if not isinstance(power, dict):
+        return ""
+    if power.get("ac") == 0:
+        sec = power.get("unplug")
+        if not isinstance(sec, (int, float)):
+            return "斷電"
+        return f"斷電 {int(sec // 60)} 分" if sec >= unplug_s else ""
+    pct = power.get("pct")
+    if isinstance(pct, (int, float)) and pct >= skip_pct:
+        return ""
+    net = power.get("net")
+    if isinstance(net, (int, float)) and net != 0 and net < charge_w * 1000:
+        return f"充電 {net / 1000:.1f}W"
+    return ""
+
+
 def _num(v) -> float | None:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def battery_gate(root: Path, lim, stops: list[str], warns: list[str]) -> str:
+    """Reason text when on battery ('' otherwise); appends the battery-floor stop. Missing keys only warn."""
+    vals = {k: _num(lim.get(k)) if isinstance(lim, dict) else None for k in LOAD_BATTERY_FIELDS}
+    missing = [k for k, v in vals.items() if v is None]
+    if missing:
+        warns.append(f"設定表找不到 {LOAD_LIMITS_KEY} 的 {'、'.join(missing)}（或不是數字），不看電池")
+        return ""
+    power = POWER_READER()
+    if isinstance(power, dict) and power.get("ac") == 1 and power.get("net") is None:
+        warns.append("充電功率讀不到，插電一律當插電")
+    why = on_battery(power, vals["battery_unplug_seconds"], vals["battery_charge_w_min"],
+                     vals["battery_charge_skip_pct"])
+    if not why:
+        return ""
+    floor = _num(C.load_setting(root, BATTERY_FLOOR_KEY, None))
+    pct = power.get("pct")
+    if floor is None:
+        warns.append(f"設定表找不到 {BATTERY_FLOOR_KEY}（或不是數字），不看電量")
+    elif pct is None:
+        warns.append("電量讀不到，不看電量")
+    elif pct <= floor:
+        stops.append(f"用電池（{why}）電量 {pct}% ≤ {floor:g}%（{BATTERY_FLOOR_KEY}）：不開新 worker")
+    return why
 
 
 def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
     """(stops, warns): 5h quota >= setting QUOTA_STOP_KEY or CPU >= LOAD_LIMITS_KEY.cpu_pct stops a new worker
     (>= as in the setting note "CPU 使用率 ≥ cpu_pct", same as hooks/turn_line.py).
+    On battery (battery_gate) the CPU limit is cpu_pct_battery and battery % <= battery_floor also stops.
     A missing setting key or an unknown reading only warns; no threshold is hard-coded."""
     stops: list[str] = []
     warns: list[str] = []
@@ -428,15 +546,18 @@ def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
         except Exception as e:  # noqa: BLE001  a quota-reader problem only warns
             warns.append(f"5 小時額度讀取失敗（{type(e).__name__}），不看額度")
     lim = C.load_setting(root, LOAD_LIMITS_KEY, None)
-    cpu_lim = _num(lim.get(LOAD_CPU_FIELD)) if isinstance(lim, dict) else None
+    why = battery_gate(root, lim, stops, warns)
+    field = LOAD_CPU_BATTERY_FIELD if why else LOAD_CPU_FIELD
+    cpu_lim = _num(lim.get(field)) if isinstance(lim, dict) else None
     if cpu_lim is None:
-        warns.append(f"設定表找不到 {LOAD_LIMITS_KEY}.{LOAD_CPU_FIELD}（或不是數字），不看 CPU")
+        warns.append(f"設定表找不到 {LOAD_LIMITS_KEY}.{field}（或不是數字），不看 CPU")
     else:
         cpu = CPU_READER()
+        on = f"，用電池：{why}" if why else ""
         if cpu is None:
             warns.append("CPU 讀不到，不看 CPU")
         elif cpu >= cpu_lim:
-            stops.append(f"CPU {cpu:.0f}% ≥ {cpu_lim:g}%（{LOAD_LIMITS_KEY}.{LOAD_CPU_FIELD}）：不開新 worker")
+            stops.append(f"CPU {cpu:.0f}% ≥ {cpu_lim:g}%（{LOAD_LIMITS_KEY}.{field}{on}）：不開新 worker")
     return stops, warns
 
 
@@ -739,7 +860,7 @@ def _accept(a, root: Path) -> int:
         probs += vprobs
         if vlog:
             forced.append(vlog)
-        rv = "" if kind in C.FREE_KINDS else C.review_problem(root, cid)
+        rv ="" if kind in C.FREE_KINDS else C.review_problem(root, cid)
         if rv and not why_nr:
             probs += [rv, C.review_fix(cid)]
         elif rv:
