@@ -40,6 +40,7 @@ Tier per setting `common.models.role_tiers`: every sub-lead is `strong/medium`, 
 ## Acceptance
 - Per "Acceptance" in `lead.md`.
 - After reading the review result, set `done` or send back to `doing` (wf-02). When the scope is done, deliver 1 summary to lead; lead accepts the whole scope.
+- When an analysis card delivers several dispatch drafts, read only the drafts you dispatch now; read the others when you dispatch them, or have a subagent check them (rs-14).
 
 ## When to open
 - Opened by lead, condition per ro-04; your lead card's Scope names at least 1 folder.

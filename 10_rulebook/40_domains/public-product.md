@@ -29,7 +29,7 @@ Duties of products that other people use: licenses, personal data, accessibility
 - Not legal advice: each rule restates what the cited primary source says, checked 2026-12-02.
 - Keys, encryption in transit and at rest: data/secrets sc-02, sc-04, sc-06. Contrast and keyboard: engineering/frontend fe-09, fe-16.
 - Release packs (export, allowlist, LICENSE, README, CHANGELOG): engineering/delivery.
-- Not written yet: terms of service and arbitration, cookie banners (unverified); fake reviews, App Tracking Transparency, subscriptions, deceptive design, breach notice (no current product needs them). Add when a project needs them, after checking the primary source.
+- Not written yet: terms of service and arbitration, cookie banners (unverified); fake reviews, App Tracking Transparency, subscriptions, deceptive design, breach notice, consent boxes not pre-ticked, children's data and parental consent (no current product needs them). Add when a project needs them, after checking the primary source.
 
 ### pb-01
 | `audience` | Meaning | Applies |

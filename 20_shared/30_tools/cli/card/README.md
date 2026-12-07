@@ -46,7 +46,7 @@ card.py do <id> --status review --add <檔…> --commit "feat:x-…" --apply    
 card.py state L0001 --field Notes --from <UTF-8 檔> --apply                  # 長文或含 \ $；短句 --text
 card.py list --ready                                                          # 可開的 todo 卡（depends 都 done）
 card.py search "<字>"                                                         # 找舊決定、舊證據
-card.py dispatch --from <檔> --title "…" --short <kebab> --type builder [--apply]   # 不加 --apply＝乾跑；過門檻 STOP，越過 --force-quota "<理由>"
+card.py dispatch --from <檔> --title "…" --short <kebab> --type builder [--rules engineering/code,engineering/testing] [--apply]   # 不加 --apply＝乾跑；--rules 寫 `<卷>/<檔>`（卷名＝10_rulebook/ 子夾名去掉數字前綴）；過門檻 STOP，越過 --force-quota "<理由>"
 card.py show <id> --brief                                                     # 驗收先讀；審查 Pass 無待修：照 Evidence 驗證 && accept
 card.py accept <id> --verdict "D1–D5 過" --now "…" --next "…" [--add <檔…> --commit "…"] --apply
 card.py reject <id> --from-review [--new-worker] --apply                      # 原因取審查檔首行
