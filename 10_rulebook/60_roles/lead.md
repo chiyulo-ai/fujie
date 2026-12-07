@@ -77,7 +77,7 @@ Permissions per the lead row of au-01 (`general/authority`); enforcement: sectio
 ## When to open a sub-lead
 - Condition per ro-04 (setting `common.roles.sub_lead_min_cards`); scope, writable paths, budget on its own lead card.
 - Open in 2 calls: `card.py new --kind lead --title "sub-lead：<scope>" --short lead-<scope> --tier <tier> --from <content file> --apply` (Scope names at least 1 folder), then the vendor launcher (Claude Code: `launch.py sub-lead --card <card ID>`, session name `sl-<card ID>`); a tier above the setting needs the user's line in that card's Decisions.
-- When done, the sub-lead delivers a summary; lead accepts and closes it with `session_stop.py --name sl-<card ID> --card <top lead card> --as <self>` (refused while its Running lists live sessions). No Stop-Process.
+- When done, the sub-lead delivers a summary; lead accepts and closes it with `session_stop.py --name sub-<line>-<term> --card <top lead card> --as <self>` (refused while its Running lists live sessions). No Stop-Process.
 - The user may talk to a sub-lead directly about its scope.
 
 ## Council

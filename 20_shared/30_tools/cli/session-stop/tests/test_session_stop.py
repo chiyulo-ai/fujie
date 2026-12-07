@@ -291,12 +291,12 @@ def test_lead_closes_sub_lead(root, capsys):
 
 
 def test_lead_closes_short_named_sub_lead(root, capsys):
-    # launch.py names sub-leads sl-<card id>; same permit as the old sub-lead-<scope> form
+    # launch.py names sub-leads sub-<line>-<term>; same permit as the old sub-lead-<scope> form
     main = lead_card(root, "lead", "lead")
-    mkt = lead_card(root, "lead-mkt", "sl-L0300")
-    launch_card_rec(root, "sl-L0300", "sub-lead", mkt)
-    box = Box(LEAD_PROCS + [{"pid": 90, "ppid": 1, "name": "claude.exe", "cmd": "claude.exe -n sl-L0300"}])
-    assert S.stop(args("sl-L0300", main, "lead", True), root, box.lister, box.killer, self_pid=41) == 0
+    mkt = lead_card(root, "lead-mkt", "sub-mkt-1")
+    launch_card_rec(root, "sub-mkt-1", "sub-lead", mkt)
+    box = Box(LEAD_PROCS + [{"pid": 90, "ppid": 1, "name": "claude.exe", "cmd": "claude.exe -n sub-mkt-1"}])
+    assert S.stop(args("sub-mkt-1", main, "lead", True), root, box.lister, box.killer, self_pid=41) == 0
     assert box.killed == [90] and "lead 關 sub-lead" in capsys.readouterr().out
 
 

@@ -101,7 +101,7 @@ def add_parser(sub) -> None:
 
     s = sub.add_parser("send-review", help="送審 1 行：launch.py reviewer 之後在任務卡 Log 記 reviewer 名與結果檔路徑")
     s.add_argument("id")
-    s.add_argument("--reviewer", required=True, help="reviewer session 名，例 rv-L####")
+    s.add_argument("--reviewer", required=True, help="reviewer session 名，例 rev-L####")
     s.add_argument("--apply", action="store_true")
 
 
@@ -440,8 +440,8 @@ def dispatch_gate(root: Path) -> tuple[list[str], list[str]]:
 
 
 def reviewer_sessions(ss, procs: list[dict], cid: str) -> list[str]:
-    """Live sessions named rv-<cid>[-<n>] (launch.py reviewer names) or old reviewer-<cid>[-<n>], in process order."""
-    pat = re.compile(rf"(?:rv|reviewer)-{re.escape(cid)}(?:-\d+)?")
+    """Live sessions named rev-<cid>[-<n>] (launch.py reviewer names) or old reviewer-<cid>[-<n>], in process order."""
+    pat = re.compile(rf"(?:rev|reviewer)-{re.escape(cid)}(?:-\d+)?")
     names = [ss.session_name(p["cmd"]) for p in procs if ss.is_claude(p)]
     return list(dict.fromkeys(n for n in names if n and pat.fullmatch(n)))
 
@@ -775,7 +775,7 @@ def _accept(a, root: Path) -> int:
         procs = procs or ss.list_processes()
         found = reviewer_sessions(ss, procs, cid)
     except Exception as e:
-        C.out("WARN", f"列不出行程（{type(e).__name__}），不關 rv-{cid}；收件照做")
+        C.out("WARN", f"列不出行程（{type(e).__name__}），不關 rev-{cid}；收件照做")
     reviewers = []
     for name in [n for n in found if n != target]:
         rp, err = ss.pick(procs, name, os.getpid())

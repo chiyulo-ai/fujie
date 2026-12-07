@@ -1,4 +1,4 @@
-"""Card L#### D4 (a2-F09): accept also closes rv-<id>[-<n>] and old reviewer-<id>[-<n>], through session_stop's permit."""
+"""Card L#### D4 (a2-F09): accept also closes rev-<id>[-<n>] and old reviewer-<id>[-<n>], through session_stop's permit."""
 import json
 import sys
 from pathlib import Path
@@ -39,10 +39,10 @@ def test_accept_closes_reviewers(root, lead, launcher, ss, monkeypatch):
 
 
 def test_accept_closes_short_named_reviewers(root, lead, launcher, ss, monkeypatch):
-    t, cid, sess, fp = setup(root, lead, launcher, ss, monkeypatch, tag="rv")
+    t, cid, sess, fp = setup(root, lead, launcher, ss, monkeypatch, tag="rev")
     assert run(root, "accept", cid, "--verdict", "ok", "--apply") == 0
     assert fp.killed == [100, 200, 201]
-    assert card.log_lines(card.read_card(lead))[-1][1] == f"收 {cid}：ok；已關 {sess}、rv-{cid}、rv-{cid}-2"
+    assert card.log_lines(card.read_card(lead))[-1][1] == f"收 {cid}：ok；已關 {sess}、rev-{cid}、rev-{cid}-2"
 
 
 def test_reviewer_refused_only_warns(root, lead, launcher, ss, monkeypatch, capsys):

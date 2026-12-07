@@ -19,7 +19,7 @@ The lead runs `card.py dispatch`; it prints `[card] OK 已建卡；沒有啟動�
 ## 2. 送審 Send to review
 1. worker 把卡改 `review`、寫好 Result，用 1 行通知 lead；沒有跨 session 訊息工具時，由你把這行轉給 lead。
 2. 你手動開 reviewer session，第一句貼 reviewer 開場包，並寫明結果檔路徑 `20_shared/20_work/cards/reviews/L####.md`。
-3. lead 跑 `python 20_shared/30_tools/cli/card/card.py send-review L#### --reviewer rv-L#### --apply`。
+3. lead 跑 `python 20_shared/30_tools/cli/card/card.py send-review L#### --reviewer rev-L#### --apply`。
 - Log：任務卡「送審（reviewer-L####）：結果檔 20_shared/20_work/cards/reviews/L####.md」。
 
 The worker sets the card to `review` and sends the lead 1 line (relay it yourself if there is no messaging tool). Open the reviewer session by hand, then the lead runs `card.py send-review`.

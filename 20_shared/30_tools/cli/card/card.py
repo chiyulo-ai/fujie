@@ -71,7 +71,7 @@ USAGE_EXAMPLES = {
     "dispatch": 'python card.py dispatch --from 20_shared/20_work/scratch/x/content.md --title "…" --short kebab-name --type builder --apply',
     "accept": 'python card.py accept L#### --verdict "D1–D5 過" --apply',
     "reject": 'python card.py reject L#### --reason "…" --apply',
-    "send-review": "python card.py send-review L#### --reviewer rv-L#### --apply",
+    "send-review": "python card.py send-review L#### --reviewer rev-L#### --apply",
     "scope": "python card.py scope L#### --add-path 20_shared/30_tools/cli/x/ --apply",
     "must": "python card.py must L0001 --summary",
 }
