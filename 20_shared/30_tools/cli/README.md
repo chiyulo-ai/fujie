@@ -29,6 +29,7 @@ status: draft
 | `pdf-kit/` | PDF 判型、取字、合併、分割、表單、頁轉圖（pypdf、pypdfium2、Pillow） |
 | `usage/` | 開 1 個互動 `claude` 讀 `/usage` 畫面的用量，寫成 json 後關掉 |
 | `env-to-identity/` | 把環境變數裡的 AI 金鑰搬進帳密夾再刪環境變數（使用者自己跑） |
+| `rule-stats/` | 規則成效統計：各條號被 guard、stop gate、check 擋或失敗的次數，0 計數與疑似誤擋 |
 | `folder-review/` | 用 API 額度審全夾：組輸入包、遮罩、試算花費，`--apply` 才送 |
 | `lessons/` | 教訓統計：依 key 計次數、再犯、角色，產出報告 |
 | `office-com/` | 以本機 Excel、Word 的 COM 無視窗重算試算表、檢查 Word、追蹤修訂 |

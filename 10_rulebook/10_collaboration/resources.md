@@ -19,7 +19,7 @@ Near the threshold, work may go to another vendor's equivalent tier. Heavy readi
 - **rs-04** Before each dispatch, the lead checks the quota verdict and follows it.
 - **rs-05** 5-hour quota at setting `common.quota.five_hour_stop_new_workers`: open no new workers; running ones continue.
 - **rs-06** 5-hour quota at setting `common.quota.five_hour_checkpoint`: all sessions first write State and commit. 〔guard: stop-gate〕
-- **rs-07** No finish-only by default: stop at setting `common.quota.five_hour_stop`, resume after reset; finish-only for the current period only when the user asks, taking no new work; not a pause (an-10).
+- **rs-07** No finish-only by default: stop at setting `common.quota.five_hour_stop`, resume after reset; finish-only for the current period only when the user asks, taking no new work; not a pause (an-10). 〔guard: stop-gate〕
 - **rs-08** 7-day quota at setting `common.quota.seven_day_downgrade` with reset still far off: new sessions use `strong`, effort unchanged; running ones switch at their next handoff; with only the last day left, keep using `frontier`. Roles in the setting's `exempt_roles` (the lead) are not downgraded.
 - **rs-09** Quota unreadable or reading stale: workers at most setting `common.quota.unknown_max_workers`, noted in 1 line in the reply.
 - **rs-10** No fixed cap on concurrent workers; the quota verdict decides.

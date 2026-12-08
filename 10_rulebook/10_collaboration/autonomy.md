@@ -130,11 +130,11 @@ Each kind of stop, and who catches it:
 - Check `schedule`: schedules created by this system on this machine match the registered list.
 
 ### an-14
-Stop gate rules, judged in the order listed (4b, 9b, 9t, 8w are labels, not positions):
+Stop gate rules, judged in the order listed (4s, 4b, 9b, 9t, 8w are labels, not positions):
 1. The card owner is not this session → allow.
 2. Pause flag present → allow (an-10).
 3. `drive` is `wait` → allow.
-4. Quota at this period's limit (wrapping up, or setting `common.quota.five_hour_stop` reached) → allow if State is current.
+4. Quota at this period's limit (wrapping up, or setting `common.quota.five_hour_stop` reached) → allow if State is current; otherwise block once per period as 4s: write State, commit, then stop (rs-07).
 4b. lead, sub-lead: a card on the card's Running (or a card with `checked_by: pending`) reports partial, blocked, failed, and has no check card yet → block once, require opening a check card per wf-20. Decided by `card.py checks <lead card> --json`; blocks even if Waiting has a value.
 9b. lead, sub-lead card `blocked`, Next has an item that is neither blocked nor waiting, and either a card on Running has reported (review, done, blocked, failed) or Waiting is empty or expired → block once per Next and report set, require status back to `doing`.
 5. Waiting has a value (states what and until when), not expired, the awaited party still there → allow.

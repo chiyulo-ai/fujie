@@ -307,19 +307,25 @@ def done_problem(kind: str, new: str) -> str:
 NO_CLOSE_ROLES = ("worker", "reviewer", "baseline")
 
 
-def self_close_problem(kind: str, owner: str, via: str, cid: str) -> str:
-    """'' unless the caller is the card's own owner (AI_SESSION) or a worker-side AI_ROLE.
-    Guards against mistakes only: env values are self-reported, a lead's subagents inherit the lead's env,
-    and an empty env (user's own terminal, tests, check) passes."""
+def worker_side_caller(kind: str, owner: str) -> str:
+    """Why the caller may not close or cancel this task card ('' when it may): it is the card's own owner
+    (AI_SESSION) or a worker-side AI_ROLE. Guards against mistakes only: env values are self-reported,
+    a lead's subagents inherit the lead's env, and an empty env (user's own terminal, tests, check) passes."""
     if kind in FREE_KINDS:
         return ""
     sess = os.environ.get("AI_SESSION", "").strip()
     role = os.environ.get("AI_ROLE", "").strip()
     if sess and owner and sess == owner:
-        who = f"AI_SESSION={sess} 是這張卡的 owner"
-    elif role in NO_CLOSE_ROLES:
-        who = f"AI_ROLE={role}"
-    else:
+        return f"AI_SESSION={sess} 是這張卡的 owner"
+    if role in NO_CLOSE_ROLES:
+        return f"AI_ROLE={role}"
+    return ""
+
+
+def self_close_problem(kind: str, owner: str, via: str, cid: str) -> str:
+    """'' unless the caller is worker-side (worker_side_caller)."""
+    who = worker_side_caller(kind, owner)
+    if not who:
         return ""
     cmd = (f'card.py accept {cid} --verdict "<驗收 1 行>" --apply' if via == "accept"
            else f'card.py reject {cid} --reason "<原因>" --apply')
@@ -360,18 +366,10 @@ CANCEL_HELP = "--status cancel 的理由（必給）；寫進卡 Log"
 
 
 def cancel_role_problem(kind: str, cid: str, owner: str = "") -> str:
-    """'' unless the card's own owner (AI_SESSION) or a worker-side AI_ROLE cancels a task card:
-    cancelling is the dispatcher's call (W0961 review, W1016).
-    Mistake guard only, like self_close_problem: env is self-reported and an empty env passes."""
-    if kind in FREE_KINDS:
-        return ""
-    sess = os.environ.get("AI_SESSION", "").strip()
-    role = os.environ.get("AI_ROLE", "").strip()
-    if sess and owner and sess == owner:
-        who = f"AI_SESSION={sess} 是這張卡的 owner"
-    elif role in NO_CLOSE_ROLES:
-        who = f"AI_ROLE={role}"
-    else:
+    """'' unless the caller is worker-side (worker_side_caller): cancelling is the dispatcher's call
+    (W0961 review, W1016)."""
+    who = worker_side_caller(kind, owner)
+    if not who:
         return ""
     return f'--status cancel 只給派工者（{who}）：請派工者執行 card.py set {cid} --status cancel --reason "<理由>" --apply'
 

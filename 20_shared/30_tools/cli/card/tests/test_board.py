@@ -93,6 +93,16 @@ def test_condition_id_not_tracked():
         (["W0002"], []), (["W0003"], []), (["W0004"], [])]  # review D4: bare 後 is not a condition
 
 
+def test_condition_mark_anchored():
+    # W1056: 後開 counts only when no CJK char follows it; 之後開始做、後開會 are plain words
+    items = B.parse_checklist("- [ ] 1 之後開始｜W0005 之後開始做\n"
+                              "- [ ] 2 開會｜W0006 確認後開會\n"
+                              "- [ ] 3 句末｜W0940 收件後開。\n"
+                              "- [ ] 4 括號｜W0002 owner（W0940 收件後開）\n")
+    assert [(i["refs"], i["waits"]) for i in items] == [
+        (["W0005"], []), (["W0006"], []), ([], ["W0940"]), (["W0002"], ["W0940"])]
+
+
 def test_user_items_no_card(root):
     # W1029 ruling 4: user items carry no card id, flagged 無卡號 only
     (root / "u.md").write_text("## 待使用者\n- [ ] 公司線 5 平台本人查\n- [ ] GitHub 推送｜使用者\n", encoding="utf-8")

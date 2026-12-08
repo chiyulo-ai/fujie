@@ -1338,6 +1338,27 @@ def test_review_required_skips(root):
     assert run(root, "review-required", settings=REVIEW_SET).status == "SKIP"  # no git
 
 
+def test_review_required_uses_card_review_problem(root):
+    """W1056: with card.py at the lint_tool path the verdict comes from card.py review_problem,
+    which also refuses a placeholder first line that the fallback (non-empty) would pass."""
+    C = "20_shared/20_work/cards/"
+    tool = root / CFG["card"]["lint_tool"]
+    tool.parent.mkdir(parents=True)
+    tool.write_bytes((HERE.parents[1] / "card" / "card.py").read_bytes())
+    _git(root, "init", "-q")
+    _commit(root, "chore:cards-L0001 派工", {
+        C + "L0001_lead.md": _scoped("L0001", "doing", "`x`", "lead"),
+        C + "L0010_a.md": _scoped("L0010", "done", "`10_rulebook/`")})
+    _commit(root, "feat:rules-L0010 改規章", {"10_rulebook/00_general/authority.md": "1",
+                                            C + "reviews/L0010.md": "10:00 卡 L0010 審查：<結論>\n"})
+    c = ctx(root, settings=REVIEW_SET)
+    assert hasattr(check.load_card_module(c), "review_problem")
+    r = check.CHECKS["review-required"](c)
+    assert r.status == "FAIL" and "審查結果檔是佔位" in r.details[0], r.details
+    _commit(root, "docs:reviews-L0010 審過", {C + "reviews/L0010.md": "11:00 卡 L0010 審查：過\n"})
+    assert run(root, "review-required", settings=REVIEW_SET).status == "OK"
+
+
 def test_review_required_setting_fixed_values():
     """te-06: the shipped required_paths compared item by item."""
     real = HERE.parents[4] / "10_rulebook" / "50_settings" / "common" / "review.json"

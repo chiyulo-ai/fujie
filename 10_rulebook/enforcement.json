@@ -624,6 +624,19 @@
       "how": "禁止清單擋下建排程、服務、開機啟動項；執行登記過的註冊腳本也擋，只有 lead 卡 Decisions 有使用者當次同意行、排程名在 common.schedule.registered 時放行 1 次"
     },
     {
+      "name": "obscured-command",
+      "kind": "guard",
+      "rules": [
+        "au-04"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#obscured-command",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/10_agents/claude-code/hooks/tests/test_pay_guard.py",
+      "how": "pay_guard 的 obscured_check（不走 regex）：指令目標藏在變數、萬用字元、& $變數、Invoke-Expression、eval 後面，看不出是否碰紅線就擋；Bash 單引號內 awk 欄位 $N 不算"
+    },
+    {
       "name": "paid-guard",
       "kind": "guard",
       "rules": [
@@ -648,6 +661,7 @@
         "ex-07",
         "ex-18",
         "rs-06",
+        "rs-07",
         "wf-20"
       ],
       "impl": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
@@ -655,9 +669,9 @@
       "how": "收工閘門 hook：卡上還有 Next 就擋下回合結束；worker、reviewer 寫過卡而之後沒用 SendMessage 回報，擋 1 次",
       "subrules": {
         "0": "ex-18",
-        "0t": "ex-07",
         "0c": "an-07",
         "4b": "wf-20",
+        "4s": "rs-07",
         "6": "ct-07",
         "7": "rs-06",
         "8": "an-03",
@@ -665,7 +679,7 @@
         "9": "an-01",
         "9b": "an-03"
       },
-      "_subrules_note": "W1044 M2：stop_gate.log 第 5 欄由此表查；沒列的子規則（1、2、3、4、5、5p、9t、10）寫 -；<N>R 用 N 的條號"
+      "_subrules_note": "W1044 M2：stop_gate.log 第 5 欄由此表查；沒列的子規則（1、2、3、4、5、5p、9t、10）寫 -；<N>R 用 N 的條號；W1056：4s（額度到上限、State 未更新，rs-07）與 7（checkpoint，rs-06）分號，0t 移除（stop_gate.py 無此子規則）"
     },
     {
       "name": "report_route",

@@ -2,7 +2,7 @@
 Usage: python card.py board [<大事表.md>] [--format md|html|json] [--orphans] [--cards <卡夾>]  (default 20_shared/20_work/board.md)
 Exit codes: 0 printed | 1 checklist not found (nothing written)
 Checklist: `- [ ] <n> <事>｜<追蹤卡號> <owner>`; the tracked card is the card id after the last ｜, else any id in the text.
-An id in the last segment followed (before the next id) by 後開 (`｜W0940 …後開`) is a condition (waits), never the tracked card.
+An id in the last segment followed (before the next id) by 後開 with no CJK char after it (`｜W0940 …後開`) is a condition (waits), never the tracked card.
 """
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ DONE = {"done", "cancel"}  # closed statuses (card.CLOSED)
 ACTIVE = {"doing", "review", "blocked"}
 SEP = "｜"
 COND_MARK = "後開"  # `｜W0940 …後開`: the id is a precondition; bare 後 (後台、後端) is not
+# 後開 followed by a CJK char is a plain word (之後開始做、後開會), not the condition mark (W1056)
+COND_RE = re.compile(re.escape(COND_MARK) + r"(?![㐀-鿿])")
 BOARD_REL = "20_shared/20_work/board.md"  # fixed checklist (S0944 13:19 ruling 2)
 
 
@@ -65,7 +67,7 @@ def split_refs(owner: str, body: str) -> tuple:
     ms = list(CARD_RE.finditer(owner))
     for k, m in enumerate(ms):
         tail = owner[m.end():ms[k + 1].start() if k + 1 < len(ms) else len(owner)]
-        (waits if COND_MARK in tail else track).append(m.group(1))
+        (waits if COND_RE.search(tail) else track).append(m.group(1))
     if not track:
         track = [r for r in CARD_RE.findall(body) if r not in waits]
     return list(dict.fromkeys(track)), list(dict.fromkeys(waits))

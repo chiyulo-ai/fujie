@@ -2991,7 +2991,7 @@ def main(argv: list[str] | None = None, root: Path | None = None, cfg: dict | No
     counts = {s: sum(r.status == s for r in results) for s in (OK, WARN, FAIL, SKIP)}
     final = FAIL if counts[FAIL] else (WARN if counts[WARN] else OK)
     log_run(ctx, a, results, counts)
-    summary =f"共 {len(results)} 項：OK {counts[OK]}、WARN {counts[WARN]}、FAIL {counts[FAIL]}、SKIP {counts[SKIP]}"
+    summary = f"共 {len(results)} 項：OK {counts[OK]}、WARN {counts[WARN]}、FAIL {counts[FAIL]}、SKIP {counts[SKIP]}"
     if a.json:
         print(json.dumps({"results": [r.__dict__ for r in results], "status": final, "summary": summary},
                          ensure_ascii=False, indent=2))
