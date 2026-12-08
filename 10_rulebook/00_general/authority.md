@@ -14,11 +14,11 @@ Authority follows the role × action table. Red lines (spending money, sending o
 - **au-01** Authority follows the role × action table (Reference). Cells hold 3 values: do, ask, forbidden. Anything beyond your own row goes up; do not extend your own authority.
 - **au-02** Items marked "do" you decide and do yourself, and record in the card. Day or night, user present or not.
 - **au-03** "Ask" = write the question into To decide in the reply and into the card's Open, then do something else; do that one item only after the answer. Do not stop and wait.
-- **au-04** Red lines: spending money, sending or publishing outside, `git push`, irreversible deletes or edits, creating schedules, resident programs, or startup items, changing the Charter. Only with the user's consent for that instance. 〔guard: push〕〔guard: schedule-deny〕〔guard: paid-guard〕
+- **au-04** Red lines: spending money, sending or publishing outside, `git push`, irreversible deletes or edits, creating schedules, resident programs, or startup items, changing the Charter. Only with the user's consent for that instance. 〔guard: push〕〔guard: schedule-deny〕〔guard: paid-guard〕〔guard: obscured-command〕
 - **au-05** Consent for a red line is valid only for that one time and that one item; no batch authorization. The only exceptions are tools the user names in Reference. 〔guard: project-exceptions-edit〕〔check: project-exceptions〕
 - **au-06** Changing the rulebook, settings, hooks, check programs, or adding a top-level folder or a new area: ask the user; they may authorize in batch. Changing the Charter is a red line (au-04). 〔guard: protected-shell-write〕
 - **au-07** When blocked or at a red line: stop only that one item, record it in the card's Open, do something else. When the same action is blocked setting `common.autonomy.block_retry_limit` times, change approach; do not try again.
-- **au-08** In the credentials folder read only name tags and readme files, never the keys themselves; credential values do not go into conversations, cards, or commits. Details per `data/secrets`. 〔guard: identity-read〕
+- **au-08** In the credentials folder read only name tags and readme files, never the keys themselves; credential values do not go into conversations, cards, or commits. Details per `data/secrets`; blocking is registered on sc-03.
 - **au-09** Without the user naming it, do not touch: company area, personal area, archives, outside the folder. Useful items in archives may be copied out for use; the original stays. The assistant role's scope is the assistant folder in the personal area (au-01). 〔guard: outside-root-write〕
 - **au-10** Real-life matters and personal choices are the user's to decide; AI gives options and recommendations.
 - **au-11** Reversible choices: do per the recommendation first, explain in the reply. Irreversible ones: ask.
@@ -95,7 +95,7 @@ Blocking at a red line has 3 layers (Claude Code's implementation; other vendors
 | 3 | Auto-mode spending rule | Rule name; allowed when the user states that action explicitly in the conversation |
 
 - guard `push`: the deny list blocks `git push` by regex; aliases, `git send-pack`, `gh` and interpreter calls are not blocked (README known limits).
-- guard `identity-read`: see au-08; how it blocks per `data/secrets`.
+- guard `identity-read`: registered on sc-03 (au-08 and sc-14 refer to it); how it blocks per `data/secrets`.
 - guard `schedule-deny`: the deny list blocks commands that create schedules.
 - guard `paid-guard`: the paid-guard hook matches command strings against the paid-domain list.
 - Paths that charge without asking are closed first; list and method per rs-16.

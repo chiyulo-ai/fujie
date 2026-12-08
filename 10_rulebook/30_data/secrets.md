@@ -14,7 +14,7 @@ Personal data is not copied elsewhere. Scan for secrets before committing. On a 
 ## Core
 - **sc-01** Secret = key, token, account password, certificate private key, session cookie.
 - **sc-02** Secrets are stored only in `20_shared/40_identity/`; that folder's contents stay out of git. 〔guard: git-forbidden-files〕
-- **sc-03** In `40_identity/`, AI reads only `README.md`, `*名冊.md`, `*.label.md`; other files (key contents, personal data, browser data, unregistered files) are not read; the contents of `.credentials.json`, `.claude.json`, `.env`, `.env.*`, `*.secrets`, `.secrets*` are not read either. 〔guard: identity-read〕
+- **sc-03** In `40_identity/`, AI reads only `README.md`, `*名冊.md`, `*.label.md`; other files (key contents, personal data, browser data, unregistered files) are not read; the contents of `.credentials.json`, `.claude.json`, `.env`, `.env.*`, `*.secrets`, `.secrets*` are not read either. au-08 and sc-14 rely on this rule's guard. 〔guard: identity-read〕
 - **sc-04** Secret values are not printed, summarized, or written into cards, records, replies, commit messages, or logs; write only the path and group name.
 - **sc-05** Secrets are not sent to external AI or external services; relaying through a tool or packaging for upload is also forbidden.
 - **sc-06** Programs that need a secret read it themselves at run time; documents and code only write the path.
@@ -25,7 +25,7 @@ Personal data is not copied elsewhere. Scan for secrets before committing. On a 
 - **sc-11** Tests use only self-made fake secrets; scan exceptions are registered in `.gitleaks.toml` with reasons.
 - **sc-12** On a leak (in a commit, sent externally, printed into a conversation or log), report to the user at once to rotate the key; deleting files or rewriting history is not a remedy.
 - **sc-13** Personal data stays where it is; do not copy it into cards, records, or shared folders, or paste it into third-party AI and web services.
-- **sc-14** Each key has a label: same folder, file name is the key file name plus `.label.md`, stating name, purpose, vendor, fingerprint, created date, users; no value and no fragment of the value. AI may read and write labels; the user runs the command that computes the fingerprint. 〔guard: identity-read〕
+- **sc-14** Each key has a label: same folder, file name is the key file name plus `.label.md`, stating name, purpose, vendor, fingerprint, created date, users; no value and no fragment of the value. AI may read and write labels; the user runs the command that computes the fingerprint. Key files themselves are blocked per sc-03.
 
 ## Reference
 ### sc-01

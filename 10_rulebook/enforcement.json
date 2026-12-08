@@ -524,9 +524,7 @@
       "name": "identity-read",
       "kind": "guard",
       "rules": [
-        "au-08",
-        "sc-03",
-        "sc-14"
+        "sc-03"
       ],
       "impl": [
         "10_rulebook/denylist.json#identity-read",

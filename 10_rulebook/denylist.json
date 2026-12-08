@@ -22,11 +22,9 @@
       "aliases": [
         "identity-deny"
       ],
-      "name": "讀寫機密（機密夾只開 README.md、*名冊.md、*.label.md 可讀，README.md、*.label.md 可寫；其餘一律鎖，見 sc-03、sc-14）",
+      "name": "讀寫機密（機密夾只開 README.md、*名冊.md、*.label.md 可讀，README.md、*.label.md 可寫；其餘一律鎖，見 sc-03）",
       "rules": [
-        "sc-03",
-        "sc-14",
-        "au-08"
+        "sc-03"
       ],
       "scope": [
         "all"
