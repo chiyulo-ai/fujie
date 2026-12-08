@@ -180,7 +180,7 @@
             "PowerShell"
           ],
           "field": "command",
-          "regex": "(?im)(?:^|[;|&({]|\\bcmd(?:\\.exe)?\\s+/c)\\s*(?:Remove-Item|rm|ri|rd|rmdir|del|erase)(?=\\s|$)"
+          "regex": "(?im)(?:^|[;|&({]|\\bcmd(?:\\.exe)?\\s+/c)\\s*(?:Remove-Item|rm|ri|rd|rmdir|del|erase)(?=\\s|$)(?!\\s+(?:-(?:Path|LiteralPath)\\s+)?(?:\"env:[^\"\\n,]*\"|'env:[^'\\n,]*'|env:[^\\s,;|&\"']*)(?:\\s+-\\w+(?::\\S+|\\s+(?!-)[^\\s;|&,]+)?)*\\s*(?:$|[;|&}\\n]))"
         },
         {
           "tools": [
@@ -195,7 +195,7 @@
             "PowerShell"
           ],
           "field": "command",
-          "regex": "(?i)^(?![ \\t]*(?:python3?|py)(?:\\.exe)?[ \\t]+(?:-[IBEsu]+[ \\t]+)*(?:[A-Za-z0-9_.:\\\\/-]*[/\\\\])?(?:card|handoff)\\.py(?:[ \t][A-Za-z0-9 \\t\\-_./\\\\:,='\"、-〿㐀-䶿一-鿿！-～]*)?\\Z)[\\s\\S]*?\\bgit\\b[^\\n;|&]*\\b(?:clean\\b|rm\\s+-\\w*r|reset\\s+--hard)"
+          "regex": "(?i)^(?![ \\t]*(?:python3?|py)(?:\\.exe)?[ \\t]+(?:-[IBEsu]+[ \\t]+)*(?:[A-Za-z0-9_.:\\\\/-]*[/\\\\])?(?:card|handoff)\\.py(?:[ \t][A-Za-z0-9 \\t\\-_./\\\\:,='\"、-〿㐀-䶿一-鿿！-～]*)?\\Z)[\\s\\S]*?\\bgit\\b[^\\n;|&]*(?:(?<![\\w/\\\\.-])clean(?![\\w/\\\\.-])|(?<=\\bgit-)clean\\b|\\b(?:rm\\s+-\\w*r|reset\\s+--hard))"
         },
         {
           "tools": [
@@ -717,6 +717,19 @@
           "regex": "(?i)(?:\\b(?:Set-Content|Add-Content|Out-File|New-Item|Remove-Item|Rename-Item|Clear-Content|Tee-Object|tee|truncate|touch)\\b|\\bsed\\s+-i|>{1,2}|\\[(?:System\\.)?IO\\.File\\]::\\w*Write|\\bWriteAll\\w*|\\bgit\\b[^\\n;|&]*?\\b(?:checkout|restore|mv|rm|apply)\\b)[^\\n;|&]*?(?:10_rulebook|exceptions\\.json|30_tools[/\\\\]cli[/\\\\]denylist|10_agents)|\\b(?:Copy-Item|cp|Move-Item|mv|robocopy|xcopy)\\b[^\\n;|&]*\\s[\"\\']?[^\\s;|&\"\\']*(?:10_rulebook|exceptions\\.json|30_tools[/\\\\]cli[/\\\\]denylist|10_agents)[^\\s;|&\"\\']*[\"\\']?\\s*(?=$|[\\n;|&])"
         }
       ]
+    },
+    {
+      "id": "obscured-command",
+      "name": "指令目標藏在變數、萬用字元或動態呼叫後面，看不出是否碰紅線（判定在 pay_guard.py obscured_check，不走 regex；Bash 單引號內的 awk 欄位 $N 不算）",
+      "rules": [
+        "au-04"
+      ],
+      "scope": [
+        "all"
+      ],
+      "impl": "20_shared/10_agents/claude-code/hooks/pay_guard.py",
+      "hint": "改寫成字面指令：指令名、git 子指令不用變數組；不用 & $變數、& (...)、Invoke-Expression、eval。",
+      "guard": []
     },
     {
       "id": "session-open",
