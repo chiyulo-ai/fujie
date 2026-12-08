@@ -91,6 +91,30 @@ def test_cancel_refused_for_worker_roles(root, capsys, monkeypatch, via, role):
     assert p.read_bytes() == before
 
 
+@pytest.mark.parametrize("via", ["set", "do"])
+def test_cancel_refused_for_card_owner(root, capsys, monkeypatch, via):
+    # W1016: like self_close_problem, the card's own owner may not cancel it even without a worker AI_ROLE
+    p = task(root, "doing")
+    card.edit_card(p, lambda ct: ct.set_head("owner", "w-own"), True)
+    before = p.read_bytes()
+    capsys.readouterr()
+    monkeypatch.setenv("AI_ROLE", "lead")
+    monkeypatch.setenv("AI_SESSION", "w-own")
+    assert run(root, via, str(p), "--status", "cancel", "--reason", "x", "--apply") == 1
+    assert "--status cancel 只給派工者（AI_SESSION=w-own 是這張卡的 owner）" in capsys.readouterr().out
+    assert p.read_bytes() == before
+    monkeypatch.setenv("AI_SESSION", "lead9")
+    assert run(root, via, str(p), "--status", "cancel", "--reason", "x", "--apply") == 0
+    assert status(p) == "cancel"
+
+
+def test_cancel_role_problem_free_kinds(monkeypatch):
+    monkeypatch.setenv("AI_SESSION", "me")
+    assert card.cancel_role_problem("lead", "L1", "me") == ""
+    assert card.cancel_role_problem("task", "L1", "me").startswith("--status cancel 只給派工者（AI_SESSION=me")
+    assert card.cancel_role_problem("task", "L1", "") == ""
+
+
 @pytest.mark.parametrize("role", ["lead", "sub-lead", ""])
 def test_cancel_allowed_for_dispatchers(root, capsys, monkeypatch, role):
     p = task(root, "doing")

@@ -1870,9 +1870,12 @@ def status_changes(ctx: Ctx, since: str) -> dict[str, list[tuple[str, str, str]]
 
 
 def table_reach(mod, start: str) -> set[str]:
-    """Statuses reachable from start by set/do moves and reject (not accept): wf-02 rows other than review -> done."""
+    """Statuses reachable from start by set/do moves and reject (not accept): wf-02 rows other than review -> done.
+    Open statuses may go to blocked and cancel; closed ones (done, cancel; card.py CLOSED) go nowhere (S-1)."""
+    closed = set(getattr(mod, "CLOSED", ("done",)))
     edges = set(mod.SET_MOVES) | set(mod.FLOW_MOVES.get("reject", set()))
-    edges |= {(s, "blocked") for s in mod.STATUSES if s not in ("done", "blocked")}
+    edges |= {(s, t) for s in mod.STATUSES if s not in closed for t in ("blocked", "cancel")
+              if t in mod.STATUSES and t != s}
     seen, todo = {start}, [start]
     while todo:
         cur = todo.pop()

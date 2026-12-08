@@ -359,13 +359,21 @@ def force_line(old: str, new: str, via: str, reason: str) -> str:
 CANCEL_HELP = "--status cancel 的理由（必給）；寫進卡 Log"
 
 
-def cancel_role_problem(kind: str, cid: str) -> str:
-    """'' unless a worker-side AI_ROLE cancels a task card: cancelling is the dispatcher's call (W0961 review).
+def cancel_role_problem(kind: str, cid: str, owner: str = "") -> str:
+    """'' unless the card's own owner (AI_SESSION) or a worker-side AI_ROLE cancels a task card:
+    cancelling is the dispatcher's call (W0961 review, W1016).
     Mistake guard only, like self_close_problem: env is self-reported and an empty env passes."""
-    role = os.environ.get("AI_ROLE", "").strip()
-    if kind in FREE_KINDS or role not in NO_CLOSE_ROLES:
+    if kind in FREE_KINDS:
         return ""
-    return f'--status cancel 只給派工者（AI_ROLE={role}）：請派工者執行 card.py set {cid} --status cancel --reason "<理由>" --apply'
+    sess = os.environ.get("AI_SESSION", "").strip()
+    role = os.environ.get("AI_ROLE", "").strip()
+    if sess and owner and sess == owner:
+        who = f"AI_SESSION={sess} 是這張卡的 owner"
+    elif role in NO_CLOSE_ROLES:
+        who = f"AI_ROLE={role}"
+    else:
+        return ""
+    return f'--status cancel 只給派工者（{who}）：請派工者執行 card.py set {cid} --status cancel --reason "<理由>" --apply'
 
 
 def cancel_line(a, old: str, new: str | None, head: dict | None = None) -> str:
@@ -376,7 +384,7 @@ def cancel_line(a, old: str, new: str | None, head: dict | None = None) -> str:
             raise CardError("--reason 只配 --status cancel")
         return ""
     h = head or {}
-    if why := cancel_role_problem(h.get("kind", ""), h.get("id", "")):
+    if why := cancel_role_problem(h.get("kind", ""), h.get("id", ""), h.get("owner", "")):
         raise CardError(why)
     if v is None or not v.strip():
         raise CardError('--status cancel 要寫理由：--reason "<理由>"')

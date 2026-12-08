@@ -139,7 +139,7 @@ def test_fixed_values():
     assert WS.WORKER_MAX_USD == 5.0 and WS.BATCH_FACTOR == 0.5 and WS.EXPIRE_HOURS == 30
     assert WS.WORKER_DEFAULTS == {"enabled": False, "roles": ["worker", "reviewer"], "input_max_chars": 15000,
                                   "max_tokens": 4000}
-    assert WS.DONE_STATUSES == ("review", "done") and WS.LINES_PER_WORKER == 0
+    assert WS.DONE_STATUSES == ("review", "done", "cancel") and WS.LINES_PER_WORKER == 0
     src = Path(WS.__file__).read_text(encoding="utf-8")
     assert 'API_BASE = "https://api.anthropic.com/v1"' in src
     assert 'BATCH_REL = "20_shared/20_work/usage/clean-review/batches"' in src

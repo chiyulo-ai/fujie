@@ -23,7 +23,7 @@ lead 卡與任務卡放這裡；專案卡是專案夾的 `card.md`。格式照�
 ## 段與欄
 - 段：Goal、Done when、Scope、State、Decisions、Log、Result
 - State 6 項：Now、Next、Waiting（等什麼｜`until: 2026-11-22T03:00`）、Open（要使用者決定的事）、Running（在跑的 session、子代理）、Notes；15 行內
-- `status`：todo｜doing｜blocked｜review｜done。`drive`：auto｜wait
+- `status`：todo｜doing｜blocked｜review｜done｜cancel（cancel＝取消不做，同 done 是收尾狀態）。`drive`：auto｜wait
 - `owner`：負責的 session；`previous`：交棒待命中的前任
 - State 就是交接；交棒流程見 `20_shared\30_tools\cli\handoff\README.md`
 

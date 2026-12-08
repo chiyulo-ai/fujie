@@ -131,6 +131,22 @@ def test_clean_ok_and_old_log_ignored(root):
     assert res.status == "OK", res.details
 
 
+def test_cancel_moves(root):
+    # wf-02 S-1: an open status -> cancel is in the table; cancel is closed like done, leaving it needs --force
+    mod = check.load_card_module(check.Ctx(root, CFG))
+    assert "cancel" in check.table_reach(mod, "todo") and "cancel" in check.table_reach(mod, "blocked")
+    assert check.table_reach(mod, "cancel") == {"cancel"} and check.table_reach(mod, "done") == {"done"}
+    cancel_log = f"{T} 取消 todo→cancel：不做了"
+    commit(root, "chore:init", {C + "L0030_x.md": card("L0030", "todo", "w-L0030", (DISPATCH,)),
+                                C + "L0031_x.md": card("L0031", "cancel", "w-L0031", (DISPATCH,))})
+    commit(root, "chore:move", {C + "L0030_x.md": card("L0030", "cancel", "w-L0030", (DISPATCH, cancel_log)),
+                                C + "L0031_x.md": card("L0031", "blocked", "w-L0031", (DISPATCH,))})
+    res = run(root)
+    assert hits_for(res, "L0030") == []
+    got = hits_for(res, "L0031")
+    assert len(got) == 1 and got[0].endswith("cancel→blocked 不在轉換表、Log 沒有強制轉換"), got
+
+
 def test_skip_without_card_py(root):
     (root / CFG["card"]["lint_tool"]).unlink()
     assert run(root).status == "SKIP"

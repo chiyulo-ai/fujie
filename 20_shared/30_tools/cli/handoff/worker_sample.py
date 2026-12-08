@@ -24,7 +24,7 @@ WORKER_MAX_USD = 5.0  # per takeover, on top of the lead review's 1 USD (raised 
 BATCH_FACTOR = 0.5  # https://platform.claude.com/docs/en/about-claude/pricing#batch-processing (2026-11-24)
 WORKER_DEFAULTS = {"enabled": False, "roles": ["worker", "reviewer"], "input_max_chars": 15000, "max_tokens": 4000}
 # max_tokens 2000 -> 4000: all 18 reviews of batch lead<N> hit 2000; the setting value wins.
-DONE_STATUSES = ("review", "done")
+DONE_STATUSES = ("review", "done", "cancel")  # cancel: closed like done (card.py CLOSED, S-1)
 EXPIRE_HOURS = 30  # batches expire after 24 h; keep a margin before giving up on a pending file
 API_BASE = "https://api.anthropic.com/v1"
 BATCH_REL = "20_shared/20_work/usage/clean-review/batches"
@@ -72,7 +72,7 @@ def _card_status(root: Path, ref: str) -> str:
 
 def pick(root: Path, sessions_dir: Path, start: datetime, end: datetime, roles: list,
          projects: Path | None) -> list[dict]:
-    """All sessions with a role in `roles`, last prompt inside [start, end), card review/done; biggest ctx_sum first."""
+    """All sessions with a role in `roles`, last prompt inside [start, end), card review/done/cancel; biggest ctx_sum first."""
     found = []
     for mp in sorted(sessions_dir.glob("*.json")):
         if mp.name.endswith(".status.json"):
