@@ -1361,3 +1361,27 @@ def test_fe_no_innerhtml(root):
     assert [d.split(" ")[0] for d in r.details] == [T + "a/app.js:1", T + "a/app.js:6", T + "a/app.js:7",
                                                     T + "a/app.js:8", T + "a/p.html:1"]
     assert "fe-no-innerhtml" in check.FIX_HINTS
+
+
+# ---- run log (W1044 R1) ----
+def test_run_log_appends_one_line_per_run(root, capsys):
+    log = root / "20_shared/20_work/usage/check_runs.jsonl"
+    assert check.main(["--only", "root-allowlist,banned-words"], root=root) == 0
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+    rec = json.loads(lines[0])
+    assert set(rec) == {"ts", "mode", "checks", "counts", "files", "files_total"}
+    assert rec["mode"] == "partial" and rec["files"] is None
+    assert rec["checks"] == {"root-allowlist": "OK", "banned-words": rec["checks"]["banned-words"]}
+    assert set(rec["counts"]) == {"OK", "WARN", "FAIL", "SKIP"} and sum(rec["counts"].values()) == 2
+    check.main(["--only", "root-allowlist", str(root / "README.md")], root=root)
+    rec2 = json.loads(log.read_text(encoding="utf-8").splitlines()[1])
+    assert rec2["files"] == ["README.md"] and rec2["files_total"] == 1
+
+
+def test_run_log_skipped_for_list_and_without_setting(root):
+    log = root / "20_shared/20_work/usage/check_runs.jsonl"
+    assert check.main(["--list"], root=root) == 0
+    cfg = {k: v for k, v in CFG.items() if k != "run_log"}
+    check.main(["--only", "root-allowlist"], root=root, cfg=cfg)
+    assert not log.exists()

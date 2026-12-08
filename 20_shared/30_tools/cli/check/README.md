@@ -17,6 +17,7 @@ status: draft
 - `--save-baseline`：全量跑完把各項 WARN 細項數寫進 `warn-baseline.json`（`config.json` 的 `warn_baseline`）。全量跑（不給 `--only`、`--precommit`、檔）時自動多 1 項 `warn-ratchet`：有任一項 WARN 數比基準多列 WARN（只降不升，AB12）；沒有基準檔 SKIP。修好或確認後再 `--save-baseline`。
 - `--secrets <檔或夾或->...`：送外部前（web 類子代理的提示、要貼出去的檔）用 gitleaks 掃（`gitleaks dir`／`gitleaks stdin`，`--redact`，設定 `.gitleaks.toml`），不自寫掃描（PR15）。只做這件；查到印 WARN 與 RuleID、File、Line，結束碼 1；沒裝 gitleaks 或路徑不在結束碼 1、印 STOP（沒掃，不要送）；gitleaks 執行錯結束碼 2。例：`python check.py --secrets <要送出的檔>`。
 - 輸出：預設只印 WARN、FAIL 的項，每項 1 行 `[check] WARN｜FAIL <名>：<摘要>`；FAIL 的摘要結尾附 `；改法：<1 行>`（每項 1 句，定義在 check.py 的 `FIX_HINTS`；`--strict` 升成的 FAIL 也附，`--json` 的 summary 同），底下縮排列細項，WARN 只印這 1 行；最後 1 行總結 `[check] <OK｜WARN｜FAIL> 共 N 項：…`。`--verbose` 連 OK、SKIP 的項與 WARN 細項也印；`--only` 也印 WARN 細項。`--json` 不受影響。結束碼：0 沒有 FAIL｜1 有 FAIL，或參數錯、找不到根（未動檔）｜2 中途失敗。
+- 執行紀錄（W1044 R1）：每次跑完檢查 append 1 行 JSON 到 `20_shared/20_work/usage/check_runs.jsonl`（`config.json` 的 `run_log`；已在 `.gitignore`），欄位 `ts`、`mode`（full｜partial｜precommit｜commit-msg）、`checks`（各項狀態）、`counts`、`files`（觸發檔，最多 50 個；全夾為 null）、`files_total`。`--list`、`--secrets`、`--sync-registry` 不記；寫不進只在 stderr 印 WARN，結束碼不變。停記：刪 `config.json` 的 `run_log`。
 
 ## 清單與設定
 - 清單與門檻在 `config.json`。`*_setting` 欄指向設定 id（例：`common.layout.root_allowlist`、`common.git.max_file_mb`、`common.git.untracked_patterns`、`common.schedule.registered`），由 `cli/settings/settings.py` 的 `load_value` 讀；設定有值就用設定。單檔大小上限只讀設定。

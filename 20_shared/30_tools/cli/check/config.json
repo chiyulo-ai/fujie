@@ -819,6 +819,8 @@
   "_recheck_due_note": "PR9：未結案的卡裡「YYYY-MM-DD 回查」到期列 WARN；Decisions、Log 只加不改，不掃",
   "warn_baseline": "20_shared/30_tools/cli/check/warn-baseline.json",
   "_warn_baseline_note": "AB12：全量跑時各項 WARN 細項數比基準多就加 1 項 WARN warn-ratchet；--save-baseline 寫入現值",
+  "run_log": "20_shared/20_work/usage/check_runs.jsonl",
+  "_run_log_note": "W1044 R1：每次跑完 append 1 行 JSON（ts、mode、checks 各項狀態、counts、files 觸發檔）；--list、--secrets、--sync-registry 不記；寫不進只在 stderr 印 WARN，不影響結束碼",
   "gitleaks_config": ".gitleaks.toml",
   "warn_ratchet_skip": [
     "md-body",

@@ -2892,6 +2892,32 @@ def rel_args(root: Path, files: list[str]) -> list[str]:
     return out
 
 
+RUN_LOG_FILES_CAP = 50
+
+
+def log_run(ctx: Ctx, a, results: list[Result], counts: dict[str, int]) -> None:
+    """Append 1 JSON line per run (W1044 R1); a write failure goes to stderr only so stdout stays parseable."""
+    rel = ctx.cfg.get("run_log")
+    if not rel:
+        return
+    files = sorted(ctx.files) if ctx.files is not None else None
+    rec = {
+        "ts": datetime.now().isoformat(timespec="seconds"),
+        "mode": "precommit" if a.precommit else ("commit-msg" if a.commit_msg else ("full" if not (a.only or a.files or a.paths) else "partial")),
+        "checks": {r.name: r.status for r in results},
+        "counts": counts,
+        "files": files if files is None else files[:RUN_LOG_FILES_CAP],
+        "files_total": None if files is None else len(files),
+    }
+    p = ctx.root / rel
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError as e:
+        print(f"[{TOOL}] WARN 執行紀錄寫不進 {rel}：{e}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None, root: Path | None = None, cfg: dict | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -2964,7 +2990,8 @@ def main(argv: list[str] | None = None, root: Path | None = None, cfg: dict | No
         results.append(warn_ratchet(ctx, results, a.save_baseline))
     counts = {s: sum(r.status == s for r in results) for s in (OK, WARN, FAIL, SKIP)}
     final = FAIL if counts[FAIL] else (WARN if counts[WARN] else OK)
-    summary = f"共 {len(results)} 項：OK {counts[OK]}、WARN {counts[WARN]}、FAIL {counts[FAIL]}、SKIP {counts[SKIP]}"
+    log_run(ctx, a, results, counts)
+    summary =f"共 {len(results)} 項：OK {counts[OK]}、WARN {counts[WARN]}、FAIL {counts[FAIL]}、SKIP {counts[SKIP]}"
     if a.json:
         print(json.dumps({"results": [r.__dict__ for r in results], "status": final, "summary": summary},
                          ensure_ascii=False, indent=2))

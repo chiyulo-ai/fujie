@@ -17,6 +17,7 @@ SPEC.loader.exec_module(check)
 CFG = check.load_config()
 IDN = "40_" + "identity"  # composed so te-no-real-path does not flag fixture names
 BOM = b"\xef\xbb\xbf"
+RUN_LOG = "20_shared/20_work/usage/check_runs.jsonl"  # check.py appends here by design (W1044 R1)
 
 
 def w(root: Path, rel: str, data: bytes | str = "x\n") -> Path:
@@ -38,6 +39,7 @@ def root(tmp_path: Path) -> Path:
     for d in ("10_rulebook", "20_shared", "30_workspace", "90_archive"):
         (r / d).mkdir(parents=True)
     w(r, "README.md", "---\ntype: Readme\ntitle: t\nstatus: draft\n---\n")
+    w(r, ".gitignore", "20_shared/20_work/usage/\n")  # same as the real repo: check.py's run log (W1044)
     w(r, "10_rulebook/enforcement.json", json.dumps({"entries": []}))
     git(r, "init", "-q")
     git(r, "add", "-A")
@@ -51,7 +53,8 @@ def main(root: Path, *argv: str) -> int:
 
 def snapshot(root: Path) -> dict[str, tuple[int, bytes]]:
     return {p.relative_to(root).as_posix(): (p.stat().st_mtime_ns, p.read_bytes())
-            for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts}
+            for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts
+            and p.relative_to(root).as_posix() != RUN_LOG}
 
 
 def test_staged_bad_worktree_good_fails(root, capsys):
