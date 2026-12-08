@@ -643,11 +643,31 @@
       "kind": "guard",
       "rules": [
         "an-01",
+        "an-03",
+        "an-07",
+        "an-14",
+        "ct-07",
+        "ex-07",
+        "ex-18",
+        "rs-06",
         "wf-20"
       ],
       "impl": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
       "test": "20_shared/10_agents/claude-code/hooks/tests/test_stop_gate.py",
-      "how": "收工閘門 hook：卡上還有 Next 就擋下回合結束；worker、reviewer 寫過卡而之後沒用 SendMessage 回報，擋 1 次"
+      "how": "收工閘門 hook：卡上還有 Next 就擋下回合結束；worker、reviewer 寫過卡而之後沒用 SendMessage 回報，擋 1 次",
+      "subrules": {
+        "0": "ex-18",
+        "0t": "ex-07",
+        "0c": "an-07",
+        "4b": "wf-20",
+        "6": "ct-07",
+        "7": "rs-06",
+        "8": "an-03",
+        "8w": "an-14",
+        "9": "an-01",
+        "9b": "an-03"
+      },
+      "_subrules_note": "W1044 M2：stop_gate.log 第 5 欄由此表查；沒列的子規則（1、2、3、4、5、5p、9t、10）寫 -；<N>R 用 N 的條號"
     },
     {
       "name": "report_route",

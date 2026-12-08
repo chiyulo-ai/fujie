@@ -14,18 +14,18 @@ When a session is gone, the watch reopens it from the card; the watch only check
 
 ## Core
 - **an-01** If the card has Next, keep going; do not stop and wait. 〔guard: stop-gate〕
-- **an-03** When Next holds only blocked items or items for the user to decide: set the card status to `blocked`, then stop. No idle spinning.
+- **an-03** When Next holds only blocked items or items for the user to decide: set the card status to `blocked`, then stop. No idle spinning. 〔guard: stop-gate〕
 - **an-04** All roles (incl. the lead) carry the same no-pause settings via the launcher (Reference): actions that would prompt are denied directly, and the turn continues. Do not change the user's system-level settings. 〔check: launch-settings〕
 - **an-05** Blocked actions are logged by programs; workers record them in the card's Open, reviewers in the review result file (wf-10), then send 1 cross-session line to the dispatching lead or sub-lead (ex-18 format); the lead lists them once in the reply.
 - **an-06** Whether the user is present or away depends only on what they state; do not infer.
-- **an-07** Before the user leaves, the lead lists must-deliver and secondary items; once the user agrees, must-deliver items go into the Must section of the lead card, 1 item per line. 〔check: must-list〕
+- **an-07** Before the user leaves, the lead lists must-deliver and secondary items; once the user agrees, must-deliver items go into the Must section of the lead card, 1 item per line. 〔check: must-list〕 〔guard: stop-gate〕
 - **an-08** When the agreed work is done and the user is not back: must-deliver → secondary → to-do → checks and tidying. Extra work is recorded separately.
 - **an-09** When the user returns, give 1 summary: must-deliver per the Must section as "M of N done" with each item's evidence, how far secondary items got, what extra was done, and all to-decide items at once.
 - **an-10** When the user says pause: each session writes State, then stops; resume only when they say start. While paused, a quota reset does not count as start.
 - **an-11** When waiting for workers, background jobs, or quota reset, write it in Waiting and receive reports via cross-session messages; do not poll while waiting.
 - **an-12** When a session is gone, the watch reopens it from the card. The watch checks only 4 things (Reference): whether the process exists, how long since the last tool call (incl. a shorter threshold after the Waiting deadline), whether a worker's card is still todo after launch, and the lead card's deadline and wake interval; it does not judge progress, read conversations, or send notifications.
 - **an-13** Standing timed jobs use system schedules and are registered; do not rely on the AI remembering, nor on alarms within a session. System schedules are only those in setting `common.schedule.registered`. 〔check: schedule〕
-- **an-14** The stop gate judges by 14 rules in order (Reference): it reads the card and uses no model. Waiting for a card on Running that is still doing or todo is not blocked.
+- **an-14** The stop gate judges by 14 rules in order (Reference): it reads the card and uses no model. Waiting for a card on Running that is still doing or todo is not blocked. 〔guard: stop-gate〕
 - **an-15** Progress relies on cards and the gate, not on the user typing commands like `/goal`, `/loop`.
 - **an-16** Power loss, nobody logged in, account logged out: not handled.
 

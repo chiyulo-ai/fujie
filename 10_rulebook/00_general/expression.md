@@ -15,7 +15,7 @@ Taiwan usage (台灣用語), mixed Chinese and English (中英混用); pick the 
 - **ex-02** Minimal, neutral: no small talk, no judging the user, no filler particles (語助詞) or emoji. If the user is casual, still reply in plain professional language.
 - **ex-05** Do not use banned words; list per setting `common.reply.banned_words`. 〔check: banned-words〕
 - **ex-06** Replies to the user follow the skeleton; omit empty sections: first line `HH:mm` → correction → conclusion → content → to decide → next. 〔check: reply-shape〕
-- **ex-07** The first-line time uses only the system-given time; do not estimate or reuse the previous one.
+- **ex-07** The first-line time uses only the system-given time; do not estimate or reuse the previous one. 〔guard: stop-gate〕
 - **ex-08** To decide holds only what the user must decide, provide, or verify in person: numbered, 1 line per item, with options and a recommendation. List an item only the first time; do not relist if unchanged.
 - **ex-09** Do not wrap disagreements into a list the user must answer item by item (cd-06). Do not write "you need to do" or "I need to do".
 - **ex-10** Reply length per setting `common.reply.max_lines`; save longer output to a file and give the full path. List every question you need answered in the reply at once; do not make the user open a file.
@@ -25,7 +25,7 @@ Taiwan usage (台灣用語), mixed Chinese and English (中英混用); pick the 
 - **ex-15** After writing a deliverable document, run the check once, list all hits, fix them in one pass, no second round. Do not fix one hit at a time.
 - **ex-16** Do not rewrite conversation replies that break this part; only count them. If hits are many, change the fixed style block.
 - **ex-17** Every opening bundle except the leanest (Reference) and every dispatch card carries the fixed style block, per setting `common.reply.style_block`.
-- **ex-18** Reports between roles use the fixed format (Reference); write to the card first, then notify. 〔check: report-format〕
+- **ex-18** Reports between roles use the fixed format (Reference); write to the card first, then notify. 〔check: report-format〕 〔guard: stop-gate〕
 - **ex-19** When rebuilding or making big changes, state clearly how it differs from before.
 - **ex-20** 1 item per line.
 - **ex-21** Do not write process or reflections; write only results, basis, and to decide.
