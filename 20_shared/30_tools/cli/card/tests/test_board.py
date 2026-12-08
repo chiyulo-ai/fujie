@@ -1,4 +1,6 @@
-"""Card W0947 (S-8): card.py board — checklist × card status, read-only. Fixtures are built in tmp_path only."""
+"""Cards W0947 (S-8), W1029: card.py board — checklist × card status, read-only. Fixtures are built in tmp_path only.
+Usage: python -m pytest tests/test_board.py -q -p no:cacheprovider
+Exit: pytest exit codes."""
 import json
 import sys
 from pathlib import Path
@@ -73,7 +75,37 @@ def test_orphans(res):
 
 def test_constants():
     assert (B.DONE, B.ACTIVE, B.SEP) == ({"done", "cancel"}, {"doing", "review", "blocked"}, "｜")
-    assert B.DONE == set(card.CLOSED)
+    assert (B.COND_MARK, B.BOARD_REL) == ("後", "20_shared/20_work/board.md")
+    assert set(getattr(card, "CLOSED", ("done",))) <= B.DONE  # AI2 has no cancel status; fujie CLOSED = DONE
+
+
+def test_condition_id_not_tracked():
+    # W1029 (report §6): `｜W0940 …後開` is a precondition, not the tracked card
+    items = B.parse_checklist("- [ ] 8 個人站 L0823 恢復｜W0940 調高上限後開\n"
+                              "- [ ] 9 只等條件｜W0940 收件後開\n"
+                              "- [ ] 10 追蹤加條件｜W0002 owner，W0940 後開\n"
+                              "- [ ] 11 一般｜W0003 builder\n")
+    assert [(i["refs"], i["waits"]) for i in items] == [
+        (["L0823"], ["W0940"]), ([], ["W0940"]), (["W0002"], ["W0940"]), (["W0003"], [])]
+
+
+def test_user_items_no_card(root):
+    # W1029 ruling 4: user items carry no card id, flagged 無卡號 only
+    (root / "u.md").write_text("## 待使用者\n- [ ] 公司線 5 平台本人查\n- [ ] GitHub 推送｜使用者\n", encoding="utf-8")
+    res = B.build(root / "u.md", card.cards_dir(root), orphans=False)
+    assert [(i["refs"], i["flag"]) for i in res["items"]] == [([], "無卡號"), ([], "無卡號")]
+
+
+def test_cli_default_board(root, capsys):
+    # W1029 ruling 2: no argument reads the fixed checklist 20_shared/20_work/board.md
+    assert card.main(["--root", str(root), "board"]) == 1
+    assert "FAIL 找不到大事表" in capsys.readouterr().out
+    (root / B.BOARD_REL).write_text(PLAN, encoding="utf-8")
+    before = {p: p.stat().st_mtime_ns for p in root.rglob("*") if p.is_file()}
+    assert card.main(["--root", str(root), "board", "--format", "json"]) == 0
+    j = json.loads(capsys.readouterr().out)
+    assert (j["checklist"], j["done"], j["total"]) == ("20_shared/20_work/board.md", 3, 7)
+    assert {p: p.stat().st_mtime_ns for p in root.rglob("*") if p.is_file()} == before
 
 
 def test_cancel_counts_closed(root):

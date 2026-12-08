@@ -1,7 +1,8 @@
-"""card board: 大事表（GFM task list）× 卡狀態 → 進度表（md / html / json）；唯讀，只報落差不改檔。
-Usage: python card.py board <大事表.md> [--format md|html|json] [--orphans] [--cards <卡夾>]
-Exit: 0 printed | 1 checklist not found (nothing written)
+"""Purpose: card board — 大事表（GFM task list）× 卡狀態 → 進度表（md / html / json）；唯讀，只報落差不改檔。
+Usage: python card.py board [<大事表.md>] [--format md|html|json] [--orphans] [--cards <卡夾>]  (default 20_shared/20_work/board.md)
+Exit codes: 0 printed | 1 checklist not found (nothing written)
 Checklist: `- [ ] <n> <事>｜<追蹤卡號> <owner>`; the tracked card is the card id after the last ｜, else any id in the text.
+An id in the last segment followed later by 後 (`｜W0940 …後開`) is a condition (waits), never the tracked card.
 """
 from __future__ import annotations
 
@@ -19,11 +20,13 @@ CARD_RE = re.compile(r"(?<![A-Za-z0-9])([LMSWX]\d{4})(?![0-9])")
 DONE = {"done", "cancel"}  # closed statuses (card.CLOSED)
 ACTIVE = {"doing", "review", "blocked"}
 SEP = "｜"
+COND_MARK = "後"  # `｜W0940 …後開`: the id is a precondition, not the tracked card
+BOARD_REL = "20_shared/20_work/board.md"  # fixed checklist (S0944 13:19 ruling 2)
 
 
 def add_parser(sub) -> None:
     s = sub.add_parser("board", help="大事表 × 卡狀態 → 進度表（唯讀；報打勾與卡 status 的落差）")
-    s.add_argument("checklist", help="大事表 .md（GFM task list）")
+    s.add_argument("checklist", nargs="?", help=f"大事表 .md（GFM task list；預設 {BOARD_REL}）")
     s.add_argument("--format", choices=["md", "html", "json"], default="md")
     s.add_argument("--orphans", action="store_true", help="另列 doing/review/blocked 但大事表沒提到的卡")
     s.add_argument("--cards", help="卡夾（預設 20_shared/20_work/cards；只讀第 1 層）")
@@ -56,8 +59,20 @@ def read_cards(cards_dir: Path) -> dict:
     return res
 
 
+def split_refs(owner: str, body: str) -> tuple:
+    """(tracked ids, condition ids). Owner-segment ids win; else body ids minus conditions."""
+    track, waits = [], []
+    ms = list(CARD_RE.finditer(owner))
+    for k, m in enumerate(ms):
+        tail = owner[m.end():ms[k + 1].start() if k + 1 < len(ms) else len(owner)]
+        (waits if COND_MARK in tail else track).append(m.group(1))
+    if not track:
+        track = [r for r in CARD_RE.findall(body) if r not in waits]
+    return list(dict.fromkeys(track)), list(dict.fromkeys(waits))
+
+
 def parse_checklist(text: str) -> list:
-    """[{section, checked, num, text, owner, refs, line}]"""
+    """[{section, checked, num, text, owner, refs, waits, line}]"""
     items, section = [], ""
     for i, ln in enumerate(text.splitlines(), 1):
         if ln.startswith("## "):
@@ -72,9 +87,9 @@ def parse_checklist(text: str) -> list:
         if nm:
             body = body[nm.end():]
         owner = body.rsplit(SEP, 1)[1].strip() if SEP in body else ""
-        refs = CARD_RE.findall(owner) or CARD_RE.findall(body)
+        refs, waits = split_refs(owner, body)
         items.append({"section": section, "checked": m.group(1) != " ", "num": num, "text": body,
-                      "owner": owner, "refs": list(dict.fromkeys(refs)), "line": i})
+                      "owner": owner, "refs": refs, "waits": waits, "line": i})
     return items
 
 
@@ -173,7 +188,7 @@ def to_html(res: dict) -> str:
 
 
 def cmd_board(a, root: Path) -> int:
-    cl = Path(a.checklist)
+    cl = Path(a.checklist) if a.checklist else root / BOARD_REL
     if not cl.is_absolute():
         cl = (Path.cwd() / cl).resolve()
     if not cl.is_file():
