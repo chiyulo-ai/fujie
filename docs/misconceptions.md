@@ -72,9 +72,9 @@ status: draft
 - Versioned in git with a changelog, stable rule IDs, an origins log, and a merge-back list.
 
 ## 14. 任務卡沒有狀態轉換規則
-- 實際：`card.py` 定 5 個狀態（todo、doing、blocked、review、done）與允許的轉換；不在表內的轉換由 `check.py` 的 `card-moves` 事後列出。沒有 cancel 狀態。
-- 出處：`20_shared/30_tools/cli/card/card.py` 的 `STATUSES`、`SET_MOVES`；`card-moves` 見 `docs/REFERENCE.md`「已知限制」。
-- Cards have 5 states and a transition table; there is no cancel state.
+- 實際：`card.py` 定 6 個狀態（todo、doing、blocked、review、done、cancel）與允許的轉換；cancel 同 done 是收尾狀態，轉入必帶 `--reason`。不在表內的轉換由 `check.py` 的 `card-moves` 事後列出。
+- 出處：`20_shared/30_tools/cli/card/card.py` 的 `STATUSES`、`CLOSED`、`SET_MOVES`；`card-moves` 見 `docs/REFERENCE.md`「已知限制」。
+- Cards have 6 states, including cancel (closed like done, needs a reason), and a transition table.
 
 ## 15. 檔案沒有鎖，多個 AI 會互相覆寫
 - 實際：`card.py` 寫卡與提交時加檔案鎖（`file_lock`、`os_lock`）；多 session 提交走 `card.py do`（見第 9 條）。其他工具是否加鎖未驗。
