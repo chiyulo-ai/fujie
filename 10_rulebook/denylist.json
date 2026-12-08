@@ -568,6 +568,40 @@
       ]
     },
     {
+      "id": "archive-write",
+      "name": "改、搬、刪封存區 90_archive（要用就複製出來；lc-16）",
+      "rules": [
+        "lc-16"
+      ],
+      "scope": [
+        "all"
+      ],
+      "guard": [
+        {
+          "tools": [
+            "Write",
+            "Edit",
+            "NotebookEdit"
+          ],
+          "field": "file_path",
+          "kind": "paths",
+          "paths": [
+            "90_archive/"
+          ],
+          "hint": "90_archive 是封存區，不改不整理（lc-16）；要用就複製到工作區再改。"
+        },
+        {
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "field": "command",
+          "regex": "(?i)(?:\\b(?:Set-Content|Add-Content|Out-File|New-Item|Remove-Item|Rename-Item|Move-Item|Clear-Content|Tee-Object|tee|truncate|touch|mv|ren|rm|del)\\b|\\bsed\\s+-i|>{1,2}|\\[(?:System\\.)?IO\\.File\\]::\\w*Write|\\bWriteAll\\w*|\\bgit\\b[^\\n;|&]*?\\b(?:checkout|restore|mv|rm|apply)\\b)[^\\n;|&]*?90_archive|\\b(?:Copy-Item|cp|robocopy|xcopy)\\b[^\\n;|&]*\\s[\"\\']?[^\\s;|&\"\\']*90_archive[^\\s;|&\"\\']*[\"\\']?\\s*(?=$|[\\n;|&])",
+          "hint": "90_archive 是封存區，不改不整理（lc-16）；複製出來（Copy-Item、cp 從 90_archive 往外）可以。"
+        }
+      ]
+    },
+    {
       "id": "rulebook-edit",
       "name": "改規章、設定、hook",
       "rules": [

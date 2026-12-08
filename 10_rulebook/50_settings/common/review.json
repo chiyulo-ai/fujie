@@ -1,0 +1,34 @@
+{
+  "table": "common.review",
+  "title": "必審的判定",
+  "reviewed": "未審",
+  "entries": [
+    {
+      "id": "common.review.required_paths",
+      "name": "Paths whose change makes a card require review",
+      "kind": "map",
+      "value": {
+        "paths": [
+          "10_rulebook/",
+          "20_shared/10_agents/*/hooks/*",
+          "20_shared/10_agents/claude-code/launch/",
+          "20_shared/30_tools/cli/denylist/",
+          ".claude/settings.json"
+        ],
+        "except": [
+          "10_rulebook/80_library/"
+        ]
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/30_tools/cli/check/check.py",
+          "verify": "check.py --only review-required：review、done 的 task 卡的提交改到 paths（扣掉 except）而沒有 cards/reviews/<卡號>.md 審查結論，done 列 FAIL、review 列 WARN；讀不到本設定報 SKIP"
+        }
+      ],
+      "source": "W0960 盤點報告 wf-11 草案；W1017",
+      "note": "路徑寫法同 check.py path_match：結尾 / 是前綴，含 * 用 fnmatch（* 可跨 /）。10_rulebook/ 已含 denylist.json 與 50_settings；launcher 在 20_shared/10_agents/claude-code/launch/；except 照 denylist rulebook-edit 放行 80_library"
+    }
+  ]
+}

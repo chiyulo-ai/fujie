@@ -476,6 +476,8 @@ FIX_HINTS: dict[str, str] = {
     "co-bat-ascii": ".bat、.cmd 只留 ASCII，非 ASCII 路徑在執行時算",
     "te-no-real-path": "測試自建暫存夾（tmp_path），路徑用參數傳入",
     "fe-no-external": "外部資源下載進倉內，改用相對路徑載入",
+    "review-required": "card.py send-review <卡號> 開 reviewer，審過再 card.py accept",
+    "fe-no-innerhtml":"改 textContent，或 createElement 再 append；固定 HTML 改用 <template> 複製",
     "be-loopback-only": "主機改成 127.0.0.1",
     "settings-planned-used": "確認已落實後把該設定 status 改 applied",
     "dl-pinned-deps": "每個依賴寫死版本：requirements 用 ==，package.json 去掉 ^ ~ * > < latest",
@@ -1826,6 +1828,59 @@ def scope_write(ctx: Ctx) -> Result:
                   f"{bad}/{len(cards)} 張卡提交了 Scope 可寫外的檔，共 {len(hits)} 個{tail}", status=WARN)
 
 
+def review_missing(ctx: Ctx, cid: str, mod) -> str:
+    """'' when cards/reviews/<cid>.md exists with a real verdict as its first body line (card.py review_problem when loadable)."""
+    if mod is not None and hasattr(mod, "review_problem"):
+        return mod.review_problem(ctx.root, cid)
+    rel = f"{ctx.cfg['report_evidence']['review_dir']}{cid}.md"
+    text = ctx.text(rel)
+    if text is None:
+        return f"審查結果檔不在：{rel}"
+    first = next((ln.strip() for ln in body_after_front_matter(text) if ln.strip()), "")
+    return "" if first else f"審查結果檔是空的：{rel}"
+
+
+@check
+def review_required(ctx: Ctx) -> Result:
+    """task 卡的提交（歸屬同 scope-write）改到設定 common.review.required_paths 的路徑，要有 cards/reviews/<卡號>.md 且首行是審查結論；done 缺 FAIL，review 缺 WARN（wf-11）。"""
+    rr = ctx.setting("common.review.required_paths")
+    if not isinstance(rr, dict) or not rr.get("paths"):
+        return Result("review-required", SKIP, "讀不到設定 common.review.required_paths")
+    cards = []
+    leads = set()
+    for rel in card_files(ctx, scoped=False):
+        fm, _ = card_parts(ctx, rel)
+        if not fm.get("id"):
+            continue
+        if fm.get("kind") in ctx.cfg["scope_write"]["skip_kinds"]:
+            leads.add(fm["id"])
+        elif fm.get("kind") == "task" and fm.get("status") in ("review", "done"):
+            cards.append((fm["id"], fm["status"]))
+    if not cards:
+        return Result("review-required", OK, "沒有 review、done 的 task 卡")
+    commits = card_commit_files(ctx, leads)
+    if commits is None:
+        return Result("review-required", SKIP, "讀不到 git log")
+    mod = load_card_module(ctx)
+    fails: list[str] = []
+    warns: list[str] = []
+    need = 0
+    for cid, status in cards:
+        files = sorted({f for _, fs in commits.get(cid, []) for f in fs})
+        hit = next((f for f in files if path_match(f, rr["paths"]) and not path_match(f, rr.get("except", []))), None)
+        if not hit:
+            continue
+        need += 1
+        why = review_missing(ctx, cid, mod)
+        if why:
+            msg = f"{cid}（{status}）改到 {hit}，{why}；改法：card.py send-review {cid} 開 reviewer，審過再 card.py accept"
+            (fails if status == "done" else warns).append(msg)
+    ok = f"{len(cards)} 張 review、done 的 task 卡中 {need} 張改到必審路徑，都有審查結果"
+    if fails:
+        return Result("review-required", FAIL, f"{len(fails)} 張 done 的卡改到必審路徑沒審查結果", fails + warns)
+    return result("review-required", warns, ok, f"{len(warns)} 張 review 的卡改到必審路徑還沒審查結果", status=WARN)
+
+
 def load_card_module(ctx: Ctx):
     """card.py as a module, for its wf-02 tables (SET_MOVES, FLOW_MOVES, FREE_KINDS, STATUSES); None when absent."""
     p = ctx.root / ctx.cfg["card"]["lint_tool"]
@@ -2358,6 +2413,17 @@ def fe_no_external(ctx: Ctx) -> Result:
             re.compile(r"<link\b[^>]*\bhref\s*=\s*" + ext, re.I),
             re.compile(r"@import\s+(?:url\()?" + ext, re.I), re.compile(r"url\(\s*" + ext, re.I)]
     return regex_scan(ctx, "fe-no-external", files, pats, "外部載入")
+
+
+INNER_HTML = [re.compile(r"""\.(?:innerHTML|outerHTML)\s*\+?=(?!=)(?!\s*(['"`])\1\s*(?:;|$))"""),
+              re.compile(r"\binsertAdjacentHTML\s*\("), re.compile(r"\bdocument\.write(?:ln)?\s*\(")]
+
+
+@check
+def fe_no_innerhtml(ctx: Ctx) -> Result:
+    """.html、.htm、.js、.mjs（tests 除外）不把內容塞進 innerHTML、outerHTML、insertAdjacentHTML、document.write；清成空字串不算。首期只 WARN。"""
+    files = [r for r in eng_files(ctx, {".html", ".htm", ".js", ".mjs"}) if not in_tests(r)]
+    return regex_scan(ctx, "fe-no-innerhtml", files, INNER_HTML, "用 innerHTML 類寫法塞內容")
 
 
 @check

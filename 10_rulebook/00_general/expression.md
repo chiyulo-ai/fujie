@@ -21,7 +21,7 @@ Taiwan usage (台灣用語), mixed Chinese and English (中英混用); pick the 
 - **ex-10** Reply length per setting `common.reply.max_lines`; save longer output to a file and give the full path. List every question you need answered in the reply at once; do not make the user open a file.
 - **ex-11** To the user, do not write card IDs or session names; write the matter itself. Give full paths for files to open; commands to paste may be pasted directly, saying where to paste.
 - **ex-13** Text by default. When to make a page per `domains/report-page`.
-- **ex-14** No phone notifications or push; no pop-up reminders. A 1-line note in the conversation is fine.
+- **ex-14** No phone notifications or push; no pop-up reminders. A 1-line note in the conversation is fine. 〔guard: notify-schedule-tools〕
 - **ex-15** After writing a deliverable document, run the check once, list all hits, fix them in one pass, no second round. Do not fix one hit at a time.
 - **ex-16** Do not rewrite conversation replies that break this part; only count them. If hits are many, change the fixed style block.
 - **ex-17** Every opening bundle except the leanest (Reference) and every dispatch card carries the fixed style block, per setting `common.reply.style_block`.

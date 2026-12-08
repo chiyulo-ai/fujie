@@ -26,7 +26,7 @@ General matters are in the rulebook, single-project matters in the project defin
 - **pl-14** Project folders always have `README.md`, `definition.md`, `card.md`; the rest follows the structure in Reference, created only when needed.
 - **pl-15** The company area `30_workspace/10_company/` is exempt from structure rules; AI does not tidy or move things there on its own.
 - **pl-16** References to things in the repo use paths relative to the repo root, without drive letter or the repo root's folder name; the separator is `/` (history files in Reference). 〔check: stale-paths〕〔check: path-sep〕
-- **pl-17** Clearing scratch clears only scratch files this session created, using safe-delete.
+- **pl-17** Clearing scratch clears only scratch files this session created, using safe-delete. 〔check: scratch-stale〕
 
 ## Reference
 ### pl-01

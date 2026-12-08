@@ -81,7 +81,8 @@
       "name": "git-forbidden-files",
       "kind": "guard",
       "rules": [
-        "lc-10"
+        "lc-10",
+        "sc-02"
       ],
       "impl": [
         "20_shared/30_tools/cli/check/check.py#git-forbidden-files",
@@ -658,8 +659,7 @@
       ],
       "impl": "20_shared/30_tools/cli/check/check.py#scratch-stale",
       "test": "20_shared/30_tools/cli/check/tests/test_check.py",
-      "how": "scratch/<卡號>/ 的卡 done 或 closed 超過 N 天列 WARN。",
-      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+      "how": "scratch/<卡號>/ 的卡 done 或 closed 超過 N 天列 WARN。"
     },
     {
       "name": "test-deletions",
@@ -669,8 +669,7 @@
       ],
       "impl": "20_shared/30_tools/cli/check/check.py#test-deletions",
       "test": "20_shared/30_tools/cli/check/tests/test_check_n02.py",
-      "how": "review 卡的提交刪了 tests 斷言或測試列 WARN；reviewer 先跑它定位。",
-      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+      "how": "review 卡的提交刪了 tests 斷言或測試列 WARN；reviewer 先跑它定位。"
     },
     {
       "name": "bundle-triggers",
@@ -691,8 +690,7 @@
       ],
       "impl": "20_shared/30_tools/cli/check/check.py#recheck-due",
       "test": "20_shared/30_tools/cli/check/tests/test_check.py",
-      "how": "未結案卡「YYYY-MM-DD 回查」到期列 WARN。",
-      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+      "how": "未結案卡「YYYY-MM-DD 回查」到期列 WARN。"
     },
     {
       "name": "readme-drift",
@@ -702,8 +700,80 @@
       ],
       "impl": "20_shared/30_tools/cli/check/check.py#readme-drift",
       "test": "20_shared/30_tools/cli/check/tests/test_check.py",
-      "how": "改工具程式沒改同夾 README 列 WARN。",
-      "marker_exempt": "條文沒有對應的〔check〕標記：本 check 是輔助提醒（只列 WARN），不是條文要求的判定"
+      "how": "改工具程式沒改同夾 README 列 WARN。"
+    },
+    {
+      "name": "review-required",
+      "kind": "check",
+      "rules": [
+        "wf-11"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#review-required",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "task 卡 review 或 done，提交改到設定 common.review.required_paths 的路徑，卻沒有審查結果檔：done 列 FAIL、review 列 WARN。"
+    },
+    {
+      "name": "fe-no-innerhtml",
+      "kind": "check",
+      "rules": [
+        "fe-21"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#fe-no-innerhtml",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "html、js、mjs 用 innerHTML、outerHTML 賦值、insertAdjacentHTML、document.write 列 WARN（首期）；清空寫法 innerHTML = '' 不算。"
+    },
+    {
+      "name": "archive-write",
+      "kind": "guard",
+      "rules": [
+        "lc-16"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#archive-write",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist/tests/test_denylist.py",
+      "how": "檔案工具寫 90_archive/、shell 對 90_archive 的寫入動詞與複製進去都擋；讀取、複製出來不擋；archive.py 不碰 90_archive，不受影響。"
+    },
+    {
+      "name": "raw-readonly",
+      "kind": "guard",
+      "rules": [
+        "ct-13",
+        "sr-08"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#raw-readonly",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist/tests/test_denylist.py",
+      "how": "檔案工具寫 original/ 與 20_work/records/raw/ 擋下（原始資料與原話檔唯讀）。"
+    },
+    {
+      "name": "notify-schedule-tools",
+      "kind": "guard",
+      "rules": [
+        "ex-14"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#notify-schedule-tools",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist/tests/test_denylist.py",
+      "how": "lead 的 permissions.deny 列 PushNotification、CronCreate 等通知與排程工具，工具移出 context。"
+    },
+    {
+      "name": "unused-tools",
+      "kind": "guard",
+      "rules": [
+        "rs-14"
+      ],
+      "impl": [
+        "10_rulebook/denylist.json#unused-tools",
+        "20_shared/30_tools/cli/denylist/denylist.py"
+      ],
+      "test": "20_shared/30_tools/cli/denylist/tests/test_denylist.py",
+      "how": "lead 的 permissions.deny 列用不到的工具，移出 context 省開場 token。"
     }
   ]
 }

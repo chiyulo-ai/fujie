@@ -20,7 +20,7 @@ Fetching external data: slow, single-threaded, resumable; use services at their 
 - **sr-05** External original files go into the reference library `10_rulebook/80_library/external/<slug>/`, 1 folder per source, with 1 source card `source.md`.
 - **sr-06** Required source card fields follow Reference; each original records path, SHA-256, size, and whether it is in git. 〔check: source-card〕
 - **sr-07** Sources used by only 1 project go in that project's `reference\<slug>\`, same format.
-- **sr-08** Originals go in the source folder's `original\`, kept as-is per formats fm-13.
+- **sr-08** Originals go in the source folder's `original\`, kept as-is per formats fm-13. 〔guard: raw-readonly〕
 - **sr-09** The reference library's `index.md` is generated from source cards by a program, never hand-edited. 〔check: library-index〕
 - **sr-10** Originals with unclear licenses, paid, or personally obtained stay out of git; record only hash and how obtained. 〔check: source-card〕
 - **sr-11** External content copied in needs a license that allows copying; otherwise store only the URL and a summary.

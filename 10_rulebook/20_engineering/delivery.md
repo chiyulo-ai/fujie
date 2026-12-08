@@ -22,7 +22,7 @@ Every project has fixed build, run, and test commands, written in `spec.json`; d
 - **dl-09** Never skip pre-commit checks or use `--no-verify`; if checks fail, fix. 〔guard: no-skip-hooks〕〔guard: pre-commit-check〕
 - **dl-10** Projects with their own git repo commit inside it; the parent repo ignores it.
 - **dl-11** Versions are recorded with git tags; existing tags are never moved.
-- **dl-12** When behavior, commands, or paths change, update the README and docs in the same commit.
+- **dl-12** When behavior, commands, or paths change, update the README and docs in the same commit. 〔check: readme-drift〕
 - **dl-13** Before release, all required tests in the project definition pass; otherwise no artifact is produced.
 - **dl-14** Releases include a fallback: how to return to the previous version.
 - **dl-15** Ask the user before installing to a phone, publishing externally, or sending outside the repo.

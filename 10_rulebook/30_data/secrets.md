@@ -13,7 +13,7 @@ Personal data is not copied elsewhere. Scan for secrets before committing. On a 
 
 ## Core
 - **sc-01** Secret = key, token, account password, certificate private key, session cookie.
-- **sc-02** Secrets are stored only in `20_shared/40_identity/`; that folder's contents stay out of git.
+- **sc-02** Secrets are stored only in `20_shared/40_identity/`; that folder's contents stay out of git. 〔guard: git-forbidden-files〕
 - **sc-03** In `40_identity/`, AI reads only `README.md`, `*名冊.md`, `*.label.md`; other files (key contents, personal data, browser data, unregistered files) are not read; the contents of `.credentials.json`, `.claude.json`, `.env`, `.env.*`, `*.secrets`, `.secrets*` are not read either. 〔guard: identity-read〕
 - **sc-04** Secret values are not printed, summarized, or written into cards, records, replies, commit messages, or logs; write only the path and group name.
 - **sc-05** Secrets are not sent to external AI or external services; relaying through a tool or packaging for upload is also forbidden.

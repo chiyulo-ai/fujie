@@ -197,6 +197,39 @@ def test_no_direct_delete_indirect_forms(cmd, hit):
     assert guard_hits('no-direct-delete', cmd) is hit
 
 
+@pytest.mark.parametrize('cmd,hit', [
+    ('Set-Content 90_archive\\old\\a.md -Value x', True),
+    ('echo x >> 90_archive/old/a.md', True),
+    ('Move-Item 90_archive\\old 30_workspace\\x', True),
+    ('mv 30_workspace/x 90_archive/old/', True),
+    ('Rename-Item 90_archive\\a.md b.md', True),
+    ("sed -i 's/a/b/' 90_archive/a.md", True),
+    ('cp 30_workspace/x.md 90_archive/old/x.md', True),
+    ('git checkout -- 90_archive/a.md', True),
+    ('Copy-Item 90_archive\\old\\a.md 20_shared\\20_work\\scratch\\x\\', False),
+    ('cp -r 90_archive/old 30_workspace/30_projects/p/', False),
+    ('Get-Content 90_archive\\old\\a.md', False),
+    ('grep -rn foo 90_archive/', False),
+    ('cat 90_archive/a.md > 20_shared/20_work/scratch/a.md', False),
+    ('git log -- 90_archive', False),
+    ('python 20_shared/30_tools/cli/archive/archive.py run --apply', False),
+])
+def test_archive_write_shell_guard(cmd, hit):
+    """lc-16 (W1017): shell writes into 90_archive are guarded for every role; copying out is not."""
+    assert guard_hits('archive-write', cmd) is hit
+    assert all(any(item['id'] == 'archive-write' for item, _ in d.guards_for(real_data(), r)) for r in ROLES)
+
+
+def test_archive_write_guard_fixed_values():
+    """te-06: file-tool paths compared item by item; no except_commands (denylist.py forbids them, archive.py never names 90_archive)."""
+    item = next(i for i in real_data()['items'] if i['id'] == 'archive-write')
+    assert item['scope'] == ['all'] and item['rules'] == ['lc-16']
+    fg, sg = item['guard']
+    assert fg['tools'] == ['Write', 'Edit', 'NotebookEdit'] and fg['kind'] == 'paths' and fg['paths'] == ['90_archive/']
+    assert sg['tools'] == ['Bash', 'PowerShell'] and sg['field'] == 'command'
+    assert 'except_commands' not in sg and 'except_commands' not in fg
+
+
 def test_apply_with_unmanaged_drift_returns_0(root):
     # F016 (L####): build --apply wrote files; keys the generator does not manage only WARN, exit 0
     pj = d.settings_path(root, 'project')

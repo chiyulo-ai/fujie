@@ -26,7 +26,7 @@ Near the threshold, work may go to another vendor's equivalent tier. Heavy readi
 - **rs-11** When quota is low, councils are downgraded, not cancelled (Reference); levels 3 and 4 are not started when quota is tight.
 - **rs-12** Near the threshold, work may go to another vendor's equivalent tier (conditions per Reference); carry only the card; acceptance is done here.
 - **rs-13** Use subagents for looking things up, reading many files, and short tasks needing no user involvement (tier per Reference); open a session for long work, work needing its own card, or work the user will talk to directly.
-- **rs-14** Save quota: large files and long output go to subagents, or read only the lines needed; write long output to files; do not use a model for what a program can do; record findings in the card; do not spin idle to keep the cache.
+- **rs-14** Save quota: large files and long output go to subagents, or read only the lines needed; write long output to files; do not use a model for what a program can do; record findings in the card; do not spin idle to keep the cache. 〔guard: unused-tools〕
 - **rs-15** External models (optional) do breadth only, no conclusions, no votes; questions carry no user's words, paths, or project names.
 - **rs-16** Do not use paid usage beyond the plan; paths that charge without asking are closed per setting `common.quota.paid_paths`.
 - **rs-17** Each card records quota readings at start and finish.

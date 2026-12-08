@@ -30,7 +30,7 @@ Usable without explanatory text; hierarchy comes from whitespace, font weight, a
 - **fe-18** Color is not the only signal: selection also uses bold, state also uses text.
 - **fe-19** Touch targets ≥24×24 CSS px.
 - **fe-20** Input boxes where the user gives AI instructions get a microphone button; hidden when the browser doesn't support it.
-- **fe-21** Insert data into pages with `textContent`, or escape first; never build data into `innerHTML`.
+- **fe-21** Insert data into pages with `textContent`, or escape first; never build data into `innerHTML`. 〔check: fe-no-innerhtml〕
 
 ## Reference
 ### fe-01

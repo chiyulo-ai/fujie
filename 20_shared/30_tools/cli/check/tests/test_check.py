@@ -1259,3 +1259,73 @@ def test_secrets_scan(root, tmp_path, capsys):
     assert check.scan_secrets(root, CFG, [str(bad)]) == 1
     out = capsys.readouterr().out
     assert "疑似有機密" in out and tail not in out
+
+
+# ---- review-required (wf-11) / fe-no-innerhtml (fe-21), W1017 ----
+REVIEW_SET = {"common.review.required_paths": {"paths": ["10_rulebook/", "20_shared/10_agents/*/hooks/*"],
+                                               "except": ["10_rulebook/80_library/"]}}
+
+
+def test_review_required(root):
+    C = "20_shared/20_work/cards/"
+    _git(root, "init", "-q")
+    _commit(root, "chore:init", {"README.md": "x"})
+    _commit(root, "chore:cards-L0001 派工", {
+        C + "L0001_lead.md": _scoped("L0001", "doing", "`x`", "lead"),
+        C + "L0010_a.md": _scoped("L0010", "done", "`10_rulebook/`"),
+        C + "L0011_b.md": _scoped("L0011", "done", "`10_rulebook/`"),
+        C + "L0012_c.md": _scoped("L0012", "done", "`20_shared/20_work/scratch/`"),
+        C + "L0013_d.md": _scoped("L0013", "review", "`20_shared/10_agents/`"),
+        C + "L0014_e.md": _scoped("L0014", "done", "`10_rulebook/80_library/`")})
+    _commit(root, "feat:rules-L0010 改規章", {"10_rulebook/00_general/authority.md": "1"})
+    _commit(root, "feat:rules-L0011 改規章", {"10_rulebook/00_general/expression.md": "1",
+                                            C + "reviews/L0011.md": "10:00 卡 L0011 審查：過\n"})
+    _commit(root, "docs:scratch-L0012 草稿", {"20_shared/20_work/scratch/L0012/a.md": "1"})
+    _commit(root, "feat:hooks-L0013 改 hook", {"20_shared/10_agents/claude-code/hooks/x.py": "1"})
+    _commit(root, "docs:library-L0014 收來源", {"10_rulebook/80_library/a.md": "1"})
+    r = run(root, "review-required", settings=REVIEW_SET)
+    assert r.status == "FAIL", r.details
+    assert len(r.details) == 2
+    assert r.details[0].startswith("L0010（done）改到 10_rulebook/00_general/authority.md，審查結果檔不在：")
+    assert r.details[1].startswith("L0013（review）改到 20_shared/10_agents/claude-code/hooks/x.py")
+    assert "card.py send-review L0010" in r.details[0]
+    # review only -> WARN; empty review file is not a verdict
+    _commit(root, "docs:reviews-L0010 空檔", {C + "reviews/L0010.md": "---\ntype: Review\n---\n\n"})
+    r = run(root, "review-required", settings=REVIEW_SET)
+    assert r.status == "FAIL" and "審查結果檔是空的" in r.details[0]
+    _commit(root, "docs:reviews-L0010 審過", {C + "reviews/L0010.md": "11:00 卡 L0010 審查：過\n"})
+    r = run(root, "review-required", settings=REVIEW_SET)
+    assert r.status == "WARN" and len(r.details) == 1 and r.details[0].startswith("L0013（review）")
+
+
+def test_review_required_skips(root):
+    assert run(root, "review-required").status == "SKIP"  # no setting
+    w(root, "20_shared/20_work/cards/L0010_a.md", _scoped("L0010", "doing", "`a/`"))
+    assert run(root, "review-required", settings=REVIEW_SET).status == "OK"
+    w(root, "20_shared/20_work/cards/L0011_b.md", _scoped("L0011", "done", "`a/`"))
+    assert run(root, "review-required", settings=REVIEW_SET).status == "SKIP"  # no git
+
+
+def test_review_required_setting_fixed_values():
+    """te-06: the shipped required_paths compared item by item."""
+    real = HERE.parents[4] / "10_rulebook" / "50_settings" / "common" / "review.json"
+    if not real.is_file():
+        pytest.skip("沒有 common/review.json")
+    v = json.loads(real.read_text(encoding="utf-8"))["entries"][0]["value"]
+    assert v["paths"] == ["10_rulebook/", "20_shared/10_agents/*/hooks/*", "20_shared/10_agents/claude-code/launch/",
+                          "20_shared/30_tools/cli/denylist/", ".claude/settings.json"]
+    assert v["except"] == ["10_rulebook/80_library/"]
+
+
+def test_fe_no_innerhtml(root):
+    w(root, T + "a/app.js", "el.innerHTML = data;\nel.innerHTML = '';\nel.innerHTML = \"\"\nif (el.innerHTML == x) {}\n"
+                            "el.textContent = data;\nel.outerHTML += row;\nel.insertAdjacentHTML('beforeend', s);\n"
+                            "document.writeln(s);\nel.innerHTML = ``;\n")
+    w(root, T + "a/p.html", "<script>box.innerHTML = `<b>${name}</b>`;</script>\n")
+    w(root, T + "a/tests/t.test.mjs", "el.innerHTML = data;\n")
+    w(root, T + "a/m.css", ".a{}\n")
+    r = run(root, "fe-no-innerhtml")
+    assert r.status == "WARN"
+    assert [d.split(" ")[0] for d in r.details] == [T + "a/app.js:1", T + "a/app.js:6", T + "a/app.js:7",
+                                                    T + "a/app.js:8", T + "a/p.html:1"]
+    assert "fe-no-innerhtml" in check.FIX_HINTS

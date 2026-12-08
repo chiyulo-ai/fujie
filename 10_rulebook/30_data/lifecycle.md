@@ -28,7 +28,7 @@ Back up only when the user asks; the archive is not tidied; to use something, co
 - **lc-13** Backups follow skill `backup`, confirming each step with the user.
 - **lc-14** Verify after backup and truthfully report what was not included.
 - **lc-15** The archive is `90_archive\`, keeping the original relative path; `90_archive\README.md` records 1 line per item: what, from where, why.
-- **lc-16** Archived things are not tidied or changed; to use something, copy it out.
+- **lc-16** Archived things are not tidied or changed; to use something, copy it out. 〔guard: archive-write〕
 - **lc-17** Each backup is a full new backup and does not overwrite old ones.
 
 ## Reference
