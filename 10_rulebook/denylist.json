@@ -144,8 +144,7 @@
       "id": "no-direct-delete",
       "name": "直接刪除（改用 20_shared\\30_tools\\cli\\safe-delete\\safe_delete.py 搬進垃圾夾）",
       "rules": [
-        "lc-01",
-        "au-04"
+        "lc-01"
       ],
       "scope": [
         "all"
@@ -212,7 +211,8 @@
       "id": "push",
       "name": "git push、對外發布",
       "rules": [
-        "au-04"
+        "au-04",
+        "dl-08"
       ],
       "scope": [
         "all"
@@ -306,8 +306,7 @@
       "id": "schedule-deny",
       "name": "新建排程、服務、開機啟動項",
       "rules": [
-        "au-04",
-        "an-13"
+        "au-04"
       ],
       "scope": [
         "all"
@@ -469,7 +468,7 @@
       "id": "no-skip-hooks",
       "name": "跳過提交前檢查",
       "rules": [
-        "au-04"
+        "dl-09"
       ],
       "scope": [
         "all"
@@ -549,7 +548,7 @@
       "id": "outside-root-write",
       "name": "寫夾外（含舊夾）",
       "rules": [
-        "au-04"
+        "au-09"
       ],
       "scope": [
         "roles"
@@ -699,8 +698,7 @@
       "id": "protected-shell-write",
       "name": "用 shell 寫規章、專案例外檔、denylist 工具、10_agents（只比對常見寫入動詞與轉向，是半擋不是全擋；C4 定案 4、au-01 Reference）",
       "rules": [
-        "au-04",
-        "au-05"
+        "au-06"
       ],
       "scope": [
         "roles"
@@ -724,7 +722,8 @@
       "id": "session-open",
       "name": "開、關 session",
       "rules": [
-        "ro"
+        "au-01",
+        "ro-03"
       ],
       "scope": [
         "worker",
@@ -777,7 +776,8 @@
       "id": "subagent",
       "name": "開子代理",
       "rules": [
-        "ro"
+        "au-01",
+        "ro-07"
       ],
       "scope": [
         "worker",
@@ -814,7 +814,8 @@
       "id": "commit",
       "name": "git commit",
       "rules": [
-        "ro"
+        "au-01",
+        "ro-06"
       ],
       "scope": [
         "reviewer",
@@ -841,7 +842,8 @@
       "id": "reviewer-write",
       "name": "reviewer 只寫審查結果（卡、紀錄、scratch）",
       "rules": [
-        "ro"
+        "au-01",
+        "ro-06"
       ],
       "scope": [
         "reviewer"
@@ -865,7 +867,7 @@
       "id": "scope-write",
       "name": "寫在卡的 Scope 之外",
       "rules": [
-        "ro"
+        "wf-08"
       ],
       "scope": [
         "worker",
@@ -906,8 +908,7 @@
       "id": "notify-schedule-tools",
       "name": "規章禁止的通知與排程工具：裸工具名 deny 會移出 context",
       "rules": [
-        "ex-14",
-        "au-04"
+        "ex-14"
       ],
       "scope": [
         "lead"

@@ -356,6 +356,38 @@ def test_registry_missing_file(tmp_path):
     assert run(r, "enforcement-registry").status == "FAIL"
 
 
+# ---- registry-consistency ----
+def denylist_items(root: Path, items: list[dict]) -> None:
+    w(root, "10_rulebook/denylist.json", json.dumps({"items": items}, ensure_ascii=False))
+
+
+def test_registry_consistency_ok(root):
+    registry(root, [entry("push", kind="guard", rules=["au-04", "dl-08"])])
+    denylist_items(root, [{"id": "push", "rules": ["dl-08", "au-04"]}, {"id": "only-here", "rules": ["au-09"]}])
+    r = run(root, "registry-consistency")
+    assert r.status == "OK", r.details
+    assert "同名 1 項" in r.summary
+
+
+def test_registry_consistency_mismatch_fails(root):
+    registry(root, [entry("push", kind="guard", rules=["au-04", "dl-08"])])
+    denylist_items(root, [{"id": "push", "rules": ["au-04"]}])
+    r = run(root, "registry-consistency")
+    assert r.status == "FAIL"
+    assert r.details == ["push：denylist ['au-04']，enforcement ['au-04', 'dl-08']"]
+
+
+def test_registry_consistency_non_rule_id_fails(root):
+    denylist_items(root, [{"id": "commit", "rules": ["ro"]}])
+    r = run(root, "registry-consistency")
+    assert r.status == "FAIL"
+    assert r.details == ["commit：rules 不是條號 ['ro']"]
+
+
+def test_registry_consistency_no_denylist_skips(root):
+    assert run(root, "registry-consistency").status == "SKIP"
+
+
 def test_sync_registry_dry_and_apply(root, capsys):
     w(root, "10_rulebook/20_engineering/frontend.md",
       rule_text().replace("第 3 條。", "第 3 條。〔check: tokens〕").replace("第 1 條。", "第 1 條。〔check: tokens〕〔check: new-one〕"))

@@ -451,6 +451,7 @@ FIX_HINTS: dict[str, str] = {
     "origins": "在 10_rulebook/origins/<卷>.md 第 1 表給每個條號補 1 列、刪重複列",
     "verified-stale": "審過列出的規章後更新審查標記",
     "enforcement-registry": "在 10_rulebook/enforcement.json 補登記，或把登記的實作與測試路徑改成存在的",
+    "registry-consistency": "把 10_rulebook/denylist.json 該項 rules 改成跟 10_rulebook/enforcement.json 同名登記一樣（enforcement.json 是唯一來源）",
     "no-model-names": "具體型號改寫成等級名（strong、medium 等），型號只留在設定表",
     "banned-words": "照細項把禁用詞換成設定 common.reply.banned_words 外的說法，一次改完",
     "stale-paths": "舊路徑改成新路徑；真要保留的寫進 allow-old-path.txt",
@@ -1135,6 +1136,41 @@ def enforcement_registry(ctx: Ctx) -> Result:
     if warns:
         return Result("enforcement-registry", WARN, f"登記 {n}；{len(warns)} 處提醒", warns)
     return Result("enforcement-registry", OK, f"登記 {n}、標記 {len(marks)} 個都對得上")
+
+
+@check
+def registry_consistency(ctx: Ctx) -> Result:
+    """denylist.json 各項的 rules 跟 enforcement.json 同名登記一致（enforcement.json 是唯一來源）；rules 要是條號。"""
+    name = "registry-consistency"
+    data, err = load_registry(ctx)
+    if err:
+        return Result(name, FAIL, err)
+    rel = ctx.cfg.get("denylist_registry", "10_rulebook/denylist.json")
+    p = ctx.root / rel
+    if not p.is_file():
+        return Result(name, SKIP, f"{rel} 不存在")
+    try:
+        items = json.loads(p.read_text(encoding="utf-8")).get("items") or []
+    except (ValueError, AttributeError) as e:
+        return Result(name, FAIL, f"{rel} 不是合法 JSON：{e}")
+    reg = {e.get("name"): e for e in data["entries"] if isinstance(e, dict)}
+    rule_id = re.compile(r"^[a-z]{2}-\d{2}$")
+    fails: list[str] = []
+    same = 0
+    for it in items:
+        if not isinstance(it, dict) or not it.get("id"):
+            continue
+        gid, rules = it["id"], as_list(it.get("rules"))
+        bad = [r for r in rules if not rule_id.match(r)]
+        if bad:
+            fails.append(f"{gid}：rules 不是條號 {bad}")
+        if gid in reg:
+            same += 1
+            want = sorted(as_list(reg[gid].get("rules")), key=natural_key)
+            have = sorted(rules, key=natural_key)
+            if have != want:
+                fails.append(f"{gid}：denylist {have}，enforcement {want}")
+    return result(name, fails, f"同名 {same} 項 rules 一致、全是條號", f"同名 {same} 項；{len(fails)} 處不一致")
 
 
 def collect_strings(node, keys: set[str], under_key: bool = False) -> list[str]:

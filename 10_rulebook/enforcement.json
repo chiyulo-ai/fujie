@@ -165,6 +165,17 @@
       "how": "規章的 guard、check 標記都有登記；登記的實作與測試存在；沒有條文引用的登記列 WARN。"
     },
     {
+      "name": "registry-consistency",
+      "kind": "check",
+      "rules": [
+        "gv-10"
+      ],
+      "impl": "20_shared/30_tools/cli/check/check.py#registry-consistency",
+      "test": "20_shared/30_tools/cli/check/tests/test_check.py",
+      "how": "10_rulebook/denylist.json 各項 rules 要是條號，且與本表同名登記的 rules 一致（本表是唯一來源）；不一致 FAIL。",
+      "marker_exempt": "gv-10 的標記是 enforcement-registry；本項是同一登記表的補充比對，不另加〔check〕標記"
+    },
+    {
       "name": "no-model-names",
       "kind": "check",
       "rules": [
@@ -637,6 +648,20 @@
       "impl": "20_shared/10_agents/claude-code/hooks/stop_gate.py",
       "test": "20_shared/10_agents/claude-code/hooks/tests/test_stop_gate.py",
       "how": "收工閘門 hook：卡上還有 Next 就擋下回合結束；worker、reviewer 寫過卡而之後沒用 SendMessage 回報，擋 1 次"
+    },
+    {
+      "name": "report_route",
+      "kind": "guard",
+      "rules": [
+        "ex-18"
+      ],
+      "impl": [
+        "20_shared/10_agents/claude-code/hooks/report_route.py",
+        "20_shared/10_agents/claude-code/hooks/pay_guard.py"
+      ],
+      "test": "20_shared/10_agents/claude-code/hooks/tests/test_report_route.py",
+      "how": "pay_guard 內呼叫：worker、reviewer、sub-lead 用 SendMessage 回報時，收件者要是 lead 卡現任 owner，不是就擋並提示現任 lead；擋下記 blocked.log 來源 report_route",
+      "marker_exempt": "ex-18 Reference 規定 worker、reviewer、sub-lead 向上一層回報；本 guard 是其收件者檢查，不在條文加〔guard〕標記"
     },
     {
       "name": "outside-root-write",

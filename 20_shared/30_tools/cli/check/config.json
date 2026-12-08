@@ -647,6 +647,7 @@
     }
   },
   "registry": "10_rulebook/enforcement.json",
+  "denylist_registry": "10_rulebook/denylist.json",
   "marker_scan_prefixes": [
     "10_rulebook/"
   ],
