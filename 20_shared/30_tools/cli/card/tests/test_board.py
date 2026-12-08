@@ -75,8 +75,8 @@ def test_orphans(res):
 
 def test_constants():
     assert (B.DONE, B.ACTIVE, B.SEP) == ({"done", "cancel"}, {"doing", "review", "blocked"}, "｜")
-    assert (B.COND_MARK, B.BOARD_REL) == ("後", "20_shared/20_work/board.md")
-    assert set(getattr(card, "CLOSED", ("done",))) <= B.DONE  # AI2 has no cancel status; fujie CLOSED = DONE
+    assert (B.COND_MARK, B.BOARD_REL) == ("後開", "20_shared/20_work/board.md")
+    assert set(getattr(card, "CLOSED", ("done",))) <= B.DONE  # ai has no cancel status; fujie CLOSED = DONE
 
 
 def test_condition_id_not_tracked():
@@ -84,9 +84,13 @@ def test_condition_id_not_tracked():
     items = B.parse_checklist("- [ ] 8 個人站 L0823 恢復｜W0940 調高上限後開\n"
                               "- [ ] 9 只等條件｜W0940 收件後開\n"
                               "- [ ] 10 追蹤加條件｜W0002 owner，W0940 後開\n"
-                              "- [ ] 11 一般｜W0003 builder\n")
+                              "- [ ] 11 一般｜W0003 builder\n"
+                              "- [ ] 12 後台｜W0002 後台 lead\n"
+                              "- [ ] 13 後端｜W0003 後端組\n"
+                              "- [ ] 14 之後｜W0004 之後補 Log\n")
     assert [(i["refs"], i["waits"]) for i in items] == [
-        (["L0823"], ["W0940"]), ([], ["W0940"]), (["W0002"], ["W0940"]), (["W0003"], [])]
+        (["L0823"], ["W0940"]), ([], ["W0940"]), (["W0002"], ["W0940"]), (["W0003"], []),
+        (["W0002"], []), (["W0003"], []), (["W0004"], [])]  # review D4: bare 後 is not a condition
 
 
 def test_user_items_no_card(root):

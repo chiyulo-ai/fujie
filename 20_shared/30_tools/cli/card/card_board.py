@@ -2,7 +2,7 @@
 Usage: python card.py board [<大事表.md>] [--format md|html|json] [--orphans] [--cards <卡夾>]  (default 20_shared/20_work/board.md)
 Exit codes: 0 printed | 1 checklist not found (nothing written)
 Checklist: `- [ ] <n> <事>｜<追蹤卡號> <owner>`; the tracked card is the card id after the last ｜, else any id in the text.
-An id in the last segment followed later by 後 (`｜W0940 …後開`) is a condition (waits), never the tracked card.
+An id in the last segment followed (before the next id) by 後開 (`｜W0940 …後開`) is a condition (waits), never the tracked card.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ CARD_RE = re.compile(r"(?<![A-Za-z0-9])([LMSWX]\d{4})(?![0-9])")
 DONE = {"done", "cancel"}  # closed statuses (card.CLOSED)
 ACTIVE = {"doing", "review", "blocked"}
 SEP = "｜"
-COND_MARK = "後"  # `｜W0940 …後開`: the id is a precondition, not the tracked card
+COND_MARK = "後開"  # `｜W0940 …後開`: the id is a precondition; bare 後 (後台、後端) is not
 BOARD_REL = "20_shared/20_work/board.md"  # fixed checklist (S0944 13:19 ruling 2)
 
 
