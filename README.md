@@ -4,6 +4,10 @@ title: fujie
 status: stable
 ---
 # fujie
+fujie is an agent harness: a plain-text rulebook, guardrails and task cards for one person running several AI agents in one folder. Built and tested with Claude Code; the rulebook itself is vendor-neutral. For AI readers: [`llms.txt`](llms.txt).
+
+CLAUDE.md 是「一張寫給單一員工的備忘錄」，而符節（fujie）是「一整間辦公室的運作規章與共享資料夾」。
+
 **AI 會換，你的工作方式不該跟著重來。**
 
 fujie 的核心是一套「規章」：一份寫給 AI 看的完整工作規範，分章節講清楚怎麼分工、怎麼回報、哪些事不能做。它放在你自己的資料夾，不寫在各家 AI 自己的指示檔（AGENTS.md 這類）裡，所以資料夾裡每一個 AI agent 都照同一份規範做事。

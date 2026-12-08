@@ -15,6 +15,6 @@ rulebook
 workspace-template
 project-template
 task-management
-llm
-anthropic
+agent-harness
+harness-engineering
 claude
