@@ -21,8 +21,8 @@
 <!-- /docsync:packs -->
 
 ## 適合誰
-- 已在用 CLI 型 AI agent（Claude Code、Codex CLI 等）、1 人帶多個 agent、要長期可交接、做和審分開、紅線有程式擋的人。
-- 不適合：雲端託管、多人權限分級，或只想補 1 項能力（裝單一 skill 較輕）。
+- 已在用 CLI 型 AI agent（Claude Code、Codex CLI 等）、1 人帶多個 agent、要長期可交接、做和審分開、要部分紅線有程式減速（推送、花錢、建排程等；其餘只靠規章文字，對照見 [`docs/REFERENCE.md`](docs/REFERENCE.md)「已知限制」）的人。
+- 不適合：雲端託管、多人權限分級，或只想補 1 項能力（裝單一 skill 較輕）；修 bug 與更新不承諾時程。
 - MIT，免費；不必寫程式，但要會開終端機、看懂 AI 回報。
 
 ## 快速開始
@@ -55,7 +55,7 @@ fujie is an agent harness: a folder on your computer shared by you and AI, fully
 - AI tools change; your way of working should not start over.
 - You set direction and review; agents split work by task cards, review each other and hand off.
 - The rulebook lives in your folder, not in any vendor's instruction file; it is plain text, so you can switch vendors, or use no AI, and the folder still makes sense. Edit or swap any chapter.
-- Fits one person running several CLI AI agents who wants handoffs, separate review and guarded red lines; not for cloud hosting or multi-user teams. MIT, free; no programming, but you need a terminal.
+- Fits one person running several CLI AI agents who wants handoffs, separate review and code speed bumps on some red lines (push, spending, schedules; the rest rely on written rules, see Known limitations in [`docs/REFERENCE.md`](docs/REFERENCE.md)); not for cloud hosting or multi-user teams; no promised timeline for fixes or updates. MIT, free; no programming, but you need a terminal.
 - Quick start: paste the line under 快速開始 to a local AI agent, or follow [`docs/INSTALL.md`](docs/INSTALL.md); full reference: [`docs/REFERENCE.md`](docs/REFERENCE.md); guide page: [`docs/index.html`](docs/index.html).
 - Patches and companion skills are released separately; maintenance terms: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - fujie is an independent project, not affiliated with or endorsed by Anthropic, OpenAI or Google.

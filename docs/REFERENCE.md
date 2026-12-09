@@ -131,6 +131,20 @@ python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/car
 - 目前只實跑過 1 家廠商：所有角色與審查同屬一個模型家族，盲點會一起出現；每任清理、強制審查、多層守門的 token 與維護成本未量測。
 - 紅線防護是正規表示式比對指令字串，屬減速帶：`git push` 的別名、`git send-pack`、`gh`、經直譯器（python、node）呼叫的推送與刪除不擋；`git commit -n`、改 `core.hooksPath` 不擋；寫根目錄外只擋 Write、Edit、NotebookEdit，shell 指令寫檔不擋；讀帳密夾只擋常見讀法。最後一道是使用者審查。
 - 上傳外送與間接刪除的禁止規則只比對常見寫法（`curl -F`／`--data-binary @`、`-T`、`-InFile`、`scp`、`find -delete`、`pwsh -c Remove-Item`、`cmd /c del`）；經腳本或其他工具上傳、刪除不擋。
+- 紅線逐項對照（[`10_rulebook/00_general/authority.md`](../10_rulebook/00_general/authority.md) au-04）：有登記 guard 的是上面說的減速帶，「只靠文字」的沒有程式擋。
+
+| 紅線（au-04） | guard（enforcement.json） |
+|---|---|
+| 花錢 | `paid-guard` |
+| 對外送出、發布 | 只靠文字 |
+| 推送（push） | `push` |
+| 不可逆刪改 | `no-direct-delete` |
+| 改 Charter | `protected-shell-write` |
+| 建排程、常駐程式、開機啟動項 | `schedule-deny`、`notify-schedule-tools` |
+| 看不出目標的指令（各紅線共用） | `obscured-command` |
+
+表由包根跑這行產出（比對 guard 的 how 欄關鍵字；上一條的上傳禁止規則沒登記在 enforcement.json，不列）：`python -c "import json;E=[e for e in json.load(open('10_rulebook/enforcement.json',encoding='utf-8'))['entries'] if e['kind']=='guard'];q=chr(96);R=[('花錢','花錢'),('對外送出、發布','對外'),('推送（push）','push'),('不可逆刪改','刪除'),('改 Charter','10_rulebook'),('建排程、常駐程式、開機啟動項','排程'),('看不出目標的指令（各紅線共用）','看不出')];print('| 紅線（au-04） | guard（enforcement.json） |');print('|---|---|');[print('| '+n+' | '+('、'.join(q+e['name']+q for e in E if k in e['how']) or '只靠文字')+' |') for n,k in R]"`
+
 - [`10_rulebook/enforcement.json`](../10_rulebook/enforcement.json) 的 test 欄有的寫的是規劃中的測試，不是每條都已有對應測試檔。
 - `.pre-commit-config.yaml` 的本機 hook 呼叫 `python`；macOS、Linux 只有 `python3` 時先建別名或改這行（見 [`PORTING.md`](../PORTING.md)）。
 - 在 Windows 建的 commit 不一定帶執行權限位元；macOS、Linux clone 後若 `pre-commit`、`commit-msg`、`launch.sh` 不能執行，跑 `chmod +x`（見 [`PORTING.md`](../PORTING.md)）。
@@ -148,6 +162,7 @@ python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/car
 - Only one vendor has been run end to end, so every role and review shares one model family and its blind spots. The token and upkeep cost of per-term cleanup, mandatory review, and layered guards has not been measured.
 - Red-line guards match command strings by regex; they are speed bumps. Aliases of `git push`, `git send-pack`, `gh`, and pushes or deletes through interpreters (python, node) are not blocked; `git commit -n` and changing `core.hooksPath` are not blocked; writes outside the root are blocked only for Write, Edit, NotebookEdit, not shell commands; reading the credentials folder is blocked only for common commands. The last line of defence is the user's review.
 - Deny rules for uploads and indirect deletes match only common forms (`curl -F`/`--data-binary @`, `-T`, `-InFile`, `scp`, `find -delete`, `pwsh -c Remove-Item`, `cmd /c del`); uploads or deletes through scripts or other tools are not blocked.
+- Red line by red line (au-04): see the table in the Chinese list above, generated from `enforcement.json` by the command under it. Spending, push, direct deletes, Charter edits by shell, schedules and obscured commands have registered guards (speed bumps as above); sending or publishing outside relies on written rules only.
 - Some `test` entries in [`10_rulebook/enforcement.json`](../10_rulebook/enforcement.json) name planned tests; not every rule has a test file yet.
 - The local hooks in `.pre-commit-config.yaml` call `python`; on macOS or Linux with only `python3`, add an alias or edit that line (see [`PORTING.md`](../PORTING.md)).
 - Commits made on Windows may lack the executable bit; if `pre-commit`, `commit-msg` or `launch.sh` will not run after cloning on macOS or Linux, run `chmod +x` (see [`PORTING.md`](../PORTING.md)).
