@@ -15,6 +15,17 @@ Already on an older version: follow "Migration steps" first, then run `check.py`
 This release lists no per-item commits; a version compare link is added once tagged. After release, see also GitHub Releases.
 
 ### 變更 Changes
+#### 首次公開後新增（每項附原因）
+- 卡號依角色分字首（lead、sub-lead、worker 等），號碼全域連續；session 名帶角色與卡號，審查者名帶受審卡號，子線名帶任次。原因：多條線並行時，看卡號、session 名就知道是誰、在做哪張卡，不必再查紀錄；舊卡不改號，工具新舊名都認。
+- `card.py`：狀態加 `cancel`（`--reason` 記 Log，worker 端與卡 owner 本人不能自己取消）；卡有 `verify` 時到 done 先跑，失敗就擋（`--skip-verify "<理由>"` 略過並記 Log）；新增 `card.py board`，把大事表和卡狀態對成進度表（唯讀）。原因：不做的卡原本只能硬標 done，進度失真；done 沒驗就算數，壞結果會流到下一棒。
+- `card.py dispatch`：用電池時改看 `cpu_pct_battery`，電量到底線也擋。原因：筆電拔電時開太多 session 會拖垮整台。
+- 送審後不必再開檢查卡；等審超過 `review_wait_minutes` 豁免失效。原因：已有人審的卡重複開檢查卡是浪費，但審查卡住太久仍要有人追。
+- 守門：保護路徑錨定 repo 根；刪除指令只認整個字；`Remove-Item env:` 放行；sub-lead 關閉條件認新的 `sub-` 名。原因：巢狀專案裡的規章副本、含 clean 字樣的路徑、清環境變數原本會被誤擋。
+- 規章強制：wf-11（指定路徑要審）、lc-16、fe-21 改由程式檢查；`enforcement.json` 與 denylist 的條號對齊，stop-gate 子規則對到條號，新增 `registry-consistency` 檢查。原因：只寫在文字裡的規則常被漏做，改成程式擋；登記兩處不一致時，查不出哪條規則真的有在擋。
+- `check.py` 每次執行記 1 行到 `20_shared/20_work/usage/check_runs.jsonl`，FAIL 摘要附 1 行改法；新增 `rule-stats` 工具統計各規則擋了幾次。原因：要知道哪條規則有效、哪條從沒觸發，才能決定改或刪；看到 FAIL 不必再翻文件找改法。
+- 規章：worker、reviewer 不設交棒門檻；子線派工稿只讀當次；`identity-read` 只登記 sc-03，其餘互引。原因：短命角色交棒反而多耗輪次；同一件事登記在多處容易改了一處漏另一處。
+- 說明文件：README 縮短，寫明定位（人和 AI 共用的資料夾、人機協作工作流；也是 1 人帶一隊 AI agent）與長期維護範圍；新增 `docs/misconceptions.md` 誤解清單；`docs/REFERENCE.md` 公司夾用語改寫。原因：README 太長，第一次看的人抓不到重點；原說法「幾乎人人有工作」是對讀者的假設，不是放公司夾的理由。
+
 #### 安裝與檢查
 - 只裝 fujie 時，`check.py`、`denylist.py check`、`bundle.py`、`settings.py check` 對沒裝的 Claude Code 層一律 SKIP、0 FAIL；判法統一用 `check.py` 的 `agent_layer_installed`（設定 `agent_layer_dir`）；疊上該層照常檢查。`check.py` 預期結果只寫在 `docs/INSTALL.md` 第 5 步，其他文件連過去。
 - 清掉誤報與預期 WARN 後，WARN 基準歸 0；`check.py` readme-drift 可登記不必改 README 的提交（`ignore_commits`，每筆附理由）。
@@ -51,7 +62,7 @@ This release lists no per-item commits; a version compare link is added once tag
 
 ### 遷移步驟 Migration steps
 1. `git pull`。
-2. 本版改了 `10_rulebook/bundles.json`、`10_rulebook/enforcement.json`、`20_shared/30_tools/cli/check/config.json`、`20_shared/30_tools/cli/check/warn-baseline.json`；自己改過這 4 檔的人，pull 有衝突時保留新增的鍵再合併自己的值；沒改過的不必做其他事。
+2. 本版改了 `10_rulebook/bundles.json`、`10_rulebook/enforcement.json`、`10_rulebook/denylist.json`、`20_shared/30_tools/cli/check/config.json`、`20_shared/30_tools/cli/check/warn-baseline.json`；自己改過這 5 檔的人，pull 有衝突時保留新增的鍵再合併自己的值；沒改過的不必做其他事。
 3. 跑 `python 20_shared/30_tools/cli/check/check.py`，結果照 `docs/INSTALL.md` 第 5 步判讀。
 
 ### 已知問題 Known issues
