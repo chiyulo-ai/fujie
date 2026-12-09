@@ -15,7 +15,7 @@ Install guide for an AI agent. The user pasted one line asking you to read this 
 
 ## 1. 先問使用者
 - [ ] 用哪家 AI？（Claude Code、Codex CLI、Gemini CLI、其他）
-- [ ] 作業系統？（只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 要照 `PORTING.md` 調整）
+- [ ] 作業系統？（只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 要照 [`PORTING.md`](../PORTING.md) 調整）
 - [ ] 要放在哪個資料夾？給上層路徑；夾名不限。
 - [ ] 要哪一包？
    - `fujie`：完整版，規章、工具、測試都有。用別家 AI 選這個。
@@ -59,13 +59,13 @@ git clone https://github.com/chiyulo-ai/fujie-skeleton.git
 ```
 pre-commit install --hook-type pre-commit --hook-type commit-msg
 ```
-- [ ] 選了 page-shot：在 `20_shared/30_tools/components/browser-driver/` 跑 `npm install`。
+- [ ] 選了 page-shot：在 [`20_shared/30_tools/components/browser-driver/`](../20_shared/30_tools/components/browser-driver/) 跑 `npm install`。
 
 Claude Code 選配包：
 - [ ] 照 `fujie-claude-code/README.md`「選配安裝」第 3、4 步，把它的 3 個夾疊進 `fujie`，再重產設定總表。
 
 骨架版：
-- [ ] 把 `START-HERE.md` 複製成這家 AI 會自動讀的檔名（Claude Code 是 `CLAUDE.md`，Codex CLI 是 `AGENTS.md`，其他問使用者），之後照骨架版 `README.md`「怎麼填」。
+- [ ] 把 `START-HERE.md` 複製成這家 AI 會自動讀的檔名（Claude Code 是 `CLAUDE.md`，Codex CLI 是 `AGENTS.md`，其他問使用者），之後照骨架版 [`README.md`](../README.md)「怎麼填」。
 
 ## 5. 驗證
 完整版（在 `fujie` 夾內）：
@@ -78,7 +78,7 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py
 - [ ] `run_tests.py` 約 6–11 分鐘：放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途斷掉。
 - [ ] `settings.py check` 沒有 FAIL；沒裝選配包時印 SKIP（廠商層未裝），屬預期。
 - [ ] `check.py`：0 FAIL。SKIP 3 屬預期：`launch-settings`、`denylist`（廠商層未裝；裝了選配包就會查），`reply-shape`（還沒有存下的回覆）。本項是 check 預期結果的唯一出處，其他文件連到這裡。
-- [ ] `run_tests.py` 全過，或每個 SKIP、不過都能對到 `docs/REFERENCE.md`「安裝細節」列的已知例外（沒裝的選配套件印 SKIP、開著 Office 時 office-com 不過）。
+- [ ] `run_tests.py` 全過，或每個 SKIP、不過都能對到 [`docs/REFERENCE.md`](REFERENCE.md)「安裝細節」列的已知例外（沒裝的選配套件印 SKIP、開著 Office 時 office-com 不過）。
 
 骨架版：
 - [ ] 在骨架夾內跑 `python 20_shared/30_tools/check/check.py`（macOS、Linux 用 `python3`），回 `[check] OK`。
@@ -86,6 +86,6 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py
 
 ## 6. 回報與下一步
 - [ ] 用幾行告訴使用者：裝了哪些包、放在哪、驗證結果（含預期的例外）。
-- [ ] 提醒個人設定要自己改：模型等級、額度門檻、機器規則等，見 `docs/REFERENCE.md`「原作者的個人設定」表。
-- [ ] 提醒怎麼開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 `20_shared/30_tools/skills/add-agent/SKILL.md` 接上。第 1 張卡是 `20_shared/20_work/cards/L0001_lead.md`，內容全空；開口第一句可照這樣說：「你是 lead，卡號 L0001；我要做 ＿＿」，lead 會接著問清楚、填卡。
-- [ ] 提醒說明頁：`docs/index.zh-TW.html`，用瀏覽器開；常見誤解見 `docs/misconceptions.md`。
+- [ ] 提醒個人設定要自己改：模型等級、額度門檻、機器規則等，見 [`docs/REFERENCE.md`](REFERENCE.md)「原作者的個人設定」表。
+- [ ] 提醒怎麼開始用：Claude Code 雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`；別家 AI 照 [`20_shared/30_tools/skills/add-agent/SKILL.md`](../20_shared/30_tools/skills/add-agent/SKILL.md) 接上。第 1 張卡是 [`20_shared/20_work/cards/L0001_lead.md`](../20_shared/20_work/cards/L0001_lead.md)，內容全空；開口第一句可照這樣說：「你是 lead，卡號 L0001；我要做 ＿＿」，lead 會接著問清楚、填卡。
+- [ ] 提醒說明頁：[`docs/index.zh-TW.html`](index.zh-TW.html)，用瀏覽器開；常見誤解見 [`docs/misconceptions.md`](misconceptions.md)。

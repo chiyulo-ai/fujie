@@ -40,4 +40,4 @@ The worker sets the card to `review` and sends the lead 1 line (relay it yoursel
 
 Write the final reply and State, run `handoff.py check` (add `--reply <file>` if no reply file was saved), then `start`. Open the successor by hand; it runs `takeover`, later `release`; close the old session yourself.
 
-步驟細節：`10_rulebook/10_collaboration/continuity.md` ct-07、`20_shared/30_tools/cli/handoff/README.md`。
+步驟細節：[`10_rulebook/10_collaboration/continuity.md`](../10_rulebook/10_collaboration/continuity.md) ct-07、[`20_shared/30_tools/cli/handoff/README.md`](../20_shared/30_tools/cli/handoff/README.md)。
