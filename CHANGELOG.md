@@ -47,6 +47,7 @@ This release lists no per-item commits; a version compare link is added once tag
 #### 規章
 - 新增 `10_rulebook/40_domains/public-product.md`（卷代號 pb：公開前檢查、隱私、授權）。
 - 通用條文更新：外部內容、同層衝突取新、te-16（測試失敗改程式不改測試）、路徑一律用 `/`（pl-08、pl-13、pl-16）、au-06 授權傳遞、ex-18 首行時刻、wf-05 大型案評估欄 `assessment`。
+- 補記：首次公開已含 worker、reviewer 工作中不在終端出文字、收尾固定 1 行（ex-18、`common.reply.worker_final_format`）；先前漏記。原因：短命角色中途的計畫、進度文字沒人讀，只耗額度；問題寫卡並報 lead 才留得下。自動提醒的 hook 屬 Claude Code 層，見 fujie-claude-code。
 - `lead.md` 縮到開場包上限內；規章、工具與測試去掉內部卡號與研究出處，寫成規則本身；不綁特定廠商的條文改中立說法。
 
 #### 說明文件
