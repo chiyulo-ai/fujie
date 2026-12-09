@@ -796,7 +796,6 @@
         "baseline"
       ],
       "deny_roles": [
-        "reviewer",
         "baseline"
       ],
       "deny": [
@@ -810,7 +809,8 @@
           ],
           "kind": "agent-types",
           "roles": [
-            "worker"
+            "worker",
+            "reviewer"
           ],
           "allow": [
             "Explore",
@@ -818,6 +818,18 @@
             "claude-code-guide",
             "web-fetch"
           ]
+        },
+        {
+          "tools": [
+            "Agent",
+            "Task"
+          ],
+          "kind": "agent-quota",
+          "roles": [
+            "worker",
+            "reviewer"
+          ],
+          "hint": "數字見設定 common.session.subagent_quota。"
         }
       ]
     },

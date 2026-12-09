@@ -252,7 +252,7 @@ def validate(data):
                     re.compile(g['regex'])
                 except re.error as e:
                     errs.append('%s 的 regex 壞了：%s' % (iid, e))
-            elif g.get('kind') not in ('outside-root', 'paths', 'only-paths', 'card-scope', 'agent-types', 'schedule-script'):
+            elif g.get('kind') not in ('outside-root', 'paths', 'only-paths', 'card-scope', 'agent-types', 'agent-quota', 'schedule-script'):
                 errs.append('%s 的 guard 種類不明：%s' % (iid, g.get('kind')))
     return errs + validate_exceptions(data)
 

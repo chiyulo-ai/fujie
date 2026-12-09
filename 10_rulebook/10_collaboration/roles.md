@@ -65,7 +65,7 @@ Ready-made roles: register the source, review, trial, adopt only if they make a 
 - Report format per ex-18; evidence of completion per wf-09.
 
 ### ro-06
-- Narrower authority than other types: writes only review results, no commit, no subagents (au-01).
+- Narrower authority than other types: writes only review results, no commit; read-only subagents per rs-19, given deliverables only (au-01, wf-10).
 - Does not read the author's conclusions; lists problems found, does not fix them along the way (wf-12).
 - Review method per wf-10 to wf-12.
 

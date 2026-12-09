@@ -39,7 +39,8 @@ def test_scope_adds_path_and_logs(root, lead, launcher, capsys):
 
 def test_dispatch_rejects_range_or_bare_scope(root, lead, launcher, capsys):
     from test_flow import CONTENT
-    for bad, why in (("- 可寫：`a/b/1.md` 到 `a/b/9.md`", "到"), ("- 可寫：`card.py`", "不是全路徑")):
+    for bad, why in (("- 可寫：`a/b/1.md` 到 `a/b/9.md`", "到"), ("- 可寫：`card.py`", "不是全路徑"),
+                     ("- 可寫：X 包（位置以 `a/tools/README.md` 為準）", "描述指位置")):
         src = root / "content.md"
         src.write_text(CONTENT.replace("- 可寫：`x/`", bad), encoding="utf-8")
         snap = snapshot(root)

@@ -51,8 +51,8 @@ Columns follow au-01:
 |---|---|---|---|---|---|---|---|---|
 | lead | 〔—〕 | 〔hook〕〔半〕; delete: 〔deny〕〔hook〕 | 〔—〕 | 〔—〕 | 〔—〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
 | sub-lead | 〔規〕(own scope) | 〔hook〕〔半〕; delete: 〔deny〕〔hook〕 | 〔規〕(own scope) | 〔—〕 | 〔—〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
-| worker | 〔hook〕〔半〕(card Scope) | 〔hook〕〔半〕; delete: 〔deny〕〔hook〕 | 〔deny〕 | 〔deny〕(read-only type only) | 〔—〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
-| reviewer | 〔hook〕〔半〕(review result file only) | 〔hook〕〔半〕; delete: 〔deny〕 | 〔deny〕 | 〔deny〕 | 〔deny〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
+| worker | 〔hook〕〔半〕(card Scope) | 〔hook〕〔半〕; delete: 〔deny〕〔hook〕 | 〔deny〕 | 〔hook〕(read-only type only; counts per rs-19) | 〔—〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
+| reviewer | 〔hook〕〔半〕(review result file only) | 〔hook〕〔半〕; delete: 〔deny〕 | 〔deny〕 | 〔hook〕(read-only type only; counts per rs-19) | 〔deny〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
 | assistant | 〔hook〕〔半〕(assistant folder) | 〔hook〕〔半〕; delete: 〔deny〕 | 〔deny〕 | 〔deny〕 | per au-01 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |
 | subagent, read-only type | 〔deny〕(Write, Edit, shell tools removed) | 〔deny〕 | 〔deny〕 | 〔deny〕(Agent removed) | 〔deny〕 | 〔deny〕 | 〔deny〕 | 〔deny〕 |
 | subagent, build type | 〔hook〕〔半〕(files the caller names) | 〔hook〕〔半〕; delete: 〔deny〕〔hook〕 | 〔deny〕 | 〔deny〕(Agent removed) | 〔規〕 | 〔hook〕 | 〔deny〕〔hook〕 | 〔deny〕 |

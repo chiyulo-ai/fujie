@@ -20,7 +20,7 @@ status: draft
 
 ## 清單的欄位
 - `items[]`：`id`、`name`、`rules`（對應條號）、`scope`（`all`＝專案設定加 5 種角色｜`roles`＝5 種角色｜或列角色名）、`deny`（permissions 規則）、`deny_roles`（只有這幾個角色寫進 deny，其餘角色只走 hook）、`guard`（hook 的檢查）、`env`（啟動器要設的環境變數）、`settings`（角色設定檔要有的鍵）。
-- `guard[]`：`tools`、`field`＋`regex`；或 `kind`：`outside-root`（寫夾外）｜`paths`（列出的路徑不可寫；`unless_grant_for` 的角色有使用者授權時放行）｜`only-paths`（只能寫列出的路徑）｜`card-scope`（卡的 Scope 有「可寫：`路徑`」行時只能寫那些）｜`agent-types`（只准列出的子代理型）。
+- `guard[]`：`tools`、`field`＋`regex`；或 `kind`：`outside-root`（寫夾外）｜`paths`（列出的路徑不可寫；`unless_grant_for` 的角色有使用者授權時放行）｜`only-paths`（只能寫列出的路徑）｜`card-scope`（卡的 Scope 有「可寫：`路徑`」行時只能寫那些）｜`agent-types`（只准列出的子代理型）｜`agent-quota`（子代理數量閘：同級同時 ≤ 設定 `common.session.subagent_quota` 的 `peer_max`，`free_tiers` 不限，高於自己擋，沒寫 `model` 擋；碼在 `20_shared/10_agents/claude-code/hooks/subagent_quota.py`）。
 - `allow[]`：不經分類器直接放行的指令（git 的讀取與本機提交）。
 - `automode`：`environment`、`allow`、`soft_deny`、`hard_deny` 的文字規則，各有 `scope`。產生時每個清單開頭都放 `"$defaults"`。
 - `project_exceptions[]`：`id`、`path`（專案的 `exceptions.json`，相對根、用 `/`）、`sha256`（CRLF 折成 LF 後算）、`consent`（`[{file, quote}]`，使用者點名原話所在檔與片段）、`hold`（true＝暫停）。生效條件全中才放行：hold 為 false、hash 相符、consent 片段找得到、`PINNED` 4 檔與例外檔相對 HEAD 沒有未提交或未追蹤改動、例外檔欄位齊。任一不中＝不生效、印 WARN（fail-closed）。`active_exceptions(root, data, role)` 給 `launch.py`、`pay_guard.py` 用。

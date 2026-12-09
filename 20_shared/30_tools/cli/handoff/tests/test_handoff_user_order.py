@@ -41,7 +41,16 @@ def test_without_user_order_still_refused(root, monkeypatch, stops, capsys):
     assert run(root, "start", str(p), "--to", "s-3", "--release-prev", "--apply") == 1
     o = capsys.readouterr().out
     assert "未滿 20 分" in o and "證據" in o
+    assert '[handoff] WARN 使用者已下令立即交棒：同一指令加 --user-order "HH:mm 原話摘要"' in o
     assert p.read_bytes() == before and stops == []
+
+
+def test_reclaim_only_refusal_has_no_user_order_hint(root, monkeypatch, stops, capsys):
+    p = handed(root, monkeypatch, evidence=True, minutes=30)
+    C.main(["--root", str(root), "log", str(p), f"{handoff.RECLAIM}：s-old 收回；測試", "--apply"])
+    capsys.readouterr()
+    assert run(root, "start", str(p), "--to", "s-3", "--release-prev", "--apply") == 1
+    assert "--user-order" not in capsys.readouterr().out
 
 
 def test_user_order_dry_run_writes_nothing(root, monkeypatch, stops, capsys):

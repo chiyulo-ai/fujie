@@ -1139,6 +1139,10 @@ def scope_path_problem(path: str) -> str:
     return ""
 
 
+# "X 包（位置以 `…/README.md` 為準）" passed because the backticked path was a pointer, not the write target.
+SCOPE_POINTER_RE = re.compile(r"位置(?:以|見|依|看)|為準")
+
+
 def scope_write_problems(scope: str) -> list[str]:
     """N2: `到` ranges and bare file names on the write line got blocked by scope-write later."""
     probs: list[str] = []
@@ -1151,7 +1155,9 @@ def scope_write_problems(scope: str) -> list[str]:
             probs.append(f"可寫行要用反引號逐一寫路徑：{ln.strip()[:60]}")
         if "到" in rest:
             probs.append(f"可寫行含「到」（寫成範圍），要逐檔或逐目錄列全路徑：{ln.strip()[:60]}")
-        probs += [x for x in (scope_path_problem(q) for q in paths) if x]
+        if SCOPE_POINTER_RE.search(rest):
+            probs.append(f"可寫行用描述指位置（「位置以…為準」），反引號裡要寫寫入目標的字面路徑：{ln.strip()[:60]}")
+        probs +=[x for x in (scope_path_problem(q) for q in paths) if x]
     return probs
 
 

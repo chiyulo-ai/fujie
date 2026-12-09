@@ -327,6 +327,27 @@
       "note": "單位分"
     },
     {
+      "id": "common.session.subagent_quota",
+      "name": "Subagent quota for worker and reviewer",
+      "kind": "map",
+      "value": {
+        "peer_max": 2,
+        "free_tiers": ["standard", "light"],
+        "tier_order": ["light", "standard", "strong", "frontier"],
+        "roles": ["worker", "reviewer"]
+      },
+      "status": "applied",
+      "implements": "",
+      "where": [
+        {
+          "at": "20_shared/10_agents/claude-code/hooks/subagent_quota.py",
+          "verify": "python -m pytest -p no:cacheprovider 20_shared/10_agents/claude-code/hooks/tests/test_subagent_quota.py"
+        }
+      ],
+      "source": "使用者 2026-12-09 要 worker、reviewer 可開子代理",
+      "note": "peer_max：與自己同級同時在跑的子代理上限；free_tiers 不限數量；高於自己擋；tier_order 由低到高；fork 算同級；計數帳本超過 common.session.subagent_max_minutes 自動失效"
+    },
+    {
       "id": "common.session.clean_review",
       "name": "Clean reviewer: new lead sends predecessor usage to API for review",
       "kind": "map",

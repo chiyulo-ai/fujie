@@ -468,6 +468,24 @@ def test_takeover_redirects_reports_of_running_cards(root, cardp, capsys):
     assert "[handoff] WARN L0999 找不到卡" in o
 
 
+def test_takeover_rewrites_scope_report_to(root, cardp, capsys):
+    """Scope "回報送 <old>" is rewritten with the Log redirect, so the card does not name 2 receivers."""
+    assert C.main(["--root", str(root), "new", "--kind", "task", "--title", "w", "--name", "w", "--apply"]) == 0
+    w = next(C.cards_dir(root).glob("*_w.md"))
+    C.main(["--root", str(root), "set", str(w), "--status", "doing", "--apply"])
+    wid = C.read_card(w)["head"]["id"]
+    C.edit_card(w, lambda ct: (ct.append("Scope", "- 上層卡：S1，回報送 s-old"), ct.append("Scope", "- 回報對象見 Log")), True)
+    C.main(["--root", str(root), "state", str(cardp), "--running", f"{wid} builder-{wid}", "--apply"])
+    run(root, "start", str(cardp), "--to", "s-new", "--apply")
+    before = w.read_bytes()
+    capsys.readouterr()
+    assert run(root, "takeover", str(cardp), "--now", "a", "--next", "b") == 0
+    assert "Scope 回報對象 1 行改為 s-new" in capsys.readouterr().out and w.read_bytes() == before
+    assert run(root, "takeover", str(cardp), "--now", "a", "--next", "b", "--apply") == 0
+    scope = C.read_card(w)["sections"]["Scope"]
+    assert "- 上層卡：S1，回報送 s-new" in scope and "s-old" not in scope and "- 回報對象見 Log" in scope
+
+
 def test_takeover_without_previous_has_no_release_time(root, cardp):
     assert run(root, "takeover", str(cardp), "--now", "a", "--next", "跑測試", "--apply") == 0
     nxt = [t for _, t in C.log_lines(C.read_card(cardp)) if t.startswith("下一步：")][-1]

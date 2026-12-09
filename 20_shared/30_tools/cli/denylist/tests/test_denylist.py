@@ -81,7 +81,8 @@ def test_build_keeps_other_keys_and_scopes_rules_by_role(root):
     assert 'Edit(${AI_ROOT_ANCHOR}/10_rulebook/00_general/**)' in worker['permissions']['deny']
     assert 'Edit(**/10_rulebook/00_general/**)' not in worker['permissions']['deny']
     assert 'Edit(${AI_ROOT_ANCHOR}/10_rulebook/00_general/**)' not in lead['permissions']['deny']        # lead: hook with user grant
-    assert 'Agent' in reviewer['permissions']['deny'] and 'Agent' not in worker['permissions']['deny']
+    # reviewer may open subagents (hook agent-quota counts them); only baseline keeps Agent denied
+    assert 'Agent' not in reviewer['permissions']['deny'] and 'Agent' not in worker['permissions']['deny']
     assert 'PowerShell(git commit -m *)' in worker['permissions']['allow'] and 'PowerShell(git commit -m *)' not in reviewer['permissions']['allow']
     assert lead['fastModePerSessionOptIn'] is True
     for key in d.AUTOMODE_KEYS:

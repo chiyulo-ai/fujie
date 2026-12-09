@@ -31,6 +31,7 @@ Near the threshold, work may go to another vendor's equivalent tier. Heavy readi
 - **rs-16** Do not use paid usage beyond the plan; paths that charge without asking are closed per setting `common.quota.paid_paths`.
 - **rs-17** Each card records quota readings at start and finish.
 - **rs-18** Nightly caps on 7-day usage and lead calls per setting `common.quota.nightly_seven_day_budget`.
+- **rs-19** Workers and reviewers send reading large files, searching, and sorting to `standard` or lower subagents first; same-tier subagents only within the cap of setting `common.session.subagent_quota`, never a higher tier; every dispatch states `model`. A reviewer's subagents get only the deliverables, never the worker's process (wf-10).
 
 ## Reference
 ### rs-01
@@ -130,7 +131,7 @@ Rules set first; enabled only when there is a second vendor subscription. Condit
 - "Short" per setting `common.session.subagent_max_minutes`.
 - Open unrelated tasks at the same time; do not finish one before starting the next.
 - Subagent reports are short: conclusion, evidence, what was not done (ex-18). Long content goes to a file.
-- Subagent tier defaults per setting `common.models.role_tiers`; when a worker judges a task simple (reading files, looking things up), it may open a lower-tier subagent itself, limited to the types the `subagent` entry of `10_rulebook/denylist.json` allows (Explore, Plan, claude-code-guide, web-fetch); mechanical edits stay in the worker or go to a script. The worker's own tier is unchanged.
+- Subagent tier defaults per setting `common.models.role_tiers`; when a worker judges a task simple (reading files, looking things up), it may open a lower-tier subagent itself (counts per rs-19), limited to the types the `subagent` entry of `10_rulebook/denylist.json` allows (Explore, Plan, claude-code-guide, web-fetch); mechanical edits stay in the worker or go to a script. The worker's own tier is unchanged.
 - A whole card goes to a worker, not a subagent: anything that edits files, commits, goes to review, or runs past setting `common.session.subagent_max_minutes`. Inside a card, the lead or worker uses read-only subagents for: checking facts and fetching pages, reading many files into a summary, merging several reports into one, spot-checking evidence. The caller writes the subagent's conclusion into its own card; a subagent has no card, no State, and ends with its caller. it covers handing off the card itself, not lookups inside a card.
 - For very simple things, `strong` opens `standard`, `light` subagents itself.
 
@@ -183,6 +184,12 @@ Current value (`common.quota.paid_paths`):
 - Lead call count = "本 session 第 N 次呼叫" in each turn's 1 line; if handed off during the same night, sum across terms.
 - Basis (estimated): 5-hour +27 points, 7-day +3 points; 1 7-day point ≈ 9 5-hour points; each lead call ≈ 19,600 weighted units. 8 7-day points ≈ 31M units; lead share 25% ≈ 390 calls; cap set at half, 200.
 - Currently AI-reviewed; for the program approach see `quota-gate` in "Optional program checks".
+
+### rs-19
+- Tier = the requested `model` mapped through `claude-code.models.<tier>`; own tier from the launch record. Lower than own tier: unlimited; `free_tiers` of the setting: unlimited; same tier: at most `peer_max` running at once; higher: refused.
+- Enforced by the `agent-quota` guard of the `subagent` entry in `10_rulebook/denylist.json`, code `20_shared/10_agents/claude-code/hooks/subagent_quota.py`; a running count drops on SubagentStop, or after setting `common.session.subagent_max_minutes`.
+- Allowed types stay those of the `agent-types` guard of the same entry.
+- Reviewer: the subagent prompt names only deliverable paths and the card's Done when; no worker conversation, Log, or reasoning.
 
 ### Optional program checks
 - guard `quota-gate` (rs-05): before opening a worker, `launch.py` reads the 5-hour used percentage from `20_shared/20_work/usage/quota.json`; at setting `common.quota.five_hour_stop_new_workers` it refuses (exit code 1) and prints the reason; if unreadable or stale, judge per `common.quota.unknown_max_workers`. Not implemented yet; AI-reviewed.

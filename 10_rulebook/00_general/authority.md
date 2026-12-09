@@ -37,8 +37,8 @@ Authority table. Cell values:
 |---|---|---|---|---|---|---|---|---|---|
 | lead | Do | Do (delete = to trash folder); writing outside the folder: ask user; deleting outside the folder = red line (every time) | Do | Do | Do | Ask user (batch authorization allowed, except project exceptions: au-05) | Ask user (every time) | Forbidden | A C; B when named |
 | sub-lead | Do | Ask lead | Do (own scope) | Do | Do | Forbidden | Forbidden; project exceptions per au-05 | Forbidden | A C; B when named |
-| worker | Do | Forbidden | Forbidden | Do (read-only type) | Do | Forbidden | Forbidden; project exceptions per au-05 | Forbidden | A C; B when named |
-| reviewer | Review results only | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | A C; B when named |
+| worker | Do | Forbidden | Forbidden | Do (read-only type; counts per rs-19) | Do | Forbidden | Forbidden; project exceptions per au-05 | Forbidden | A C; B when named |
+| reviewer | Review results only | Forbidden | Forbidden | Do (read-only type; counts per rs-19; deliverables only, wf-10) | Forbidden | Forbidden | Forbidden | Forbidden | A C; B when named |
 | Subagent (read-only type) | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | A |
 | External role (on trial) | Do (trial folder only) | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | A C |
 | assistant | Do (assistant folder in personal area) | Forbidden | Forbidden | Forbidden | Do | Forbidden | Forbidden | Forbidden | B C; A undecided |

@@ -464,14 +464,43 @@ def redirect_reports(root: Path, lead: Path, running: str, me: str, prev: str, a
         if st == "done":
             continue
         line = f"派工（{lid} {me}）：交棒接手（前任 {prev}），回報改送 {me}"
+        box = {}
+
+        def fn(ct, line=line, box=box):
+            box["scope"] = scope_report_to(ct, me)
+            ct.append("Log", f"{C.stamp()} {line}")
         if apply:
             try:
-                C.edit_card(q, lambda ct: ct.append("Log", f"{C.stamp()} {line}"), True)
+                C.edit_card(q, fn, True)
             except (OSError, C.CardError) as e:
                 out("WARN", f"{cid} Log 沒寫回報對象：{e}")
                 continue
+        else:
+            try:
+                fn(C.CardText(q.read_text(encoding="utf-8")))
+            except (OSError, C.CardError):
+                pass
         msg = json.dumps({"to": name, "message": f"{cid} 派工者改為 {me}，回報送 {me}"}, ensure_ascii=False)
-        out("OK", f"{'' if apply else '乾跑：'}{cid} Log 加回報對象 {me}；照貼：SendMessage({msg})")
+        sc = f"、Scope 回報對象 {box['scope']} 行改為 {me}" if box.get("scope") else ""
+        out("OK", f"{'' if apply else '乾跑：'}{cid} Log 加回報對象 {me}{sc}；照貼：SendMessage({msg})")
+
+
+# Scope "回報送 <old>" stayed after the Log redirect, so workers kept reporting to the old name.
+REPORT_TO_RE = re.compile(r"(回報(?:改送|送|給)?\s*[:：]?\s*)([A-Za-z][\w.-]*)")
+
+
+def scope_report_to(ct, me: str) -> int:
+    """Rewrite the report-to name on Scope lines to me; returns how many lines changed (0 when Scope is missing)."""
+    try:
+        i, end = ct._span("Scope")
+    except C.CardError:
+        return 0
+    n = 0
+    for k in range(i + 1, end):
+        new = REPORT_TO_RE.sub(lambda m: m.group(1) + me, ct.lines[k])
+        if new != ct.lines[k]:
+            ct.lines[k], n = new, n + 1
+    return n
 
 
 def read_usage(root: Path, apply: bool) -> None:
@@ -654,6 +683,7 @@ def release_prev(root: Path, p: Path, prev: str, me: str, apply: bool, order: st
         for u in unmet:
             out("FAIL", f"放行前任：還不能關前任 {prev}：{u}")
         evidence_hint(p, unmet)
+        user_order_hint(unmet)
         out("FAIL", "未動檔")
         return 1
     if order:
@@ -687,6 +717,12 @@ def evidence_hint(p: Path, unmet: list[str]) -> None:
         card_py = (HERE.parent / "card" / "card.py").as_posix()
         out("WARN", "補 1 行證據（換掉 <> 內容）再重跑：")
         print(f'python "{card_py}" log "{Path(p).as_posix()}" "{EVIDENCE_TEMPLATE}" --apply')
+
+
+def user_order_hint(unmet: list[str]) -> None:
+    """The refusal never named --user-order, so a user's 'hand off now' stalled on the 20-minute standby."""
+    if any("未滿" in u or "證據" in u for u in unmet):
+        out("WARN", '使用者已下令立即交棒：同一指令加 --user-order "HH:mm 原話摘要" 重跑（略過待命分數與證據；收回、介入紀錄仍擋）')
 
 
 def review_open(p: Path, prev: str, why: str, until: str) -> None:

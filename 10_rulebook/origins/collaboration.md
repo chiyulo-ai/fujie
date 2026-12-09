@@ -114,6 +114,7 @@ status: draft
 | rs-16 | 原作者出處未附（見 README.md） | |
 | rs-17 | 原作者出處未附（見 README.md） | |
 | rs-18 | 原作者出處未附（見 README.md） | |
+| rs-19 | 使用者要 worker、reviewer 可開子代理，同級 2 個、較低級不限 | AI 提、待審 |
 
 ## 表 2：退役條號 → 去向
 
