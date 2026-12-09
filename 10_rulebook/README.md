@@ -11,7 +11,7 @@ status: draft
 
 ### Why 3 areas side by side
 `30_workspace/` holds 3 areas next to each other:
-- Company `30_workspace/10_company/`: almost everyone has a job. Company data that is not strictly confidential or on-premises only is also read, edited, and improved by AI. A second folder outside with a separate setup is not workable, so the company area sits inside, next to the personal area.
+- Company `30_workspace/10_company/`: company data that is not strictly confidential or on-premises only is also read, edited, and improved by AI. A second folder outside with a separate setup is not workable, so the company area sits inside, next to the personal area.
 - Projects `30_workspace/30_projects/`: AI users build things, and what they build is not always for personal use only.
 - Personal `30_workspace/20_personal/`: everyone has needs of their own.
 

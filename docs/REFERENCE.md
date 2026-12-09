@@ -11,17 +11,17 @@ The long version of `README.md`. Install steps for an AI agent: [`INSTALL.md`](I
 目的：放進你電腦的一個資料夾，人和 AI 共用，設定齊全，重點是人機協作的工作流；也是 1 個人帶一隊 AI agent 的做法。規章與 AI 工作流都為這個目的而訂。
 
 `30_workspace/` 下 3 區並排：
-- 公司區 `30_workspace/10_company/`：幾乎人人有工作；公司資料只要不是嚴格機密、限地端的，都會交給 AI 讀、改、優化。不可能在夾外另放一個資料夾、另做一套設定，所以和個人區並排放在夾內。
+- 公司夾 `30_workspace/10_company/`：公司資料只要不是嚴格機密、限地端的，都會交給 AI 讀、改、優化。不可能在夾外另放一個資料夾、另做一套設定，所以和個人區並排放在夾內。
 - 專案區 `30_workspace/30_projects/`：用 AI 的人都會開發東西，開發的東西不一定只給自己用。
 - 個人區 `30_workspace/20_personal/`：每個人自己的需求。
 
-公司區豁免：公司區跟著公司走，不可能全照本夾規章，所以公司區有自己的區規則（例如 `30_workspace/10_company/rules.md`），可以擋掉規章的要求，兩邊不一致時以公司區為準，同時照樣用夾內的工具與工作流；專案的 rules 是同一個道理（在 gv-01 範圍內）。Charter、紅線（花錢、對外送出、不可逆刪改）、機密規則不豁免；細節見 `10_rulebook/README.md` 前言與 gv-01。
+公司夾豁免：公司夾跟著公司走，不可能全照本夾規章，所以公司夾有自己的區規則（例如 `30_workspace/10_company/rules.md`），可以擋掉規章的要求，兩邊不一致時以公司夾為準，同時照樣用夾內的工具與工作流；專案的 rules 是同一個道理（在 gv-01 範圍內）。Charter、紅線（花錢、對外送出、不可逆刪改）、機密規則不豁免；細節見 `10_rulebook/README.md` 前言與 gv-01。
 
 Purpose: a folder on your computer shared by you and AI, fully set up, centred on the human–AI workflow; also a way for one person to run a team of AI agents. The rulebook and the AI workflow exist for this purpose.
 
-Three areas sit side by side under `30_workspace/`: company (`10_company/`), because almost everyone has a job and company data that is not strictly confidential or on-premises-only gets read, edited and improved by AI, and you cannot keep a second folder with a second setup outside; projects (`30_projects/`), because AI users build things that are not always only for themselves; personal (`20_personal/`), for your own needs.
+Three areas sit side by side under `30_workspace/`: company (`10_company/`), because company data that is not strictly confidential or on-premises-only gets read, edited and improved by AI, and you cannot keep a second folder with a second setup outside; projects (`30_projects/`), because AI users build things that are not always only for themselves; personal (`20_personal/`), for your own needs.
 
-Company-area exemption: the company area follows the company and cannot follow this rulebook in full. So the company area has its own area rules (such as `30_workspace/10_company/rules.md`) that can override the rulebook, with the company side winning on conflict, while still using the folder's tools and workflow; project rules work the same way, within gv-01. The Charter, red lines (spending money, sending out, irreversible deletes or edits) and secrets rules are never exempt; see the preface of `10_rulebook/README.md` and gv-01.
+Company-folder exemption: the company folder follows the company and cannot follow this rulebook in full. So the company folder has its own folder rules (such as `30_workspace/10_company/rules.md`) that can override the rulebook, with the company side winning on conflict, while still using the folder's tools and workflow; project rules work the same way, within gv-01. The Charter, red lines (spending money, sending out, irreversible deletes or edits) and secrets rules are never exempt; see the preface of `10_rulebook/README.md` and gv-01.
 
 ## 人怎麼用 How you work with it
 1 天大致這樣：
