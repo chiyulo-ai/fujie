@@ -25,7 +25,6 @@ This release lists no per-item commits; a version compare link is added once tag
 - `check.py` 每次執行記 1 行到 `20_shared/20_work/usage/check_runs.jsonl`，FAIL 摘要附 1 行改法；新增 `rule-stats` 工具統計各規則擋了幾次。原因：要知道哪條規則有效、哪條從沒觸發，才能決定改或刪；看到 FAIL 不必再翻文件找改法。
 - 規章：worker、reviewer 不設交棒門檻；子線派工稿只讀當次；`identity-read` 只登記 sc-03，其餘互引。原因：短命角色交棒反而多耗輪次；同一件事登記在多處容易改了一處漏另一處。
 - 說明文件：README 縮短，寫明定位（人和 AI 共用的資料夾、人機協作工作流；也是 1 人帶一隊 AI agent）與長期維護範圍；新增 `docs/misconceptions.md` 誤解清單；`docs/REFERENCE.md` 公司夾用語改寫。原因：README 太長，第一次看的人抓不到重點；原說法「幾乎人人有工作」是對讀者的假設，不是放公司夾的理由。
-
 - `patch-stage`：新增清冊流程 `status`、`check --ledger`（乾淨副本疊套並跑驗法）、`apply`（核審查結論與授權行、套、驗、commit，失敗自動撤回）、`revert`。原因：多份 patch 疊套時，單份 check 過不代表套完後檢查也過；套用要有閘門，不靠人記步驟。
 - `card.py`：Scope 可寫行用描述指位置（「位置以…為準」）時擋下，要寫寫入目標的字面路徑。原因：反引號裡的路徑只是指標，放行後實際寫入範圍不明。
 - `handoff.py`：交棒轉向時同步改寫 Scope 的回報對象；被擋時提示 `--user-order`。原因：worker 照舊名回報；使用者下令立即交棒時卡在待命時間。
