@@ -20,6 +20,7 @@ status: draft
 | new-project | 開新專案、新工具、新頁面；改到既有專案的目的與範圍 | `new-project\SKILL.md` |
 | grill | 使用者在場、要逐題追問最沒把握或互相依賴的決定（選用） | `grill\SKILL.md` |
 | page-check | 任何 HTML 交付前整頁截圖自看 | `page-check\SKILL.md` |
+| prompt-first | UI 施工前先寫各區提示詞、產樣板 HTML 給使用者看畫面改，定稿才施工 | `prompt-first\SKILL.md` |
 | council | 難回復的設計、大案的定範圍與定設計、使用者點名會診 | `council\SKILL.md` |
 | close-card | 驗收並結案一張卡 | `close-card\SKILL.md` |
 | handoff | 到交棒門檻、使用者叫交棒；接手者開場 | `handoff\SKILL.md` |

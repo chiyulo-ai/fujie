@@ -213,7 +213,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
   <div class="card"><h3>每個 AI 只讀它該讀的</h3><p>開工時依角色給規章：lead 拿較多，worker 只拿幾行。省額度，也不稀釋重點。</p><details class="eg"><summary>實例</summary><p>29 份規章、475 條，依 <code>10_rulebook/bundles.json</code> 分給各角色。</p></details></div>
   <div class="card"><h3>做和審分開，完成要附證據</h3><p>reviewer 是另一個 AI，沒看過過程，只對完成條件與實際產出。沒有提交紀錄、測試結果、產出路徑就不算完成。</p><details class="eg"><summary>實例</summary><p>規章 <code>10_rulebook/10_collaboration/workflow.md</code> 的 wf-09、wf-10。</p></details></div>
   <div class="card"><h3>紅線由程式擋，不靠提示</h3><p>花錢、對外發布、推送到網路、不可逆刪改，每次都要你單次同意。提交前自動掃帳密。</p><details class="eg"><summary>實例</summary><p><code>10_rulebook/denylist.json</code> 生成各家 AI 的權限設定；<code>.pre-commit-config.yaml</code> 跑 gitleaks。</p></details></div>
-  <div class="card"><h3>工具與測試現成</h3><p>建卡、交棒、檢查、設定表都是程式，結果可重現，不花模型額度。</p><details class="eg"><summary>實例</summary><p>21 個命令列工具、22 個 skill；<code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> 一次跑完測試。</p></details></div>
+  <div class="card"><h3>工具與測試現成</h3><p>建卡、交棒、檢查、設定表都是程式，結果可重現，不花模型額度。</p><details class="eg"><summary>實例</summary><p>21 個命令列工具、23 個 skill；<code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> 一次跑完測試。</p></details></div>
 </div>
 </section>
 
