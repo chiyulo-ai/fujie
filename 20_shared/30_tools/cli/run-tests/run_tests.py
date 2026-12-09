@@ -1,5 +1,5 @@
 """run-tests 用途：找出全夾的測試並依序跑（pytest 以夾為 1 組；*.test.mjs 用 node；*.test.ps1 用 pwsh）。
-用法：python run_tests.py [--projects] [--filter <路徑子字串>] [--timeout <秒>] [--list] [--json]
+用法：python run_tests.py [--projects] [--filter <路徑子字串>] [--timeout <秒>] [--jobs <組數>] [--list] [--json]
 結束碼：0 全過｜1 有不過｜2 參數錯或找不到根
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -190,6 +191,25 @@ def run_group(root: Path, g: Group, cfg: dict, tmp: Path, timeout: int) -> tuple
 FAIL_LINE = re.compile(r"^\s*(不過|FAIL)\b|^FAILED |^E |^not ok |^# fail [1-9]|\[-\]")
 
 
+def run_one(root: Path, g: Group, cfg: dict, tmp: Path, timeout: int) -> tuple[dict, list[str]]:
+    """One group -> (result row, lines to print). Each group gets its own tmp dir, so groups can run side by side."""
+    if g.skip:
+        return {"group": g.rel, "kind": g.kind, "status": "SKIP", "note": g.skip}, [f"[{TOOL}] SKIP {g.rel}：{g.skip}"]
+    tmp.mkdir(parents=True, exist_ok=True)
+    code, out, sec = run_group(root, g, cfg, tmp, timeout)
+    if code == NO_INTERPRETER:
+        note = f"{out}，未裝直譯器"
+        return {"group": g.rel, "kind": g.kind, "status": "SKIP", "note": note}, [f"[{TOOL}] SKIP {g.rel}：{note}"]
+    status = "OK" if code == 0 else "FAIL"
+    note = f"{g.kind}，{sec:.0f}s" if code != -1 else f"逾時 {timeout}s，已停子行程樹"
+    if code not in (0, -1):
+        note += f"，結束碼 {code}"
+    lines = out.splitlines()
+    tail = [ln for ln in lines if FAIL_LINE.search(ln)][:15] + lines[-3:] if status == "FAIL" else []
+    row = {"group": g.rel, "kind": g.kind, "status": status, "note": note, "tail": tail}
+    return row, [f"[{TOOL}] {status} {g.rel}（{note}）", *[f"    {ln}" for ln in tail]]
+
+
 def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -197,11 +217,15 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     ap.add_argument("--projects", action="store_true", help="連 30_workspace 底下的專案測試一起跑")
     ap.add_argument("--filter", help="只跑相對路徑含這段字的組")
     ap.add_argument("--timeout", type=int, help="每組逾時秒數（預設照 config.json）")
+    ap.add_argument("--jobs", type=int, default=1, help="同時跑幾組（預設 1：逐組序列）")
     ap.add_argument("--list", action="store_true", help="只列出會跑哪些組")
     ap.add_argument("--json", action="store_true", help="輸出 JSON")
     a = ap.parse_args(argv)
     if a.timeout is not None and a.timeout < 1:
         print(f"[{TOOL}] FAIL --timeout 須 ≥1")
+        return 2
+    if a.jobs < 1:
+        print(f"[{TOOL}] FAIL --jobs 須 ≥1")
         return 2
     root = root or find_root(HERE)
     if root is None:
@@ -223,34 +247,17 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     counts = {"OK": 0, "FAIL": 0, "SKIP": 0}
     started = time.monotonic()
     try:
-        for i, g in enumerate(groups, 1):
-            if g.skip:
-                counts["SKIP"] += 1
-                results.append({"group": g.rel, "kind": g.kind, "status": "SKIP", "note": g.skip})
+        def job(ig: tuple[int, Group]) -> tuple[dict, list[str]]:
+            return run_one(root, ig[1], cfg, run_dir / f"{ig[0]:02d}", timeout)
+
+        # map keeps group order in the output; with --jobs 1 it runs one group at a time as before
+        with ThreadPoolExecutor(max_workers=a.jobs) as pool:
+            for row, lines in pool.map(job, enumerate(groups, 1)):
+                counts[row["status"]] += 1
+                results.append(row)
                 if not a.json:
-                    print(f"[{TOOL}] SKIP {g.rel}：{g.skip}")
-                continue
-            tmp = run_dir / f"{i:02d}"
-            tmp.mkdir(parents=True, exist_ok=True)
-            code, out, sec = run_group(root, g, cfg, tmp, timeout)
-            if code == NO_INTERPRETER:
-                counts["SKIP"] += 1
-                results.append({"group": g.rel, "kind": g.kind, "status": "SKIP", "note": f"{out}，未裝直譯器"})
-                if not a.json:
-                    print(f"[{TOOL}] SKIP {g.rel}：{out}，未裝直譯器")
-                continue
-            status = "OK" if code == 0 else "FAIL"
-            counts[status] += 1
-            note = f"{g.kind}，{sec:.0f}s" if code != -1 else f"逾時 {timeout}s，已停子行程樹"
-            if code not in (0, -1):
-                note += f"，結束碼 {code}"
-            lines = out.splitlines()
-            tail = [ln for ln in lines if FAIL_LINE.search(ln)][:15] + lines[-3:] if status == "FAIL" else []
-            results.append({"group": g.rel, "kind": g.kind, "status": status, "note": note, "tail": tail})
-            if not a.json:
-                print(f"[{TOOL}] {status} {g.rel}（{note}）")
-                for ln in tail:
-                    print(f"    {ln}")
+                    for ln in lines:
+                        print(ln, flush=True)
     finally:
         # run_dir is this tool's own temp dir: removing it directly is allowed (placement pl-08)
         shutil.rmtree(run_dir, ignore_errors=True)

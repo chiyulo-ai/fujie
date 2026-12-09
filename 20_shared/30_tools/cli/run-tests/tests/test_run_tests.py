@@ -140,3 +140,45 @@ def test_missing_interpreter_is_skip(root, capsys, monkeypatch):
     assert rt.main([], root=root) == 0
     out = capsys.readouterr().out
     assert "SKIP 20_shared/n/tests/n.test.mjs：找不到 node，未裝直譯器" in out and "略過 1" in out
+
+
+# pass only when its sibling group is running at the same moment (each waits up to 20s for the other's start file)
+SIBLING_PY = """import os, time
+from pathlib import Path
+
+def test_meet():
+    d = Path(os.environ["MEET_DIR"])
+    me, other = os.environ["RUN_TESTS_TMP"], None
+    (d / Path(me).name).write_text(me, encoding="utf-8")
+    end = time.monotonic() + 20
+    while time.monotonic() < end and len(list(d.iterdir())) < 2:
+        time.sleep(0.05)
+    assert len(list(d.iterdir())) == 2
+"""
+
+
+def test_jobs_runs_groups_side_by_side_with_own_tmp(root, tmp_path, capsys, monkeypatch):
+    meet = tmp_path / "meet"
+    meet.mkdir()
+    monkeypatch.setenv("MEET_DIR", str(meet))
+    w(root, "20_shared/a/tests/test_a.py", SIBLING_PY)
+    w(root, "20_shared/b/tests/test_b.py", SIBLING_PY)
+    assert rt.main(["--jobs", "2"], root=root) == 0
+    out = capsys.readouterr().out.strip().splitlines()
+    assert out[0].startswith("[run-tests] OK 20_shared/a/tests") and out[1].startswith("[run-tests] OK 20_shared/b/tests")
+    assert out[-1].startswith("[run-tests] OK 總計：過 2、不過 0、略過 0")
+    tmps = sorted(p.read_text(encoding="utf-8") for p in meet.iterdir())
+    assert len(set(tmps)) == 2 and [Path(t).name for t in tmps] == ["01", "02"]
+
+
+def test_jobs_default_is_one(root, capsys):
+    w(root, "20_shared/ok/tests/test_ok.py", PASS_PY)
+    w(root, "20_shared/skip/tests/test_s.py", "# DO-NOT-RUN\n" + PASS_PY)
+    assert rt.main([], root=root) == 0
+    out = capsys.readouterr().out.strip().splitlines()
+    assert out[0].startswith("[run-tests] OK 20_shared/ok/tests") and out[1].startswith("[run-tests] SKIP 20_shared/skip/tests")
+
+
+def test_bad_jobs_arg(root, capsys):
+    assert rt.main(["--jobs", "0"], root=root) == 2
+    assert "--jobs 須 ≥1" in capsys.readouterr().out

@@ -10,7 +10,7 @@ status: draft
 ## 用法
 - `python run_tests.py`：跑 `20_shared`、`10_rulebook` 底下的測試。
 - `--projects`：連 `30_workspace` 底下的專案測試一起跑。
-- `--filter <路徑子字串>`、`--timeout <秒>`（預設照 `config.json`，300）、`--list`（只列不跑）、`--json`。
+- `--filter <路徑子字串>`、`--timeout <秒>`（預設照 `config.json`，300）、`--jobs <組數>`（同時跑幾組，預設 1 逐組序列；各組暫存夾分開，輸出仍照組序）、`--list`（只列不跑）、`--json`。
 - 輸出 `[run-tests] OK｜FAIL｜SKIP <組>（種類，秒數）`，最後 1 行總計。找不到 `node`、`pwsh`（Linux、macOS 常見）的組印 `SKIP <組>：找不到 <直譯器>，未裝直譯器`，不算不過。結束碼：0 全過｜1 有不過｜2 參數錯或找不到根。
 
 ## 找法
