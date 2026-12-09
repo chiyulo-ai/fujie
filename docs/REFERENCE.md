@@ -64,7 +64,7 @@ For the expected `check.py` result without the third pack, see step 5 of [`INSTA
 2. clone 到你要的位置。夾名不限，程式由檔案位置往上找根。
 3. 在根跑 `pre-commit install --hook-type pre-commit --hook-type commit-msg`（裝提交前檢查與提交訊息檢查）。
 4. 在 [`20_shared/30_tools/components/browser-driver/`](../20_shared/30_tools/components/browser-driver/) 跑 `npm install`（裝 Playwright 套件，截圖工具 page-shot 與其測試要用；瀏覽器用系統的 Edge）。
-5. 跑測試：`python 20_shared/30_tools/cli/run-tests/run_tests.py`（macOS、Linux 用 `python3`），到全過或每個 SKIP 有原因。已知例外：沒裝選配套件的組不過；office-com 測試比對整台機器的 Excel、Word 行程，機器上開著 Office 時會不過。
+5. 跑測試：`python 20_shared/30_tools/cli/run-tests/run_tests.py`（macOS、Linux 用 `python3`），到全過或每個 SKIP 有原因。已知例外：沒裝選配套件的組不過；office-com 真開 Office 的測試預設 SKIP，設 `RUN_OFFICE_TESTS=1` 才跑；它比對整台機器的 Excel、Word 行程，機器上開著 Office 時會不過。
 6. 改下面「原作者的個人設定」。
 7. 起 lead：本包不附啟動器。用 Claude Code：裝第 3 包後雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`。用別家 AI：照「用別家 AI」接好，照該家 `20_shared/10_agents/<vendor>/launch.md` 手動開 session。
 

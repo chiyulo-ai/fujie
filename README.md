@@ -30,7 +30,7 @@
 ```
 請讀 https://github.com/chiyulo-ai/fujie/blob/main/docs/INSTALL.md 照裡面的步驟先問我問題，我確認後再幫我安裝。
 ```
-自己動手（Python 3.11 以上、git、gitleaks、pre-commit、pytest）：`git clone` 後跑 `pre-commit install --hook-type pre-commit --hook-type commit-msg` 與 `python 20_shared/30_tools/cli/run-tests/run_tests.py`（約 6–11 分鐘）。細節見 [`docs/INSTALL.md`](docs/INSTALL.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 見 [`PORTING.md`](PORTING.md)。
+自己動手（Python 3.11 以上、git、gitleaks、pre-commit、pytest）：`git clone` 後跑 `pre-commit install --hook-type pre-commit --hook-type commit-msg` 與 `python 20_shared/30_tools/cli/run-tests/run_tests.py`（約 6 分鐘；加 `--jobs 4` 約 3.5 分鐘）。細節見 [`docs/INSTALL.md`](docs/INSTALL.md)。只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 見 [`PORTING.md`](PORTING.md)。
 
 下一步：起 lead，跟它講要做的事，它會填第 1 張卡 [`20_shared/20_work/cards/L0001_lead.md`](20_shared/20_work/cards/L0001_lead.md)、建任務卡、開 worker；見 [`docs/REFERENCE.md`](docs/REFERENCE.md)「第 1 張卡」。
 

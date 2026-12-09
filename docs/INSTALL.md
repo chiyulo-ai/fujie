@@ -75,10 +75,10 @@ python 20_shared/30_tools/cli/settings/settings.py check
 python 20_shared/30_tools/cli/check/check.py
 python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
-- [ ] `run_tests.py` 約 6–11 分鐘：放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途斷掉。
+- [ ] `run_tests.py` 約 6 分鐘（實測 362s，Windows 11、同機負載高時）；加 `--jobs 4` 組間並行約 3.5 分鐘（實測 210s）。放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途斷掉。office-com 真開 Excel、Word 的 3 項預設 SKIP，要跑設 `RUN_OFFICE_TESTS=1`（多 40–105s）。
 - [ ] `settings.py check` 沒有 FAIL；沒裝選配包時印 SKIP（廠商層未裝），屬預期。
 - [ ] `check.py`：0 FAIL。SKIP 3 屬預期：`launch-settings`、`denylist`（廠商層未裝；裝了選配包就會查），`reply-shape`（還沒有存下的回覆）。本項是 check 預期結果的唯一出處，其他文件連到這裡。
-- [ ] `run_tests.py` 全過，或每個 SKIP、不過都能對到 [`docs/REFERENCE.md`](REFERENCE.md)「安裝細節」列的已知例外（沒裝的選配套件印 SKIP、開著 Office 時 office-com 不過）。
+- [ ] `run_tests.py` 全過，或每個 SKIP、不過都能對到 [`docs/REFERENCE.md`](REFERENCE.md)「安裝細節」列的已知例外（沒裝的選配套件印 SKIP、設了 `RUN_OFFICE_TESTS=1` 又開著 Office 時 office-com 不過）。
 
 骨架版：
 - [ ] 在骨架夾內跑 `python 20_shared/30_tools/check/check.py`（macOS、Linux 用 `python3`），回 `[check] OK`。
