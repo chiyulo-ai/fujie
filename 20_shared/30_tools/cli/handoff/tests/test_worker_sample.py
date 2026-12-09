@@ -119,7 +119,8 @@ def server(monkeypatch):
             pass
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    # poll 0.05s: the default 0.5s makes every shutdown() in teardown wait up to 0.5s
+    threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/v1"
     monkeypatch.setattr(WS, "API_BASE", base)
     monkeypatch.setattr(CR, "ENDPOINT", base + "/messages")

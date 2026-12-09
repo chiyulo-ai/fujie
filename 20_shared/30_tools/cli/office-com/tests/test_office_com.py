@@ -1,8 +1,10 @@
 """test_office_com.py - office-com regression: xlsx recalc, docx tracked edits + author, arg refusals.
 Usage: python -m pytest -p no:cacheprovider 20_shared/30_tools/cli/office-com/tests -q --tb=line
-Exit: pytest codes. Office tests open private Excel/Word instances on tmp files only; skipped when Office COM is absent.
+Exit: pytest codes. Office tests open private Excel/Word instances on tmp files only; they run only with
+RUN_OFFICE_TESTS=1 (slow: 40-105s) and are skipped when Office COM is absent.
 """
 import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -28,7 +30,12 @@ def _has_office():
         return False
 
 
-office = pytest.mark.skipif(not _has_office(), reason="Microsoft 365 COM not available")
+# Opt-in like mic.test.mjs: real Excel/Word COM takes 40-105s, so the default run skips it with the reason.
+RUN_OFFICE = os.environ.get("RUN_OFFICE_TESTS") == "1"
+if not RUN_OFFICE:
+    office = pytest.mark.skip(reason="需設 RUN_OFFICE_TESTS=1 才跑（真開 Excel、Word COM，40–105s）")
+else:
+    office = pytest.mark.skipif(not _has_office(), reason="Microsoft 365 COM not available")
 
 
 def run(*args):

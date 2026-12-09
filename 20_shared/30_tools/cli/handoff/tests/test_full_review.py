@@ -137,7 +137,8 @@ def test_many_segments_pack_on_first_table_everywhere(root, cardp, monkeypatch, 
 
 
 def test_over_budget_drops_pack_text_before_segments(root, cardp, monkeypatch, server, capsys):
-    write_pack(root, body="# 開場包\n## 大段\n" + "規" * 60000 + "\n")
+    # 9,000 chars: the full pack must cost over the 0.15 cap (fails at 4,000, passes at 6,000); 60,000 took 23s
+    write_pack(root, body="# 開場包\n## 大段\n" + "規" * 9000 + "\n")
     settings(monkeypatch, review=dict(FULL, term_max_usd=0.15))
     give_key(root, monkeypatch)
     projects = make_prev(root)

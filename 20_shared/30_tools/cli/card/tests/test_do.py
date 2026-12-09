@@ -16,16 +16,13 @@ def git(root, *args):
 
 
 @pytest.fixture()
-def root(tmp_path, monkeypatch):
+def root(tmp_path, monkeypatch, git_repo):
     (tmp_path / "10_rulebook").mkdir()
     (tmp_path / "20_shared" / "20_work" / "cards" / "reviews").mkdir(parents=True)
     monkeypatch.setenv("AI_MACHINE", "testbox")
     monkeypatch.delenv("AI_ROOT", raising=False)
     monkeypatch.chdir(tmp_path)
-    git(tmp_path, "init", "-q")
-    git(tmp_path, "config", "user.email", "t@example.invalid")
-    git(tmp_path, "config", "user.name", "t")
-    git(tmp_path, "config", "core.hooksPath", ".git/hooks")
+    git_repo(tmp_path)
     return tmp_path
 
 
