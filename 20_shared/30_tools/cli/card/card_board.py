@@ -23,7 +23,7 @@ SEP = "｜"
 COND_MARK = "後開"  # `｜W0940 …後開`: the id is a precondition; bare 後 (後台、後端) is not
 # 後開 followed by a CJK char is a plain word (之後開始做、後開會), not the condition mark (W1056)
 COND_RE = re.compile(re.escape(COND_MARK) + r"(?![㐀-鿿])")
-BOARD_REL = "20_shared/20_work/board.md"  # fixed checklist (S0944 13:19 ruling 2)
+BOARD_REL = "20_shared/20_work/board.md"  # fixed checklist path, not configurable
 
 
 def add_parser(sub) -> None:
