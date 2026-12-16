@@ -23,7 +23,7 @@ PINNED = ('10_rulebook/denylist.json', '20_shared/30_tools/cli/denylist/denylist
 PROJECT_PATH_RE = re.compile(r'30_projects[/\\]|scratch[/\\][A-Z]\d', re.I)
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 EXCEPTION_ITEM_KEYS = ('id', 'roles', 'commands', 'source', 'card', 'review_after')
-# The Claude Code layer ships as a separate package laid over this one; check.py owns the installed test,
+# The Claude Code layer is optional and can be removed; check.py owns the installed test,
 # loaded from this tool's own repo; the config is read from the root under check.
 CHECK_TOOL = '20_shared/30_tools/cli/check/check.py'
 CHECK_CONFIG = '20_shared/30_tools/cli/check/config.json'

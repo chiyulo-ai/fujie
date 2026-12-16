@@ -1075,7 +1075,7 @@ def as_list(v) -> list[str]:
 
 
 def agent_layer_installed(ctx: Ctx) -> bool:
-    """The Claude Code layer ships as a separate package laid over this one; absent means not installed."""
+    """The Claude Code layer is optional and can be removed; absent means not installed."""
     rel = ctx.cfg.get("agent_layer_dir")
     return not rel or (ctx.root / rel).is_dir()
 
