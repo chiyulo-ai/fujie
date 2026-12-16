@@ -7,7 +7,7 @@ status: draft
 
 現況：單元測試全過，並已日常用於真 session（lead、sub-lead、worker、reviewer）。第 1 次在新機器開，先跑第 2 節的 `--dry-run`，再開 lead 看 hook 與狀態列是否正常。
 
-Claude Code 專屬的東西只放這裡與根的 `.claude/settings.json`。換別家 AI 時，這兩處以外不用動。接新 AI 照 `../_template/`。
+Claude Code 專屬的東西只放這裡與根的 `.claude/`。換別家 AI 時，這兩處以外不用動。接新 AI 照 `../_template/`。
 
 ## 1 檔案
 | 路徑 | 用途 |
@@ -27,7 +27,7 @@ Claude Code 專屬的東西只放這裡與根的 `.claude/settings.json`。換�
 | `hooks/root_guard.py`、`battery_watch.py`、`mojibake_check.py` | 根目錄白名單、電量提示、亂碼偵測（沿用） |
 | `hooks/common.py` | 共用：找根、路徑、卡解析、額度、設定值、執行期檔、行程存活 |
 | `notes.md` | 只有 Claude Code 才會犯的錯；只注入給 Claude Code |
-| 根的 `.claude/settings.json` | 只留保護型設定：deny 段（由禁止清單產生）、關自動記憶、不載入內建 skill |
+| 根的 `.claude/settings.example.json`（選配：複製成 `settings.json` 才生效） | 只留保護型設定：deny 段（由禁止清單產生）、關自動記憶、不載入內建 skill |
 
 外部工具：組包 `20_shared/30_tools/cli/bundle/`｜禁止清單 `cli/denylist/`｜看門 `cli/watch/`｜關 session `cli/session-stop/`｜交棒 `cli/handoff/`。
 
@@ -40,7 +40,7 @@ python 20_shared\10_agents\claude-code\launch\launch.py <角色> [--card <路徑
 - 開 worker：`launch/worker.bat <卡號>`，或 `python …/launch.py worker --card <卡號> --type builder`。
 - 自由審查（不帶規章）：`python …/launch.py --no-rulebook [--name <名>] [--prompt <首句>]`。角色固定 baseline，不帶開場包、卡；拿掉 `compact_reread`、`subagent_context`、`stop_gate` 3 個 hook；`permissions.deny` 與 `pay_guard`（含根目錄白名單、denylist）照掛。配 `--card` 或其他角色就拒絕。
 - `--dry-run`：只印根、名稱、等級、設定檔、開場包字數、環境變數、完整指令。不寫檔、不開視窗。
-  - 另查 3 項：`claude` CLI 在 PATH（或 `AI_CLAUDE_BIN`）、角色設定檔裡 hook 與狀態列指到的 `.py` 都在、根的 `.claude/settings.json` 在且是合法 JSON。缺項印 `FAIL` 與修法，結束碼 1；全過印 `OK`，結束碼 0。
+  - 另查 3 項：`claude` CLI 在 PATH（或 `AI_CLAUDE_BIN`）、角色設定檔裡 hook 與狀態列指到的 `.py` 都在、根的 `.claude/settings.json` 若存在要是合法 JSON（沒啟用印 `SKIP`，不算缺）。缺項印 `FAIL` 與修法，結束碼 1；全過印 `OK`，結束碼 0。
 - 視窗標題（wt 模式）：各角色＝`<session 名>｜<卡 title 去開頭角色字首（如 `sub-lead：`）>`，總顯示寬度截到設定 `claude-code.launch.title_max_width`（預設 40；中日韓等全形字算 2），截斷處補 `…`；沒卡或卡 title 只是角色名＝session 名；`--title` 覆寫；`;` 換成空白（wt.exe 的指令分隔字元）。`--dry-run` 印 `title=`。
 - 啟動器做的事：
   1. 找根：從自己的位置往上，找同時有 `10_rulebook` 與 `20_shared` 的夾。
@@ -122,5 +122,5 @@ python 20_shared\30_tools\cli\denylist\denylist.py check
 要開真 session 才能測的項目：照 repo 根 `PORTING.md` 最後 1 節逐項看。
 
 ## 8 Claude 專屬與一般的分界
-- Claude 專屬：本夾全部、根的 `.claude/settings.json`、hook 的輸入輸出格式、`autoMode` 規則、`permissions` 規則的寫法。
+- Claude 專屬：本夾全部、根的 `.claude/`、hook 的輸入輸出格式、`autoMode` 規則、`permissions` 規則的寫法。
 - 一般（別家 AI 也能用）：規章、卡、開場包（`bundle.py` 的輸出是純文字）、`denylist.json` 的項目與 regex、`quota.json` 與 `sessions/<名>.json` 的欄位、看門的判斷。
