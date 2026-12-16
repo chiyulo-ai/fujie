@@ -205,7 +205,8 @@ def run_one(root: Path, g: Group, cfg: dict, tmp: Path, timeout: int) -> tuple[d
     if code not in (0, -1):
         note += f"，結束碼 {code}"
     lines = out.splitlines()
-    tail = [ln for ln in lines if FAIL_LINE.search(ln)][:15] + lines[-3:] if status == "FAIL" else []
+    full = os.environ.get("RUN_TESTS_FULL_OUTPUT") == "1"  # CI logs: keep the whole traceback
+    tail = (lines if full else [ln for ln in lines if FAIL_LINE.search(ln)][:15] + lines[-3:]) if status == "FAIL" else []
     row = {"group": g.rel, "kind": g.kind, "status": status, "note": note, "tail": tail}
     return row, [f"[{TOOL}] {status} {g.rel}（{note}）", *[f"    {ln}" for ln in tail]]
 

@@ -16,6 +16,7 @@ This release lists no per-item commits; a version compare link is added once tag
 
 ### 變更 Changes
 #### 首次公開後新增（每項附原因）
+- CI：新增 `.github/workflows/ci.yml`，在 Ubuntu 與 macOS 跑 `docs/INSTALL.md` 第 5 步的 3 個檢查；`run_tests.py` 可用 `RUN_TESTS_FULL_OUTPUT=1` 印完整失敗輸出。原因：本包只在 Windows 11 驗過，需要在其他系統找出問題；這不代表 Linux、macOS 已可用。
 - 卡號依角色分字首（lead、sub-lead、worker 等），號碼全域連續；session 名帶角色與卡號，審查者名帶受審卡號，子線名帶任次。原因：多條線並行時，看卡號、session 名就知道是誰、在做哪張卡，不必再查紀錄；舊卡不改號，工具新舊名都認。
 - `card.py`：狀態加 `cancel`（`--reason` 記 Log，worker 端與卡 owner 本人不能自己取消）；卡有 `verify` 時到 done 先跑，失敗就擋（`--skip-verify "<理由>"` 略過並記 Log）；新增 `card.py board`，把大事表和卡狀態對成進度表（唯讀）。原因：不做的卡原本只能硬標 done，進度失真；done 沒驗就算數，壞結果會流到下一棒。
 - `card.py dispatch`：用電池時改看 `cpu_pct_battery`，電量到底線也擋。原因：筆電拔電時開太多 session 會拖垮整台。

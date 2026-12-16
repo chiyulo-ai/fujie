@@ -102,6 +102,16 @@ def test_main_runs_pass_fail_skip(root, capsys):
     assert not (root / "20_shared/20_work/scratch").exists()
 
 
+def test_full_output_env_keeps_all_lines(root, capsys, monkeypatch):
+    w(root, "20_shared/f/tests/test_f.py", "def test_bad():\n    print('MARKER-early')\n    print('x\\n' * 20)\n    assert 0\n")
+    monkeypatch.delenv("RUN_TESTS_FULL_OUTPUT", raising=False)
+    assert rt.main([], root=root) == 1
+    assert "MARKER-early" not in capsys.readouterr().out
+    monkeypatch.setenv("RUN_TESTS_FULL_OUTPUT", "1")
+    assert rt.main([], root=root) == 1
+    assert "MARKER-early" in capsys.readouterr().out
+
+
 def test_main_filter_list_and_json(root, capsys):
     w(root, "20_shared/ok/tests/test_ok.py", PASS_PY)
     w(root, "20_shared/bad/tests/test_bad.py", FAIL_PY)
