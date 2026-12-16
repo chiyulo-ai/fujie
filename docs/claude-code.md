@@ -18,7 +18,7 @@
 ## 安裝與啟用
 clone、前置軟體、驗證照 [`INSTALL.md`](INSTALL.md)。需要 Windows、PowerShell 7、Claude Code CLI。
 
-專案設定是選配。啟用：
+專案設定是選配。`.claude/settings.json` 已存在就不要跑下面這行（會直接蓋掉、不留備份），改成自己對照範本合併。還沒有這個檔才跑：
 ```
 cp .claude/settings.example.json .claude/settings.json
 ```
