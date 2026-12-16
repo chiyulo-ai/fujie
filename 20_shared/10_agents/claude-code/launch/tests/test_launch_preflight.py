@@ -55,10 +55,10 @@ def test_preflight_reports_each_missing_item_with_fix(tmp_path, monkeypatch):
     monkeypatch.setattr(mod.shutil, 'which', lambda name: None)
     gone = tmp_path.resolve() / 'hooks' / 'gone.py'
     out = mod.preflight(types.SimpleNamespace(root=tmp_path.resolve()),settings_for(gone.as_posix()))
-    assert levels(out) == ['FAIL', 'FAIL', 'FAIL']
+    assert levels(out) == ['FAIL', 'FAIL', 'SKIP']
     assert '找不到 claude CLI' in out[0][1] and '修法：' in out[0][1]
     assert out[1][1].startswith('缺 hook 檔：hooks/gone.py｜修法：')
-    assert out[2][1].startswith('缺 .claude/settings.json｜修法：')
+    assert out[2][1].startswith('沒啟用 .claude/settings.json') and '.claude/settings.example.json' in out[2][1]
 
 
 def test_preflight_bad_project_settings_json_fails(tmp_path, monkeypatch):
@@ -79,14 +79,20 @@ def test_dry_run_prints_three_ok_and_exits_0(root):
     assert out.rstrip().endswith('[launch] OK 乾跑，未開視窗、未寫檔')
 
 
-def test_dry_run_missing_hook_and_settings_fails_exit_1_writes_nothing(root):
+def test_dry_run_without_project_settings_skips_and_exits_0(root):
+    (root / '.claude/settings.json').unlink()
+    code, out = run(root, 'lead', '--no-remote', '--dry-run')
+    assert code == 0, out
+    assert '[launch] SKIP 沒啟用 .claude/settings.json' in out and '[launch] FAIL' not in out
+
+
+def test_dry_run_missing_hook_fails_exit_1_writes_nothing(root):
     (root / HOOK).unlink()
     (root / '.claude/settings.json').unlink()
     code, out = run(root, 'lead', '--no-remote', '--dry-run')
     assert code == 1, out
     assert '[launch] FAIL 缺 hook 檔：%s｜修法：' % HOOK in out
-    assert '[launch] FAIL 缺 .claude/settings.json｜修法：' in out
-    assert '[launch] FAIL 乾跑檢查 2 項沒過' in out and '[launch] OK 乾跑' not in out
+    assert '[launch] FAIL 乾跑檢查 1 項沒過' in out and '[launch] OK 乾跑' not in out
     assert not (root / '20_shared/20_work/usage/bundles').exists() and not (root / '20_shared/20_work/usage/launch').exists()
 
 

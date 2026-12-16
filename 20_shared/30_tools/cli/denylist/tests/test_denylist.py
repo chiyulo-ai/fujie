@@ -109,6 +109,16 @@ def test_check_detects_drift_and_forbidden_project_keys(root):
     assert code == 1 and any('autoContinueAtUsageLimit' in ln for ln in lines)
 
 
+def test_example_settings_are_generated_and_live_copy_only_when_present(root):
+    live, example = root / '.claude' / 'settings.json', root / '.claude' / 'settings.example.json'
+    live.replace(example)
+    assert d.run(root, 'build', apply=True)[0] == 0 and d.run(root, 'check')[0] == 0
+    assert not live.exists()   # opting in is the user's step
+    live.write_text(json.dumps({'permissions': {'deny': []}}), encoding='utf-8')
+    code, lines = d.run(root, 'check')
+    assert code == 1 and any('project' in ln and '缺' in ln for ln in lines)
+
+
 def test_missing_settings_file_and_bad_list(root):
     d.settings_path(root, 'baseline').unlink()
     assert d.run(root, 'build', apply=True)[0] == 1

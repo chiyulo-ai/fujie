@@ -1,5 +1,5 @@
-# Purpose: README「選配安裝」第 1–5 步端到端：本機 HEAD 乾淨 clone fujie 與本包 → 疊 3 夾 → settings index/check → launch.py lead --dry-run，比對 command 行的必要旗標。第 6 步（開真 session）不測。
-# Usage: 疊進 fujie 後由 run_tests.py 帶到；單跑 python -m pytest -p no:cacheprovider tests/test_step5_dryrun.py。來源：環境變數 FUJIE_SRC、FUJIE_CC_SRC（本機 git 夾），沒給就找根本身與根旁同層的 fujie、fujie-claude-code；找不到就 skip。不連網：只 clone 本機路徑；claude 換成假檔（AI_CLAUDE_BIN），不開 session、不花額度。
+# Purpose: 端到端：本機 HEAD 乾淨 clone → settings check → launch.py lead --dry-run（未啟用與啟用 .claude/settings.json 各 1 次），比對 command 行的必要旗標。不開真 session。
+# Usage: 由 run_tests.py 帶到；單跑 python -m pytest -p no:cacheprovider tests/test_step5_dryrun.py。來源：環境變數 FUJIE_SRC（本機 git 夾），沒給就用根本身；不是 fujie 的 git 夾就 skip。不連網：只 clone 本機路徑；claude 換成假檔（AI_CLAUDE_BIN），不開 session、不花額度。
 # Exit codes: pytest 慣例：0 全過（含 skip）、1 有不過。
 import os
 import re
@@ -13,7 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[5]   # <root>/20_shared/10_agents/claude-code/launch/tests/<this>
 LAUNCH_REL = '20_shared/10_agents/claude-code/launch/launch.py'
 SETTINGS_REL = '20_shared/30_tools/cli/settings/settings.py'
-OVERLAY_DIRS = ('10_rulebook', '20_shared', '.claude')   # README 第 3 步：只疊這 3 夾
+EXAMPLE_REL = '.claude/settings.example.json'
 EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
 FAKE_CLAUDE = 'import sys\nsys.exit(0)\n'   # never reached by --dry-run; guards against a real session if it were
 
@@ -25,35 +25,14 @@ def title(path):
         return ''
 
 
-def pick_source(env_key, heading, candidates):
-    """First candidate whose README heading matches and that has a git HEAD; None when none qualifies."""
-    given = os.environ.get(env_key)
-    for cand in ([Path(given)] if given else candidates):
-        if title(cand) != heading:
-            continue
-        r = subprocess.run(['git', '-C', str(cand), 'rev-parse', 'HEAD'], capture_output=True)
-        if r.returncode == 0:
-            return cand.resolve()
-    return None
-
-
-def git_sources():
+def git_source():
+    """Local fujie git folder with a HEAD; skip when there is none."""
     if not shutil.which('git'):
         pytest.skip('沒有 git')
-    fujie = pick_source('FUJIE_SRC', '# fujie', [ROOT, ROOT.parent / 'fujie'])
-    cc = pick_source('FUJIE_CC_SRC', '# fujie-claude-code', [ROOT, ROOT.parent / 'fujie-claude-code'])
-    if not (fujie and cc):
-        pytest.skip('找不到 fujie 或 fujie-claude-code 的本機 git 夾（設 FUJIE_SRC、FUJIE_CC_SRC，或照 README 放同一層）')
-    return fujie, cc
-
-
-def overlay(src, dst):
-    """README step 3. robocopy on Windows (exit 0-7 = success), copytree elsewhere."""
-    if os.name == 'nt' and shutil.which('robocopy'):
-        r = subprocess.run(['robocopy', str(src), str(dst), '/E', '/NJH', '/NJS', '/NFL', '/NDL', '/NP'], capture_output=True)
-        assert r.returncode < 8, 'robocopy %s → %s 結束碼 %d' % (src, dst, r.returncode)
-    else:
-        shutil.copytree(src, dst, dirs_exist_ok=True)
+    src = Path(os.environ.get('FUJIE_SRC') or ROOT)
+    if title(src) != '# fujie' or subprocess.run(['git', '-C', str(src), 'rev-parse', 'HEAD'], capture_output=True).returncode != 0:
+        pytest.skip('不是 fujie 的本機 git 夾（設 FUJIE_SRC）')
+    return src.resolve()
 
 
 def py(cwd, env, *args):
@@ -119,36 +98,34 @@ def inside(path, root):
 
 @pytest.fixture(scope='module')
 def stack(tmp_path_factory):
-    """README steps 1-4 on fresh clones; returns (fujie root, env for launch.py)."""
-    fujie_src, cc_src = git_sources()
+    """Fresh clone; returns (fujie root, env for launch.py)."""
+    src = git_source()
     base = tmp_path_factory.mktemp('step5')
-    fujie, cc = base / 'fujie', base / 'fujie-claude-code'
-    for src, dst in ((fujie_src, fujie), (cc_src, cc)):   # steps 1-2, local path: no network
-        r = subprocess.run(['git', 'clone', '-q', str(src), str(dst)], capture_output=True, env=clean_env(base))
-        assert r.returncode == 0, r.stderr.decode('utf-8', 'replace')
-    for d in OVERLAY_DIRS:   # step 3
-        assert (cc / d).is_dir(), '本包 HEAD 缺 %s/' % d
-        overlay(cc / d, fujie / d)
-    env = clean_env(fujie)
-    code, out = py(fujie, env, SETTINGS_REL, 'index', '--apply')   # step 4
-    assert code == 0, out
-    code, out = py(fujie, env, SETTINGS_REL, 'check')
+    fujie = base / 'fujie'
+    r = subprocess.run(['git', 'clone', '-q', str(src), str(fujie)], capture_output=True, env=clean_env(base))
+    assert r.returncode == 0, r.stderr.decode('utf-8', 'replace')
+    code, out = py(fujie, clean_env(fujie), SETTINGS_REL, 'check')
     assert code == 0 and '[settings] OK' in out, out
     fake = base / 'fake_claude.py'
     fake.write_text(FAKE_CLAUDE, encoding='utf-8')
     return fujie, clean_env(fujie, fake)
 
 
-def test_steps_1_to_4_overlay(stack):
+def test_clone_has_the_layer_and_is_not_opted_in(stack):
     fujie, _ = stack
-    assert title(fujie) == '# fujie'   # top README stays fujie's (step 3 does not copy the package README)
-    for rel in (LAUNCH_REL, '20_shared/10_agents/claude-code/hooks/pay_guard.py', '.claude/settings.json',
+    for rel in (LAUNCH_REL, '20_shared/10_agents/claude-code/hooks/pay_guard.py', EXAMPLE_REL,
                 '10_rulebook/50_settings/agents/claude-code', '10_rulebook/50_settings/index.md'):
-        assert (fujie / rel).exists(), '疊包後缺 %s' % rel
+        assert (fujie / rel).exists(), 'clone 缺 %s' % rel
 
 
-def test_step5_dry_run_lead(stack):
+@pytest.mark.parametrize('opted_in', [False, True])
+def test_dry_run_lead(stack, opted_in):
     fujie, env = stack
+    live = fujie / '.claude' / 'settings.json'
+    if opted_in:
+        shutil.copyfile(fujie / EXAMPLE_REL, live)
+    else:
+        assert not live.exists(), '出貨版不該帶 .claude/settings.json'
     before = snapshot(fujie)
     code, out = py(fujie, env, LAUNCH_REL, 'lead', '--dry-run')
     assert code == 0, out
@@ -157,8 +134,9 @@ def test_step5_dry_run_lead(stack):
     root_line = next((l for l in lines if l.startswith('root=')), '')
     assert Path(root_line[5:]).resolve() == fujie.resolve(), out   # ran against the fresh clone, not this repo
     assert '[launch] OK 乾跑，未開視窗、未寫檔' in lines, out
-    for ok in ('[launch] OK 找到 claude CLI：', '[launch] OK hook 檔 ', '[launch] OK .claude/settings.json 在且是合法 JSON'):
-        assert any(l.startswith(ok) for l in lines), '缺預檢 %s\n%s' % (ok, out)
+    project = '[launch] OK .claude/settings.json 在且是合法 JSON' if opted_in else '[launch] SKIP 沒啟用 .claude/settings.json'
+    for want in ('[launch] OK 找到 claude CLI：', '[launch] OK hook 檔 ', project):
+        assert any(l.startswith(want) for l in lines), '缺預檢 %s\n%s' % (want, out)
     assert '[launch] FAIL' not in out, out
     assert 'billing=subscription' in lines, out
     clear = next((l for l in lines if l.startswith('env 清除=')), '')

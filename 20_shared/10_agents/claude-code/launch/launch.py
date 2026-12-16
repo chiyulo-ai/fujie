@@ -66,7 +66,8 @@ BARE_DROP_HOOKS = ('compact_reread.py', 'subagent_context.py', 'stop_gate.py')
 # Same shape as the schedule consent in hooks/pay_guard.py.
 BILLING_GRANT_HOURS = 24
 BILLING_LEDGER = 'billing_consent.json'
-PROJECT_SETTINGS = '.claude/settings.json'   # project-level deny list; checked by --dry-run
+PROJECT_SETTINGS = '.claude/settings.json'   # project-level deny list; opt-in, checked by --dry-run
+PROJECT_EXAMPLE = '.claude/settings.example.json'   # shipped copy; users copy it to PROJECT_SETTINGS
 PY_PATH_RE = re.compile(r'"([^"]+\.py)"|(\S+\.py)(?=\s|$)')
 
 
@@ -524,18 +525,18 @@ def preflight(pp, settings):
     hooks = hook_scripts(settings)
     missing = [h for h in hooks if not Path(h).is_file()]
     for h in missing:
-        out.append(('FAIL', '缺 hook 檔：%s｜修法：從 fujie-claude-code 補回 20_shared/10_agents/claude-code/hooks/' % rel(pp, h)))
+        out.append(('FAIL', '缺 hook 檔：%s｜修法：從 git 還原 20_shared/10_agents/claude-code/hooks/' % rel(pp, h)))
     if hooks and not missing:
         out.append(('OK', 'hook 檔 %d 個都在' % len(hooks)))
     ps = Path(pp.root) / PROJECT_SETTINGS
     if not ps.is_file():
-        out.append(('FAIL', '缺 %s｜修法：從 fujie-claude-code 複製 %s 到根' % (PROJECT_SETTINGS, PROJECT_SETTINGS)))
+        out.append(('SKIP', '沒啟用 %s（選配；要啟用就把 %s 複製成它）' % (PROJECT_SETTINGS, PROJECT_EXAMPLE)))
     else:
         try:
             json.loads(ps.read_text(encoding='utf-8-sig'))
             out.append(('OK', '%s 在且是合法 JSON' % PROJECT_SETTINGS))
         except (ValueError, OSError) as e:
-            out.append(('FAIL', '%s 讀不了：%s｜修法：修正 JSON，或從 fujie-claude-code 重新複製' % (PROJECT_SETTINGS, e)))
+            out.append(('FAIL', '%s 讀不了：%s｜修法：修正 JSON，或從 %s 重新複製' % (PROJECT_SETTINGS, e, PROJECT_EXAMPLE)))
     return out
 
 

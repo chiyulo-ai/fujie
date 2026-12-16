@@ -135,6 +135,20 @@ def settings_path(root, target):
     return root / '20_shared' / '10_agents' / 'claude-code' / 'launch' / 'settings' / (target + '.settings.json')
 
 
+def setting_files(root, data):
+    """(target, file) pairs to generate and compare. The project settings are opt-in: the shipped example
+    is always kept in step, and the user's own copy too once it exists."""
+    out = []
+    for t in targets(data):
+        paths = [settings_path(root, t)]
+        if t == PROJECT:
+            example = Path(root) / '.claude' / 'settings.example.json'
+            if example.is_file():
+                paths = [example] + [p for p in paths if p.is_file()]
+        out += [(t, p) for p in paths]
+    return out
+
+
 def check_module():
     global _check_module
     if _check_module is None:
@@ -406,8 +420,7 @@ def run(root, mode, apply=False):
         return 0, ['[%s] SKIP 沒裝 Claude Code 層（%s），設定檔不比對；清單格式 OK（項目 %d）' % (
             TOOL, agent_layer_dir(root), len(data.get('items', [])))]
     plan, bad = [], 0
-    for t in targets(data):
-        path = settings_path(root, t)
+    for t, path in setting_files(root, data):
         try:
             cur = read_settings(path)
         except (OSError, ValueError) as e:
@@ -449,8 +462,8 @@ def run(root, mode, apply=False):
         lines.append('[%s] FAIL 寫檔失敗：%s' % (TOOL, e))
         return 2, lines
     left = []
-    for t in targets(data):
-        cur = read_settings(settings_path(root, t))
+    for t, path in setting_files(root, data):
+        cur = read_settings(path)
         left += ['%s：%s' % (t, x) for x in diff(cur, t, compute(data, t))]
     for x in left:
         lines.append('[%s] WARN 產生器不管的鍵仍不符，手動改：%s' % (TOOL, x))
