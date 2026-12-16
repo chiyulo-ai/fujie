@@ -1,4 +1,0 @@
-# regenerable / temporary (same lines as fujie .gitignore)
-__pycache__/
-*.pyc
-.pytest_cache/
