@@ -213,7 +213,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
   <div class="card"><h3>Each AI reads only what it needs</h3><p>Each AI starts with the rules for its role: the lead gets more, a worker only a few lines. Saves quota and keeps the focus.</p><details class="eg"><summary>Example</summary><p>29 rule parts, 476 rules, split per role by <code>10_rulebook/bundles.json</code>.</p></details></div>
   <div class="card"><h3>Doing and reviewing split; done needs evidence</h3><p>The reviewer is a separate AI that never saw the process and checks only the done conditions and the actual output. No commit, test result or output path means not done.</p><details class="eg"><summary>Example</summary><p>wf-09 and wf-10 in <code>10_rulebook/10_collaboration/workflow.md</code>.</p></details></div>
   <div class="card"><h3>Red lines blocked by code, not prompts</h3><p>Spending money, publishing, pushing online, irreversible deletes: each needs your one-time consent. Secrets are scanned before every commit.</p><details class="eg"><summary>Example</summary><p><code>10_rulebook/denylist.json</code> generates each vendor's permission settings; <code>.pre-commit-config.yaml</code> runs gitleaks.</p></details></div>
-  <div class="card"><h3>Tools and tests included</h3><p>Creating cards, handoffs, checks and settings tables are programs: repeatable results, no model quota spent.</p><details class="eg"><summary>Example</summary><p>21 command-line tools, 23 skills; <code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> runs all tests.</p></details></div>
+  <div class="card"><h3>Tools and tests included</h3><p>Creating cards, handoffs, checks and settings tables are programs: repeatable results, no model quota spent.</p><details class="eg"><summary>Example</summary><p>22 command-line tools, 23 skills; <code>python 20_shared/30_tools/cli/run-tests/run_tests.py</code> runs all tests.</p></details></div>
 </div>
 </section>
 
@@ -343,19 +343,18 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--m
 cd fujie
 pre-commit install --hook-type pre-commit --hook-type commit-msg
 python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
-<p class="note">All passed, or every SKIP has a reason: ready to use. Optional packages and known exceptions are in "Install details" in <code>docs/REFERENCE.md</code>. With Claude Code: also clone <code>fujie-claude-code</code>, lay it over per its README, then double-click <code>20_shared\10_agents\claude-code\launch\lead.bat</code>. With another vendor's AI: wire it up with <code>20_shared/30_tools/skills/add-agent/SKILL.md</code>.</p>
+<p class="note">All passed, or every SKIP has a reason: ready to use. Optional packages and known exceptions are in "Install details" in <code>docs/REFERENCE.md</code>. With Claude Code: optionally copy <code>.claude/settings.example.json</code> to <code>.claude/settings.json</code> (see <code>docs/claude-code.md</code>), then double-click <code>20_shared\10_agents\claude-code\launch\lead.bat</code>. With another vendor's AI: wire it up with <code>20_shared/30_tools/skills/add-agent/SKILL.md</code>.</p>
 </details>
 </section>
 
 <section id="packs" aria-labelledby="h-packs">
 <h2 id="h-packs">Which pack?</h2>
-<p>Three packs under the GitHub account chiyulo-ai: <a href="https://github.com/chiyulo-ai/fujie">fujie</a>, <a href="https://github.com/chiyulo-ai/fujie-claude-code">fujie-claude-code</a>, <a href="https://github.com/chiyulo-ai/fujie-skeleton">fujie-skeleton</a>. Any one pack works on its own; the full edition is not a required step. Charter: <code>10_rulebook/charter.md</code>.</p>
+<p>Two packs under the GitHub account chiyulo-ai: <a href="https://github.com/chiyulo-ai/fujie">fujie</a>, <a href="https://github.com/chiyulo-ai/fujie-skeleton">fujie-skeleton</a>. Any one pack works on its own; the full edition is not a required step. Charter: <code>10_rulebook/charter.md</code>.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th scope="col">Pack</th><th scope="col">Contents</th><th scope="col">Who needs it</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>fujie</code></th><td>Full edition: full rulebook, settings tables, command-line tools, skills, tests, card templates, this page. Company, personal and project folders ship empty with a README.</td><td>Anyone who wants the ready-made way of working</td></tr>
-    <tr><th scope="row"><code>fujie-claude-code</code></th><td>Optional: Claude Code launchers, hooks, watchers and settings, laid over the full edition.</td><td>Claude Code users</td></tr>
     <tr><th scope="row"><code>fujie-skeleton</code></th><td>Skeleton: rulebook structure with a few sample rules, role table, card template, empty folders. Only a dependency-free self-check, <code>check.py</code>. Template repo.</td><td>Anyone who wants to build their own and fill it in</td></tr>
   </tbody>
 </table>
@@ -363,7 +362,7 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
 <div class="pick">
 <h3>Pick one</h3>
 <ul>
-  <li>Claude Code, running today: <code>fujie</code> + <code>fujie-claude-code</code>.</li>
+  <li>Claude Code, running today: <code>fujie</code> (its Claude Code layer is included).</li>
   <li>Another vendor's AI: <code>fujie</code>, wired up with the add-agent skill.</li>
   <li>Structure only, content your own: <code>fujie-skeleton</code>.</li>
 </ul>
@@ -381,7 +380,7 @@ python 20_shared/30_tools/cli/run-tests/run_tests.py</code></pre></div>
     <tr><th scope="row">Where state lives</th><td>Markdown cards in your own repo (<code>20_shared/20_work/cards/</code>)</td><td>Project instructions and memory in Claude's cloud; threads are cloud sessions by default, or run on your computer through Remote Control (page)</td><td>In-program memory or storage you wire up (unverified)</td><td>Platform workspace (unverified)</td><td>git worktree (unverified)</td><td>Vendor cloud (InfoQ; location not stated)</td><td><code>~/.openmausbot</code> on the local machine (page)</td><td>Synced to the account cloud; Cowork is local (page)</td><td>None</td><td><code>~/.config/ponytail/</code> (page)</td></tr>
     <tr><th scope="row">Roles and review</th><td>lead / worker / reviewer kept separate; review done by another session</td><td>Coordinator splits work and collects reports; no separate reviewer role</td><td>Roles in code; review you write yourself (unverified)</td><td>Mainly single agent (unverified)</td><td>Manual switching; no reviewer role (unverified)</td><td>Parallel work, group chat; a human makes the decision points</td><td>Several bots in parallel; review not stated</td><td>Cowork runs in parallel; no separate reviewer role</td><td>None</td><td>review and audit commands (page)</td></tr>
     <tr><th scope="row">Guardrails</th><td>Red-line list <code>10_rulebook/denylist.json</code>, <code>check.py</code></td><td>Vendor and plan settings</td><td>You write them yourself (unverified)</td><td>Sandbox (unverified)</td><td>None (unverified)</td><td>Human approval points (InfoQ)</td><td>Not stated</td><td>Cowork only touches connected folders (page)</td><td>None</td><td>Security and accessibility are never cut (page)</td></tr>
-    <tr><th scope="row">Cross-vendor</th><td>Rulebook not tied to a vendor; Claude Code layer is a separate optional package, fujie-claude-code</td><td>No, Claude only</td><td>Multiple model vendors (unverified)</td><td>Multiple model vendors (unverified)</td><td>Yes</td><td>Not stated on the page</td><td>Yes: Claude, Codex, Grok, Cursor, Kimi (page)</td><td>No, Claude only (page)</td><td>Most work across agents (wshobson/agents description)</td><td>Yes, 20 agents (page)</td></tr>
+    <tr><th scope="row">Cross-vendor</th><td>Rulebook not tied to a vendor; the Claude Code layer is an optional part of this package</td><td>No, Claude only</td><td>Multiple model vendors (unverified)</td><td>Multiple model vendors (unverified)</td><td>Yes</td><td>Not stated on the page</td><td>Yes: Claude, Codex, Grok, Cursor, Kimi (page)</td><td>No, Claude only (page)</td><td>Most work across agents (wshobson/agents description)</td><td>Yes, 20 agents (page)</td></tr>
     <tr><th scope="row">Who it suits</th><td>Individuals who use a terminal and git and want long-term handoff</td><td>Pro, Max, Ultra, Team, Enterprise subscribers (public beta, page)</td><td>Developers building applications</td><td>Developers</td><td>Developers running several CLI agents at once</td><td>Paying business subscribers</td><td>Individuals and teams of up to 50</td><td>Claude subscribers</td><td>People who want to add one skill</td><td>Developers using coding agents</td></tr>
   </tbody>
 </table>

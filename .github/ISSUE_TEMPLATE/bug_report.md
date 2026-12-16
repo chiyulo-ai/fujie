@@ -8,7 +8,7 @@ labels: bug
 ## 環境 Environment
 - 作業系統 OS：
 - AI agent（Claude Code、Codex CLI、Gemini CLI、其他）：
-- 包 Package（`fujie`、`fujie-claude-code`、`fujie-skeleton`）：
+- 包 Package（`fujie`、`fujie-skeleton`）：
 - commit 或版本 Commit or version：
 
 ## 做了什麼 What you did

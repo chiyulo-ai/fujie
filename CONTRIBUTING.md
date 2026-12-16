@@ -8,16 +8,16 @@ status: draft
 Issues and pull requests are welcome in Chinese or English. Describe what you did and what you saw.
 
 ## 維護狀況 Maintenance
-- 1 人維護，無固定時數，盡力維護；會讀每個 issue，但不保證回應時間。本段是 3 包維護說法的唯一出處。
-- Maintained by one person, best effort with no fixed hours. Every issue is read; response time is not guaranteed. This section is the one place the maintenance terms of all three packages are stated.
+- 1 人維護，無固定時數，盡力維護；會讀每個 issue，但不保證回應時間。本段是 2 包維護說法的唯一出處。
+- Maintained by one person, best effort with no fixed hours. Every issue is read; response time is not guaranteed. This section is the one place the maintenance terms of both packages are stated.
 
 ## 專案狀態 Project status
-- 本段是 3 包狀態字樣的唯一定義；各包 README 開頭只寫字樣並連到這裡。
+- 本段是 2 包狀態字樣的唯一定義；各包 README 開頭只寫字樣並連到這裡。
 - `preview`（預覽）：沒有正式 Release、只在 Windows 11＋PowerShell 7 驗證、有已知限制；規章與工具介面仍可能改，改動與遷移步驟寫進 CHANGELOG。
 - `stable`（穩定）：有正式 Release（git tag）、至少 2 種作業系統驗證、已知限制不擋主要流程、不相容改動先在 CHANGELOG 公告。
-- 現況：`fujie`、`fujie-claude-code`、`fujie-skeleton` 都是 `preview`。
+- 現況：`fujie`、`fujie-skeleton` 都是 `preview`。
 - 文件檔頭的 `status:`（`draft`、`stable`）是該份文件的審定狀態，不是專案狀態。
-- `preview`: no formal release, verified only on Windows 11 with PowerShell 7, known limitations; interfaces may still change. `stable`: tagged release, verified on at least 2 operating systems, no known limitation blocking the main workflow, breaking changes announced in CHANGELOG. All three packages are `preview`. A document's front-matter `status:` is its review state, not the project status.
+- `preview`: no formal release, verified only on Windows 11 with PowerShell 7, known limitations; interfaces may still change. `stable`: tagged release, verified on at least 2 operating systems, no known limitation blocking the main workflow, breaking changes announced in CHANGELOG. Both packages are `preview`. A document's front-matter `status:` is its review state, not the project status.
 
 ## 同步紀錄 Sync record
 - 本包從維護者自用的私有工作區匯出；上次整包匯出：2026-12-04（commit `2091ef6`）。之後文件（README、PORTING、[`docs/INSTALL.md`](docs/INSTALL.md)、[`docs/REFERENCE.md`](docs/REFERENCE.md)、說明頁、[`repo-meta.md`](repo-meta.md)）由維護者工作區的文件來源同步，其餘改動在本 repo 逐筆提交；變更見 [`CHANGELOG.md`](CHANGELOG.md)。
@@ -29,7 +29,7 @@ Issues and pull requests are welcome in Chinese or English. Describe what you di
 
 ## 回報問題 Reporting a problem
 - 用 issue 範本：Bug 回報、建議。Use the issue templates (bug report, suggestion).
-- 附上：作業系統、用哪家 AI、哪一包（`fujie`、`fujie-claude-code`、`fujie-skeleton`）、`check.py` 輸出。
+- 附上：作業系統、用哪家 AI、哪一包（`fujie`、`fujie-skeleton`）、`check.py` 輸出。
 - Include: OS, which AI agent, which package, and the output of `check.py`.
 - 先看 [`docs/misconceptions.md`](docs/misconceptions.md) 與 [`docs/REFERENCE.md`](docs/REFERENCE.md)「已知限制」，可能已有說明。
 - Check [`docs/misconceptions.md`](docs/misconceptions.md) and the known limitations in [`docs/REFERENCE.md`](docs/REFERENCE.md) first.

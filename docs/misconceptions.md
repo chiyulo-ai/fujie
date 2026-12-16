@@ -17,17 +17,17 @@ status: draft
 - The AI installs for you but asks first, and stops at red lines for your one-time consent.
 
 ## 3. 一定要用 Claude Code
-- 實際：主包 `fujie` 不綁廠商；Claude Code 的啟動器在選配包 `fujie-claude-code`。別家 AI 照 [`20_shared/30_tools/skills/add-agent/SKILL.md`](../20_shared/30_tools/skills/add-agent/SKILL.md) 接上，未實測。
+- 實際：主包 `fujie` 不綁廠商；Claude Code 的啟動器在包內的選配層（[`docs/claude-code.md`](claude-code.md)）。別家 AI 照 [`20_shared/30_tools/skills/add-agent/SKILL.md`](../20_shared/30_tools/skills/add-agent/SKILL.md) 接上，未實測。
 - 出處：[`docs/REFERENCE.md`](REFERENCE.md)「選配：Claude Code 層」「用別家 AI」。
 - The main package is vendor-neutral; the Claude Code launcher is optional. Other vendors are untested.
 
 ## 4. 要先裝完整版才能開始
 - 實際：只要規章架構、內容自己寫，用 `fujie-skeleton` 就好，沒有程式。
-- 出處：[`README.md`](../README.md) 3 包表、[`docs/INSTALL.md`](INSTALL.md) 第 1 步第 4 題。
+- 出處：[`README.md`](../README.md) 2 包表、[`docs/INSTALL.md`](INSTALL.md) 第 1 步第 4 題。
 - If you only want the rule structure, `fujie-skeleton` is enough.
 
 ## 5. check.py 有 FAIL 就是裝壞了
-- 實際：沒裝選配包時有幾項 SKIP 屬預期，FAIL 要 0。
+- 實際：有幾項 SKIP 屬預期，FAIL 要 0。
 - 出處：[`docs/INSTALL.md`](INSTALL.md) 第 5 步。
 - Some SKIPs are expected without the optional package; FAIL must be 0. See step 5 of [`docs/INSTALL.md`](INSTALL.md).
 
@@ -57,7 +57,7 @@ status: draft
 - No CLAUDE.md or AGENTS.md in the repo; the rulebook reaches the AI only through the launcher.
 
 ## 11. 有規章，沒人執行
-- 實際：[`10_rulebook/enforcement.json`](../10_rulebook/enforcement.json) 登記每個守門與檢查涵蓋哪些條、實作與測試在哪；另有禁止清單 [`10_rulebook/denylist.json`](../10_rulebook/denylist.json)、`.pre-commit-config.yaml`、`check.py`。Claude Code 的 hooks 在選配包 `fujie-claude-code`。
+- 實際：[`10_rulebook/enforcement.json`](../10_rulebook/enforcement.json) 登記每個守門與檢查涵蓋哪些條、實作與測試在哪；另有禁止清單 [`10_rulebook/denylist.json`](../10_rulebook/denylist.json)、`.pre-commit-config.yaml`、`check.py`。Claude Code 的 hooks 在 `20_shared/10_agents/claude-code/hooks/`。
 - 出處：governance.md gv-10、[`docs/REFERENCE.md`](REFERENCE.md)「選配：Claude Code 層」。
 - Rules are enforced by a registry of guards and checks, a denylist, pre-commit hooks, and `check.py`.
 
@@ -102,11 +102,11 @@ status: draft
 - Only Claude Code is tested; no Cursor or Windsurf setup is included.
 
 ## 20. 卡住時沒有往上報的路徑
-- 實際：要問的事寫進卡的 Open 並問使用者，先做別的；紅線只在使用者單次同意後做。等待寫在 Waiting 並加 `until:`，看門逾時會停了重開（看門在 `fujie-claude-code`）。逾時後改派或升級給誰，規章沒寫。
+- 實際：要問的事寫進卡的 Open 並問使用者，先做別的；紅線只在使用者單次同意後做。等待寫在 Waiting 並加 `until:`，看門逾時會停了重開（看門在 `20_shared/30_tools/cli/watch/`）。逾時後改派或升級給誰，規章沒寫。
 - 出處：[`10_rulebook/00_general/authority.md`](../10_rulebook/00_general/authority.md) au-03、au-04；[`10_rulebook/10_collaboration/continuity.md`](../10_rulebook/10_collaboration/continuity.md) Waiting 欄；[`10_rulebook/10_collaboration/autonomy.md`](../10_rulebook/10_collaboration/autonomy.md)。
 - Questions go to the card and the user; waits carry a deadline. What happens after the deadline is not yet written.
 
 ## 21. fujie 是 npm 套件或一組 skill
 - 實際：fujie 是一個資料夾範本：規章、設定表、命令列工具、skill、測試、卡範本；clone 後照 [`docs/INSTALL.md`](INSTALL.md) 裝，不經 npm。
-- 出處：[`README.md`](../README.md) 3 包表、[`docs/INSTALL.md`](INSTALL.md)。
+- 出處：[`README.md`](../README.md) 2 包表、[`docs/INSTALL.md`](INSTALL.md)。
 - fujie is a folder template, not an npm package or a skill pack.

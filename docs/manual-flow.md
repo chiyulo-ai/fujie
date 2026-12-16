@@ -4,9 +4,9 @@ title: 沒有啟動器時的手動流程 Manual flow without a launcher
 status: draft
 ---
 # 沒有啟動器時的手動流程 Manual flow without a launcher
-沒裝第 3 包、或用別家 AI 又還沒接啟動器時，開與關 session 由你手動做；建卡、寫 Log、提交照常用工具。每步列手動動作與卡 Log 會出現的行。卡號、名字用 `L####`、`<名>` 代替。
+移走 Claude Code 層、或用別家 AI 又還沒接啟動器時，開與關 session 由你手動做；建卡、寫 Log、提交照常用工具。每步列手動動作與卡 Log 會出現的行。卡號、名字用 `L####`、`<名>` 代替。
 
-Without the third pack, or with another vendor's AI and no launcher yet, you open and close sessions by hand. Cards, Log lines and commits still go through the tools. Each step lists the manual action and the Log line it leaves.
+Without the Claude Code layer, or with another vendor's AI and no launcher yet, you open and close sessions by hand. Cards, Log lines and commits still go through the tools. Each step lists the manual action and the Log line it leaves.
 
 ## 1. 派工 Dispatch
 1. lead 跑 `python 20_shared/30_tools/cli/card/card.py dispatch --from <3 段檔> --title "<1 句>" --apply`。

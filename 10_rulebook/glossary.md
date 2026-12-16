@@ -118,9 +118,9 @@ One name per thing; this table decides. Check it before using a new term; do not
 ## 常用詞（公開版補）
 | 標準詞 | 英文或代號 | 定義 | 不要用 |
 |---|---|---|---|
-| hook | hook | Claude Code 在工具呼叫前後、對話開始與結束時自動跑的程式；用來擋紅線、擋讀機密、提醒寫卡。實作不在本包（Claude Code 參考設定見 fujie-claude-code）；條文不靠 hook 成立（gv-15） | 攔截器 |
+| hook | hook | Claude Code 在工具呼叫前後、對話開始與結束時自動跑的程式；用來擋紅線、擋讀機密、提醒寫卡。本包只附 Claude Code 的實作（`20_shared/10_agents/claude-code/hooks/`）；條文不靠 hook 成立（gv-15） | 攔截器 |
 | skill | skill | 1 種工作的打包做法（`SKILL.md`＋範本或腳本），放 `20_shared/30_tools/skills/<名>/`；用到才載入 | 外掛 |
-| 啟動器 | launcher | 開 AI session 的程式：依角色給權限設定與開場包；不在本包（Claude Code 參考設定見 fujie-claude-code） | 開機腳本 |
+| 啟動器 | launcher | 開 AI session 的程式：依角色給權限設定與開場包；本包只附 Claude Code 的（`20_shared/10_agents/claude-code/launch/`） | 開機腳本 |
 | 開場包 | opening bundle | 啟動器注入 session 的開頭文字：Charter、角色該讀的規章、設定摘要、卡 | 系統提示 |
 | 額度 | quota | 訂閱方案的用量上限（5 小時與 7 天兩種）；交棒、檢查點的門檻照設定 `common.quota` | 點數 |
 | 原話 | user's words | 使用者當時說的話，去語助詞後存檔，不改寫成條列；規章出處引用它 | 需求摘要 |

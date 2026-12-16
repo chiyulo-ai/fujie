@@ -18,8 +18,7 @@ Install guide for an AI agent. The user pasted one line asking you to read this 
 - [ ] 作業系統？（只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 要照 [`PORTING.md`](../PORTING.md) 調整）
 - [ ] 要放在哪個資料夾？給上層路徑；夾名不限。
 - [ ] 要哪一包？
-   - `fujie`：完整版，規章、工具、測試都有。用別家 AI 選這個。
-   - `fujie`＋`fujie-claude-code`：用 Claude Code、想今天就跑起來。
+   - `fujie`：完整版，規章、工具、測試都有；Claude Code 的啟動器、hooks、看門也在包內。用 Claude Code 或別家 AI 都選這個。
    - `fujie-skeleton`：只要規章架構，內容自己寫；只附無依賴自檢 `check.py`。
 - [ ] 缺的軟體要不要由你代裝？（見第 2 步清單）
 - [ ] 要不要裝選配套件？pdf-kit（`pypdf`、`pypdfium2`、`Pillow`）、office-com（`python-docx`、`openpyxl`、`pywin32`）、截圖工具 page-shot（Node.js＋`npm install`）。不裝只是那幾組測試不過。
@@ -49,7 +48,6 @@ git config --global user.email "<email>"
 - [ ] 在第 1 步第 3 題的上層資料夾執行，只 clone 選到的包；要改夾名就在指令最後加夾名：
 ```
 git clone https://github.com/chiyulo-ai/fujie.git
-git clone https://github.com/chiyulo-ai/fujie-claude-code.git
 git clone https://github.com/chiyulo-ai/fujie-skeleton.git
 ```
 
@@ -61,8 +59,11 @@ pre-commit install --hook-type pre-commit --hook-type commit-msg
 ```
 - [ ] 選了 page-shot：在 [`20_shared/30_tools/components/browser-driver/`](../20_shared/30_tools/components/browser-driver/) 跑 `npm install`。
 
-Claude Code 選配包：
-- [ ] 照 `fujie-claude-code/README.md`「選配安裝」第 3、4 步，把它的 3 個夾疊進 `fujie`，再重產設定總表。
+用 Claude Code 才做的選配步驟（在 `fujie` 夾內；不做也能用啟動器）：
+- [ ] 先告訴使用者這份設定會做什麼：加一組 deny 規則、關自動記憶、內建 skill、claude.ai connectors 與 workflows、對話紀錄保留 36500 天。使用者同意才複製；`.claude/settings.json` 已存在就停下來問。內容與移除方式見 [`docs/claude-code.md`](claude-code.md)。
+```
+cp .claude/settings.example.json .claude/settings.json
+```
 
 骨架版：
 - [ ] 把 `START-HERE.md` 複製成這家 AI 會自動讀的檔名（Claude Code 是 `CLAUDE.md`，Codex CLI 是 `AGENTS.md`，其他問使用者），之後照骨架版 [`README.md`](../README.md)「怎麼填」。
@@ -76,8 +77,9 @@ python 20_shared/30_tools/cli/check/check.py
 python 20_shared/30_tools/cli/run-tests/run_tests.py
 ```
 - [ ] `run_tests.py` 約 6 分鐘（實測 362s，Windows 11、同機負載高時）；加 `--jobs 4` 組間並行約 3.5 分鐘（實測 210s）。放背景跑，或把指令逾時拉到 15 分鐘以上，免得中途斷掉。office-com 真開 Excel、Word 的 3 項預設 SKIP，要跑設 `RUN_OFFICE_TESTS=1`（多 40–105s）。
-- [ ] `settings.py check` 沒有 FAIL；沒裝選配包時印 SKIP（廠商層未裝），屬預期。
-- [ ] `check.py`：0 FAIL。SKIP 3 屬預期：`launch-settings`、`denylist`（廠商層未裝；裝了選配包就會查），`reply-shape`（還沒有存下的回覆）。本項是 check 預期結果的唯一出處，其他文件連到這裡。
+- [ ] `settings.py check` 沒有 FAIL。
+- [ ] `check.py`：0 FAIL。有沒有做第 4 步的選配步驟都一樣；SKIP 1 屬預期：`reply-shape`（還沒有存下的回覆）。WARN 可留。本項是 check 預期結果的唯一出處，其他文件連到這裡。
+- [ ] 用 Claude Code：跑 `python 20_shared/10_agents/claude-code/launch/launch.py lead --dry-run`（只印指令，不開視窗）。沒做選配步驟時多 1 行 SKIP（沒啟用 `.claude/settings.json`），屬預期。
 - [ ] `run_tests.py` 全過，或每個 SKIP、不過都能對到 [`docs/REFERENCE.md`](REFERENCE.md)「安裝細節」列的已知例外（沒裝的選配套件印 SKIP、設了 `RUN_OFFICE_TESTS=1` 又開著 Office 時 office-com 不過）。
 
 骨架版：

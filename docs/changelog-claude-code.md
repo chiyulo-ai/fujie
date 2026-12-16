@@ -7,6 +7,8 @@ status: draft
 每版 1 段，新的在上。每段固定 3 小段：變更、遷移步驟、已知問題。格式同 [fujie](https://github.com/chiyulo-ai/fujie) 的 `CHANGELOG.md`。
 One section per release, newest first. Each has: changes, migration steps, known issues.
 
+本層 2026-12 起併入 fujie，以下是併入前的紀錄，之後的變更記在 fujie 的 [`CHANGELOG.md`](../CHANGELOG.md)。升級步驟也在那裡。
+
 已在用舊版的人：先看「遷移步驟」，照做完再照 `README.md` 選配安裝第 4 步跑檢查與測試。
 
 ## v1.0.0（未發布 Unreleased）

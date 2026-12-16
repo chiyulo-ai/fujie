@@ -65,10 +65,39 @@ This release lists no per-item commits; a version compare link is added once tag
 - `safe_delete.py --apply` 搬完印垃圾夾總大小；`patch-stage paste` 只寫入對現行樹檢查過的 patch；`backup` skill 補還原步驟。
 - 測試 fixture 換成合成值；工具檔頭補用途、用法、結束碼標籤。
 
+#### Claude Code 層併入本包
+- 原 `fujie-claude-code` 的啟動器、hooks、看門與 Claude Code 設定表併入本包，原變更紀錄見 `docs/changelog-claude-code.md`，用法見 `docs/claude-code.md`。原因：2 個 repo 要各自 clone 再疊檔，版本容易對不上；併成 1 包後 clone 1 次就好。
+- `.claude/settings.json` 改為選配：包內只附 `.claude/settings.example.json`，要啟用的人自己複製。原因：放在根目錄會套到每個用 Claude Code 開本包的人（對話紀錄保留 36500 天、關內建 skill、connectors、workflows、deny 清單）。
+
 ### 遷移步驟 Migration steps
 1. `git pull`。
 2. 本版改了 `10_rulebook/bundles.json`、`10_rulebook/enforcement.json`、`10_rulebook/denylist.json`、`20_shared/30_tools/cli/check/config.json`、`20_shared/30_tools/cli/check/warn-baseline.json`；自己改過這 5 檔的人，pull 有衝突時保留新增的鍵再合併自己的值；沒改過的不必做其他事。
 3. 跑 `python 20_shared/30_tools/cli/check/check.py`，結果照 `docs/INSTALL.md` 第 5 步判讀。
+
+裝過舊 `fujie-claude-code` 的人（把它的檔複製進 `fujie`）：上面第 1 步的 `git pull` 會拒絕覆蓋或衝突，照下面其中一條做。指令用 Git Bash 或 PowerShell。只在 Windows 試過；Linux、macOS 未試。
+If you copied `fujie-claude-code` into `fujie`, use one of these two paths instead of a plain `git pull`.
+
+A. 疊上去的檔沒有提交過（`git stash -u` 也會收走你自己的未追蹤檔與改動，要從 stash 拿回；stash 保留不丟）：
+```
+git stash push -u -m before-layer-merge
+git pull
+cp .claude/settings.example.json .claude/settings.json        # 重新啟用選配設定
+git diff HEAD "stash@{0}^3" -- <你改過的層內檔>          # 改動手動套回
+git diff --stat "stash@{0}^1" "stash@{0}"                     # 你對原本已追蹤檔的改動
+git diff "stash@{0}^1" "stash@{0}" --output=../my-edits.patch -- <檔>
+git apply ../my-edits.patch                                   # 套不上就手動改
+git restore --source="stash@{0}^3" -- <你自己新增的檔>
+```
+B. 疊上去的檔已提交在本機（沒提交的改動與未追蹤檔可以留著；`git pull` 說某個改過的檔會被覆蓋時，先自己提交該檔再 pull）。pull 會停在 add/add 衝突：只對衝突檔取上游版，再從 `HEAD^1` 把自己的改動套回；`.claude/settings.json` 會留著：
+```
+git pull --no-rebase
+git diff --name-only --diff-filter=U                          # 衝突檔
+git checkout --theirs -- $(git diff --name-only --diff-filter=U)
+git add -- $(git diff --name-only --diff-filter=U)
+git commit --no-edit
+git diff HEAD^1 HEAD -- <你改過的檔>
+```
+只用 `git pull -X theirs` 不夠：`launch.sh` 仍會衝突（檔案權限位元，Windows 上看到）。
 
 ### 已知問題 Known issues
 - 見 `docs/REFERENCE.md`「已知限制」。

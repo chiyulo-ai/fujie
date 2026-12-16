@@ -35,13 +35,13 @@ Company-folder exemption: the company folder follows the company and cannot foll
 A typical day: start the lead and say what you want in a sentence or two. The lead writes task cards (goal, done conditions, scope) and dispatches workers; a separate reviewer session checks the result. You need not watch: state lives on the cards in [`20_shared/20_work/cards/`](../20_shared/20_work/cards/). Spending money, publishing, `git push` and irreversible deletes stop and wait for your one-time consent. You review results that come with a commit, test output and file paths, and send back what falls short. Next day, after a dropped session or with another vendor's AI, the cards let work carry on.
 
 ## 選配：Claude Code 層 Optional Claude Code layer
-本包單獨能跑：規章、設定表、工具、skill、測試都在。Claude Code 專屬的檔另成第 3 包 [fujie-claude-code](https://github.com/chiyulo-ai/fujie-claude-code)：啟動器、hooks、看門 `cli/watch/`、Claude Code 設定表 `10_rulebook/50_settings/agents/claude-code/`、`.claude/settings.json`。
-用 Claude Code 才裝：先照「安裝細節」裝好本包、跑完測試，再照第 3 包 README 的「選配安裝」疊上去。不用 Claude 見「用別家 AI」。
-沒裝第 3 包時，規章與設定表裡指到 `claude-code.*`、`20_shared/10_agents/claude-code/` 的地方是懸空的參照；`settings.py check` 對這些每個廠商印 1 行 SKIP（廠商層未裝），不算 FAIL，摘要仍標 OK。
-`check.py` 沒裝第 3 包時的預期結果見 [`INSTALL.md`](INSTALL.md) 第 5 步。
-For the expected `check.py` result without the third pack, see step 5 of [`INSTALL.md`](INSTALL.md).
+Claude Code 層在本包內：啟動器、hooks、看門 `cli/watch/`、Claude Code 設定表 `10_rulebook/50_settings/agents/claude-code/`、專案設定範本 `.claude/settings.example.json`。用法見 [`claude-code.md`](claude-code.md)。
+不用 Claude Code 就不必理它，也可以整層移走（見該頁「移除」）；要啟用專案設定，照 [`INSTALL.md`](INSTALL.md) 第 4 步的選配步驟。不用 Claude 見「用別家 AI」。
+移走這一層後，規章與設定表裡指到 `claude-code.*`、`20_shared/10_agents/claude-code/` 的地方是懸空的參照；`settings.py check` 對這些每個廠商印 1 行 SKIP（廠商層未裝），不算 FAIL，摘要仍標 OK。
+`check.py` 的預期結果見 [`INSTALL.md`](INSTALL.md) 第 5 步。
+For the expected `check.py` result, see step 5 of [`INSTALL.md`](INSTALL.md).
 
-**English.** Agents work from task cards; the human sets direction and reviews results. The rulebook defines the per-role opening bundle and the red lines; vendor launchers and hooks are not in this repo (Claude Code reference setup: fujie-claude-code). Docs are in Traditional Chinese. Built and tested on Windows 11 with PowerShell 7; macOS and Linux are unverified, see [`PORTING.md`](../PORTING.md).
+**English.** Agents work from task cards; the human sets direction and reviews results. The rulebook defines the per-role opening bundle and the red lines; the Claude Code launchers and hooks ship in this repo as an optional layer ([`claude-code.md`](claude-code.md)); other vendors have no launcher here. Docs are in Traditional Chinese. Built and tested on Windows 11 with PowerShell 7; macOS and Linux are unverified, see [`PORTING.md`](../PORTING.md).
 
 本 repo 從原作者在用的夾單向匯出，拿掉了私人內容（卡、紀錄、公司區、個人區、專案、帳密、封存、原作者機器的設定）與外部模型代理工具。
 
@@ -54,7 +54,7 @@ For the expected `check.py` result without the third pack, see step 5 of [`INSTA
 - 會開終端機、裝軟體：Python 3.11 以上、git、gitleaks、pre-commit（見「安裝細節」第 1 步）。
 - 會基本 git：clone、看狀態、commit。
 - 會改 JSON 設定檔：模型等級、額度、機器規則（見「原作者的個人設定」）。
-- 有 1 個 CLI 型 AI agent 可用：Claude Code 加裝第 3 包；別家照「用別家 AI」自己接（未實測）。
+- 有 1 個 CLI 型 AI agent 可用：Claude Code 用包內的 Claude Code 層；別家照「用別家 AI」自己接（未實測）。
 - 只在 Windows 11＋PowerShell 7 驗過；macOS、Linux 先看 [`PORTING.md`](../PORTING.md)。
 - 上手比裝 1 個 skill 重：先讀 Charter 與規章表。
 
@@ -66,7 +66,7 @@ For the expected `check.py` result without the third pack, see step 5 of [`INSTA
 4. 在 [`20_shared/30_tools/components/browser-driver/`](../20_shared/30_tools/components/browser-driver/) 跑 `npm install`（裝 Playwright 套件，截圖工具 page-shot 與其測試要用；瀏覽器用系統的 Edge）。
 5. 跑測試：`python 20_shared/30_tools/cli/run-tests/run_tests.py`（macOS、Linux 用 `python3`），到全過或每個 SKIP 有原因。已知例外：沒裝選配套件的組不過；office-com 真開 Office 的測試預設 SKIP，設 `RUN_OFFICE_TESTS=1` 才跑；它比對整台機器的 Excel、Word 行程，機器上開著 Office 時會不過。
 6. 改下面「原作者的個人設定」。
-7. 起 lead：本包不附啟動器。用 Claude Code：裝第 3 包後雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`。用別家 AI：照「用別家 AI」接好，照該家 `20_shared/10_agents/<vendor>/launch.md` 手動開 session。
+7. 起 lead：用 Claude Code：雙擊 `20_shared\10_agents\claude-code\launch\lead.bat`。用別家 AI：照「用別家 AI」接好，照該家 `20_shared/10_agents/<vendor>/launch.md` 手動開 session。
 
 macOS、Linux 在第 1 次用前先看 [`PORTING.md`](../PORTING.md)：權限規則、刪除防護、電量、排程有幾處只寫了 Windows 的做法。
 
@@ -75,8 +75,8 @@ macOS、Linux 在第 1 次用前先看 [`PORTING.md`](../PORTING.md)：權限規
 原作者的個人設定，要自己改：
 | 項目 | 在哪 | 說明 |
 |---|---|---|
-| 模型等級 | [`10_rulebook/50_settings/common/models.json`](../10_rulebook/50_settings/common/models.json) 的 `tiers`、`role_tiers`、`lead_rotation`；各家子表 `10_rulebook/50_settings/agents/<家>/models.json`（Claude Code 的在第 3 包） | lead 輪替（`lead_rotation`）出廠是 `start_session: 1`、`cycle: ["strong/medium"]`；`common.quota.seven_day_downgrade` 的 `exempt_roles` 出廠是空清單 |
-| 額度門檻 | [`10_rulebook/50_settings/common/quota.json`](../10_rulebook/50_settings/common/quota.json)、`common/session.json`；各家 `agents/<家>/limits.json`（Claude Code 的在第 3 包） | 依原作者的方案定；換成你的方案與習慣 |
+| 模型等級 | [`10_rulebook/50_settings/common/models.json`](../10_rulebook/50_settings/common/models.json) 的 `tiers`、`role_tiers`、`lead_rotation`；各家子表 `10_rulebook/50_settings/agents/<家>/models.json`（Claude Code 的在 `agents/claude-code/`） | lead 輪替（`lead_rotation`）出廠是 `start_session: 1`、`cycle: ["strong/medium"]`；`common.quota.seven_day_downgrade` 的 `exempt_roles` 出廠是空清單 |
+| 額度門檻 | [`10_rulebook/50_settings/common/quota.json`](../10_rulebook/50_settings/common/quota.json)、`common/session.json`；各家 `agents/<家>/limits.json`（Claude Code 的在 `agents/claude-code/`） | 依原作者的方案定；換成你的方案與習慣 |
 | 付費 API | `common.session.clean_review`、[`20_shared/30_tools/cli/folder-review/`](../20_shared/30_tools/cli/folder-review/)、`cli/handoff/clean_review.py` | 會用 API key 花錢的工具。`common.session.clean_review` 出廠 `enabled: false`、`mode: digest`；改成 `true` 又放了金鑰檔，每次 lead `handoff.py takeover --apply` 都會把前任對話（遮罩後）送 API 並付費。`common.quota.api_month_cap_usd` 出廠 0：花費帳拒送一切付費呼叫，要用再照自己方案填 |
 | 長期例外 | [`10_rulebook/denylist.json`](../10_rulebook/denylist.json) 的 `project_exceptions`（空清單，範例在 `project_exceptions_example`）；[`10_rulebook/00_general/authority.md`](../10_rulebook/00_general/authority.md) 的長期例外 | 例外登記在自己的使用者區，不寫進規章 |
 | 機器規則 | [`10_rulebook/50_settings/machines/laptop.json`](../10_rulebook/50_settings/machines/laptop.json)、`linux.json`；[`10_rulebook/40_domains/machines.md`](../10_rulebook/40_domains/machines.md) | 已換成通用樣本（`<根目錄>`、`<備份夾>`）；自己建 `20_shared/50_machines/<機器>/rules.md` |
@@ -90,7 +90,7 @@ python 20_shared/30_tools/cli/bundle/bundle.py lead --card 20_shared/20_work/car
 ```
 最後一行印出開場包檔路徑（`20_shared/20_work/usage/bundles/lead-<時間>.md`），整份當第一句貼給任何 AI。這樣只帶規章與卡：守門（權限規則、hooks）與看門（`cli/watch/`）都不生效，刪檔、push、付費要自己把關。原作者只在 Claude Code 實跑過，他家未實測。沒有啟動器時派工、送審、收件、交棒的手動做法見 [`manual-flow.md`](manual-flow.md)。
 
-完整接法：不用 Claude 就不裝第 3 包。照 skill [`20_shared/30_tools/skills/add-agent/SKILL.md`](../20_shared/30_tools/skills/add-agent/SKILL.md) 把另一家 AI（例：Codex、Gemini CLI）接上；每步有可重跑的檢查，總檢查 `python 20_shared/30_tools/skills/add-agent/check_agent.py <vendor>`。前 2 步：
+完整接法：不用 Claude 就不用 Claude Code 層。照 skill [`20_shared/30_tools/skills/add-agent/SKILL.md`](../20_shared/30_tools/skills/add-agent/SKILL.md) 把另一家 AI（例：Codex、Gemini CLI）接上；每步有可重跑的檢查，總檢查 `python 20_shared/30_tools/skills/add-agent/check_agent.py <vendor>`。前 2 步：
 1. 複製 2 個樣板夾（`<vendor>` 換成這家的 id，英文小寫、數字、連字號）：
    ```
    python -c "import shutil; shutil.copytree('20_shared/10_agents/_template', '20_shared/10_agents/<vendor>'); shutil.copytree('10_rulebook/50_settings/agents/_template', '10_rulebook/50_settings/agents/<vendor>')"

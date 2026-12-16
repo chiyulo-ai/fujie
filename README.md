@@ -11,12 +11,11 @@
 - 規章是作者的建議，每章都能改、能抽換。
 
 <!-- docsync:packs -->
-同帳號 chiyulo-ai 下 3 包：[`fujie`](https://github.com/chiyulo-ai/fujie)、[`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code)、[`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton)；選 1 包就能用，完整版不是必經的路：
+同帳號 chiyulo-ai 下 2 包：[`fujie`](https://github.com/chiyulo-ai/fujie)、[`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton)；選 1 包就能用，完整版不是必經的路：
 
 | 包 | 內容 | 誰需要 |
 |---|---|---|
-| `fujie`（本包） | 規章、設定表、命令列工具、skill、測試、卡範本、說明頁 | 想照現成做法直接用 |
-| [`fujie-claude-code`](https://github.com/chiyulo-ai/fujie-claude-code) | Claude Code 的啟動器、hooks、看門、設定表，疊在本包上 | 用 Claude Code |
+| `fujie`（本包） | 規章、設定表、命令列工具、skill、測試、卡範本、說明頁；含選配的 Claude Code 層（啟動器、hooks、看門、設定表） | 想照現成做法直接用（含用 Claude Code） |
 | [`fujie-skeleton`](https://github.com/chiyulo-ai/fujie-skeleton) | 規章架構與示範條、角色表、卡範本；只附無依賴自檢 `check.py`（跑自檢要 Python 3） | 想自己填內容 |
 <!-- /docsync:packs -->
 
@@ -36,7 +35,7 @@
 
 ## 文件
 - [`docs/REFERENCE.md`](docs/REFERENCE.md)：完整說明、個人設定、別家 AI、已知限制
-- 說明頁（流程圖、3 包比較）：[`docs/index.zh-TW.html`](docs/index.zh-TW.html)｜[`docs/index.html`](docs/index.html)
+- 說明頁（流程圖、2 包比較）：[`docs/index.zh-TW.html`](docs/index.zh-TW.html)｜[`docs/index.html`](docs/index.html)
 - [`CHANGELOG.md`](CHANGELOG.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md)、[`docs/misconceptions.md`](docs/misconceptions.md)、[`docs/rule-change-checklist.md`](docs/rule-change-checklist.md)、[`docs/claude-projects.zh-TW.html`](docs/claude-projects.zh-TW.html)
 - 規章從這讀起：[`10_rulebook/charter.md`](10_rulebook/charter.md)、[`10_rulebook/README.md`](10_rulebook/README.md)、[`10_rulebook/glossary.md`](10_rulebook/glossary.md)
 
