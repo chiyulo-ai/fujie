@@ -65,7 +65,7 @@ def test_red_line_blocks_on_error(root, tool, ti, want, break_red):
     out = go(root, env, tool, **ti)
     assert out and out['permissionDecision'] == 'deny' and want in out['permissionDecisionReason']
     cols = last_log(root)
-    assert cols[2] == 'hook-error' and want in cols[4] and '擋下' in cols[4] and 'Error' in cols[5]
+    assert cols[2] == 'hook-error' and want in cols[4] and '擋下' in cols[4] and 'error' in cols[5].lower()  # re.error is "error" on 3.11
 
 
 @pytest.mark.parametrize('break_red', [False, True])

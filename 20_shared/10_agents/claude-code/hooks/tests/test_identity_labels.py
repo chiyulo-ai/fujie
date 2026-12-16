@@ -1,6 +1,7 @@
 # pay_guard.py + real denylist.json item identity-read: the identity folder opens only README.md, *名冊.md, *.label.md (sc-03, sc-14).
 # Fake path strings under a throwaway root; nothing under them is created or opened.
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def hit(root, data, tool, **ti):
 
 
 def idp(root, name):
-    return str(root / '20_shared' / f'{IDN}' / '10_u' / '40_k') + '\\' + name
+    return str(root / '20_shared' / f'{IDN}' / '10_u' / '40_k') + os.sep + name
 
 
 @pytest.mark.parametrize('name,want', [
