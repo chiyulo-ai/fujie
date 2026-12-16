@@ -469,6 +469,7 @@ def test_config_exemptions_listed_with_notes():
     """Each hard-coded exemption is listed exactly (te-06) and explained in its _note."""
     assert CFG["co_abs_path_allow"] == ["20_shared/30_tools/cli/page-shot/Save-PageShot.ps1"]
     assert CFG["te_real_path_allow"] == [
+        "20_shared/10_agents/claude-code/launch/tests/test_launch_root_anchor.py",
         "20_shared/30_tools/components/ui/tests/edge-alttab.test.mjs",
         "20_shared/30_tools/cli/archive/tests/test_archive.py",
         "20_shared/30_tools/cli/check/tests/test_check.py",

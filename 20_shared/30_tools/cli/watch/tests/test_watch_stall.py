@@ -2,7 +2,7 @@
 # the lead card's Next held only "collect L####" while L#### was on Running, and nothing woke the lead again.
 from datetime import timedelta
 
-from test_watch import NOW, Fakes, card, common, root, session, w  # noqa: F401  (root is a fixture)
+from test_watch import NOW, Fakes, card, common, pytestmark, root, session, w  # noqa: F401  (root is a fixture)
 
 LEAD = 'lead69'
 WORKER = 'builder-L0535'

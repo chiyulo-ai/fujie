@@ -614,7 +614,7 @@ def test_three_session_rules_only_for_lead_and_sub_lead():
 
 
 def test_project_settings_are_protective_only():
-    s = json.loads((REAL / '.claude' / 'settings.json').read_text(encoding='utf-8'))
+    s = json.loads((REAL / '.claude' / 'settings.example.json').read_text(encoding='utf-8'))   # the shipped, opt-in copy
     for key in ('hooks', 'statusLine', 'autoMode', 'autoContinueAtUsageLimit', 'autoCompactEnabled'):
         assert key not in s
     assert 'DISABLE_AUTO_COMPACT' not in s.get('env', {})

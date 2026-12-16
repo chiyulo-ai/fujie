@@ -19,7 +19,9 @@ def load(name, path):
 
 
 w = load('watch_under_test', WATCH)
-common = w.load_common(REAL)
+LAYER = REAL / '20_shared' / '10_agents' / 'claude-code' / 'hooks' / 'common.py'
+pytestmark = pytest.mark.skipif(not LAYER.is_file(), reason='沒裝 Claude Code 層（20_shared/10_agents/claude-code）')
+common = w.load_common(REAL) if LAYER.is_file() else None
 
 CARD = """---
 type: Card
