@@ -18,9 +18,9 @@
 ## 安裝與啟用
 clone、前置軟體、驗證照 [`INSTALL.md`](INSTALL.md)。需要 Windows、PowerShell 7、Claude Code CLI。
 
-專案設定是選配。`.claude/settings.json` 已存在就不要跑下面這行（會直接蓋掉、不留備份），改成自己對照範本合併。還沒有這個檔才跑：
+專案設定是選配，跑下面這行啟用。`.claude/settings.json` 已存在時會報 `FileExistsError` 停下、不動原檔，改成自己對照範本合併：
 ```
-cp .claude/settings.example.json .claude/settings.json
+python -c "d=open('.claude/settings.example.json','rb').read(); open('.claude/settings.json','xb').write(d)"
 ```
 啟用後，在本資料夾開的 Claude Code 會套用：deny 清單、關自動記憶、內建 skill、claude.ai connectors 與 workflows、對話紀錄保留 36500 天等；完整內容看範本檔。複製出的檔是未追蹤檔，不想提交就留著。
 

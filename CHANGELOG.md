@@ -82,8 +82,8 @@ A. 疊上去的檔沒有提交過（`git stash -u` 也會收走你自己的未�
 ```
 git stash push -u -m before-layer-merge
 git pull
-# .claude/settings.json 還在就跳過 cp（會蓋掉）；要拿回自己原本沒提交的那份，也跳過 cp，改跑：git restore --source="stash@{0}^3" -- .claude/settings.json
-cp .claude/settings.example.json .claude/settings.json        # 還沒有這個檔才跑：重新啟用選配設定
+# 下一行重新啟用選配設定；.claude/settings.json 還在時會報 FileExistsError、不動原檔。要拿回自己原本沒提交的那份，跳過下一行，改跑：git restore --source="stash@{0}^3" -- .claude/settings.json
+python -c "d=open('.claude/settings.example.json','rb').read(); open('.claude/settings.json','xb').write(d)"
 git diff HEAD "stash@{0}^3" -- <你改過的層內檔>          # 改動手動套回
 git diff --stat "stash@{0}^1" "stash@{0}"                     # 你對原本已追蹤檔的改動
 git diff "stash@{0}^1" "stash@{0}" --output=../my-edits.patch -- <檔>

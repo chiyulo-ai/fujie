@@ -60,9 +60,9 @@ pre-commit install --hook-type pre-commit --hook-type commit-msg
 - [ ] 選了 page-shot：在 [`20_shared/30_tools/components/browser-driver/`](../20_shared/30_tools/components/browser-driver/) 跑 `npm install`。
 
 用 Claude Code 才做的選配步驟（在 `fujie` 夾內；不做也能用啟動器）：
-- [ ] 先告訴使用者這份設定會做什麼：加一組 deny 規則、關自動記憶、內建 skill、claude.ai connectors 與 workflows、對話紀錄保留 36500 天。使用者同意才複製；`.claude/settings.json` 已存在就停下來問。內容與移除方式見 [`docs/claude-code.md`](claude-code.md)。
+- [ ] 先告訴使用者這份設定會做什麼：加一組 deny 規則、關自動記憶、內建 skill、claude.ai connectors 與 workflows、對話紀錄保留 36500 天。使用者同意才複製；`.claude/settings.json` 已存在時，下面這行會報 `FileExistsError` 停下、不動原檔，這時先問使用者。內容與移除方式見 [`docs/claude-code.md`](claude-code.md)。
 ```
-cp .claude/settings.example.json .claude/settings.json
+python -c "d=open('.claude/settings.example.json','rb').read(); open('.claude/settings.json','xb').write(d)"
 ```
 
 骨架版：
