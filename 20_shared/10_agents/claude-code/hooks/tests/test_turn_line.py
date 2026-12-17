@@ -200,7 +200,7 @@ def test_macos_readers_parse():
             'Pages active:                  9000.\nPages inactive:                2000.\nPages speculative:              500.\n')
     assert m.vm_stat_free(text, 14000 * 16384) == (3500 * 16384, 25.0)
     assert m.vm_stat_free('', 1) is None
-    rows = m.ps_rows('    1     0 /sbin/launchd\n  42     1 /Users/u/.local/bin/claude\n  43    42 claude\n'
+    rows = m.ps_rows('    1     0 /sbin/launchd\n  42     1 /opt/some dir/claude\n  43    42 claude\n'
                      '  50     1 /Applications/A B.app/Contents/MacOS/A B\n\n')
     assert rows == [(1, 0, 'launchd'), (42, 1, 'claude'), (43, 42, 'claude'), (50, 1, 'a b')]
     assert m.claude_sessions(rows) == 1
