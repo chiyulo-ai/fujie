@@ -71,6 +71,8 @@ def repo(request, tmp_path: Path) -> Path:
         w(r, f"{CHECK_REL}/{n}", (TOOL / n).read_bytes())
     for n in ("pre-commit", "commit-msg"):
         w(r, f"{CHECK_REL}/git-hooks/{n}", (TOOL / "git-hooks" / n).read_bytes())
+        # git skips a hook without the execute bit (Linux, macOS); keep the bit the package ships
+        shutil.copymode(TOOL / "git-hooks" / n, r / CHECK_REL / "git-hooks" / n)
     git(r, "init", "-q")
     git(r, "add", "-A")
     shutil.copy2(ROOT / ".pre-commit-config.yaml", r / ".pre-commit-config.yaml")
