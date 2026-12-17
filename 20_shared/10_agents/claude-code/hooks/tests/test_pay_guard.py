@@ -516,6 +516,8 @@ def test_named_consent_hint_in_reason(root, data, monkeypatch):
     ('PowerShell', 'Set-Location .claude; New-Item settings.json'),
     ('Bash', 'robocopy x 20_shared/30_tools/cli/denylist a.py'),
     ('PowerShell', 'git restore --source HEAD~3 -- 10_rulebook'),
+    ('PowerShell', 'cd 20_shared\\10_agents; Set-Content x.py -Value y'),
+    ('PowerShell', 'echo x > 10_rulebook\\x.md'),
 ])
 def test_shell_write_words(root, data, tool, cmd):
     assert hit(root, data, 'worker', tool, command=cmd) == 'protected-shell-write'

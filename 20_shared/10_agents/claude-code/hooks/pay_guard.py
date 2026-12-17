@@ -824,7 +824,7 @@ class Exceptions:
         base = Path(self.payload.get('cwd') or self.pp.root)
         m = CD_RE.match(cmd)
         if m:
-            d = m.group(1).strip('"\'')
+            d = common.shell_path(m.group(1).strip('"\''), self.tool)
             base = Path(d) if Path(d).is_absolute() else base / d
             cmd = m.group(2)
         segs = lex(cmd, self.tool)
@@ -916,9 +916,10 @@ def shell_write_hit(pp, data, payload, shell):
     paths, exc = shell_write_roots(data)
     root = pp.root
     start = Path(payload.get('cwd') or root)
+    tool = payload.get('tool_name') or ''
 
     def bad(value, dirs):
-        v = value.strip()
+        v = common.shell_path(value.strip(), tool)
         if not v or '\n' in v:
             return False
         for d in dirs:
@@ -937,7 +938,7 @@ def shell_write_hit(pp, data, payload, shell):
         name, args = command_of(seg)
         dirs = [cwd, start]   # a cd may not carry over (pipe, subshell): judge both folders
         if name in ('cd', 'set-location', 'sl', 'pushd', 'chdir') and args and not args[0].redir:
-            p = Path(args[0].value)
+            p = Path(common.shell_path(args[0].value, tool))
             cwd = p if p.is_absolute() else cwd / p
             continue
         for k, x in enumerate(seg):
@@ -1024,7 +1025,7 @@ CHDIR_RE = re.compile(r'(?i)(?:^|[\n;&|({`]|\b(?:then|do|else)\b)\s*(?:cd|chdir|
                    r'|pop-location)(?=$|[\s;&|)}])([^\n;&|)}]*)')
 
 
-def cd_leaves_root(cmd, cwd, root):
+def cd_leaves_root(cmd, cwd, root, tool=''):
     """True unless every directory change in cmd provably stays inside root (fail-closed):
     cd with no target, cd -, popd, ~, variables, .. and absolute paths outside root all count as leaving."""
     for mt in CHDIR_RE.finditer(cmd):
@@ -1032,7 +1033,7 @@ def cd_leaves_root(cmd, cwd, root):
                  if not re.match(r'(?i)^-(?:path|literalpath|passthru|stackname)$', w)]
         if not words:
             return True
-        arg = words[0].strip('"\'')
+        arg = common.shell_path(words[0].strip('"\''), tool)
         if not arg or arg == '-' or re.search(r'[~$%`]|\.\.', arg):
             return True
         drive = re.match(r'^/([A-Za-z])(/|$)', arg)
@@ -1094,7 +1095,7 @@ def obscured_check(pp, data, payload, role_name):
         return None
     cwd = payload.get('cwd')
     home_risk = (not cwd or rel_posix(cwd, pp.root) is None or bool(HOME_REF.search(cmd))
-                 or cd_leaves_root(cmd, cwd, pp.root))
+                 or cd_leaves_root(cmd, cwd, pp.root, tool))
     text = resolve(cmd, home_risk)
     if text is not None:
         alt = dict(payload, tool_input=dict(payload.get('tool_input') or {}, command=text))

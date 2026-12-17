@@ -646,6 +646,12 @@ def stale_minutes(pp):
         return 45
 
 
+def shell_path(value, tool):
+    """A path word from a shell command, for os.path and pathlib. PowerShell reads '\\' as a folder separator on
+    every OS; off Windows os.path and pathlib do not. Bash words stay as they are ('\\' is an escape there)."""
+    return value.replace('\\', '/') if tool == 'PowerShell' and os.name != 'nt' else value
+
+
 # ---------- processes ----------
 
 def pid_alive(pid):
@@ -680,6 +686,18 @@ def pid_alive(pid):
         return False
 
 
+def ps_started(pid, run=None):
+    """Start time as epoch seconds from POSIX ps (macOS has no /proc); whole seconds. None when ps gives no time."""
+    import subprocess
+    try:
+        r = (run or subprocess.run)(['ps', '-o', 'lstart=', '-p', str(pid)], capture_output=True, timeout=5,
+                                    env=dict(os.environ, LC_ALL='C'))
+        text = ' '.join(r.stdout.decode('utf-8', 'replace').split())
+        return time.mktime(time.strptime(text, '%a %b %d %H:%M:%S %Y'))
+    except (OSError, ValueError, OverflowError, subprocess.SubprocessError):
+        return None
+
+
 def pid_created(pid):
     """Process creation time as epoch seconds (guards against pid reuse); None when unknown."""
     try:
@@ -702,6 +720,8 @@ def pid_created(pid):
             return round(ticks / 1e7 - 11644473600, 2)
         finally:
             k.CloseHandle(ctypes.c_void_p(h))
+    if sys.platform == 'darwin':
+        return ps_started(pid)
     try:
         with open('/proc/%d/stat' % pid) as f:
             start_ticks = int(f.read().rsplit(')', 1)[1].split()[19])

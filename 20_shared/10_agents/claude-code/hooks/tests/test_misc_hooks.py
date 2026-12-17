@@ -313,6 +313,35 @@ def test_handoff_tokens_none_for_worker_reviewer(root):
     assert common.handoff_tokens(pp, 'worker') is None and common.handoff_tokens(pp, 'lead') == 170000
 
 
+def test_shell_path_reads_backslash_by_shell_and_os(monkeypatch):
+    class PosixOs:
+        name = 'posix'
+    with monkeypatch.context() as mp:
+        mp.setattr(common, 'os', PosixOs)
+        posix = [common.shell_path('a\\b/c', t) for t in ('PowerShell', 'Bash')]
+    assert posix == ['a/b/c', 'a\\b/c']
+    if common.os.name == 'nt':
+        assert common.shell_path('a\\b/c', 'PowerShell') == 'a\\b/c'
+
+
+def test_ps_started_parses_lstart():
+    class R:
+        def __init__(self, out):
+            self.stdout = out
+    calls = []
+
+    def run(cmd, **k):
+        calls.append((cmd, k['env']['LC_ALL']))
+        return R(b'Sun Nov  2 03:04:05 2025    \n')
+    assert common.ps_started(7, run) == datetime(2025, 11, 2, 3, 4, 5).timestamp()
+    assert calls == [(['ps', '-o', 'lstart=', '-p', '7'], 'C')]
+    assert common.ps_started(7, lambda *a, **k: R(b'')) is None          # no such pid
+
+    def missing(*a, **k):
+        raise FileNotFoundError('ps')
+    assert common.ps_started(7, missing) is None
+
+
 def test_update_json_and_pid_helpers(root):
     import os
     f = root / 'x' / 'a.json'

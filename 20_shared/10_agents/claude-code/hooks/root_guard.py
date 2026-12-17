@@ -161,9 +161,9 @@ def judge(t, kind, verb, cwd, root):
     return None
 
 
-def check_shell(cmd, cwd, root):
+def check_shell(cmd, cwd, root, tool='Bash'):
     for t in redirects(cmd):
-        hit = judge(t, 'dst', 'tee', cwd, root)
+        hit = judge(common.shell_path(t, tool), 'dst', 'tee', cwd, root)
         if hit:
             return hit
     for seg in segments(cmd):
@@ -193,7 +193,7 @@ def check_shell(cmd, cwd, root):
         if verb in COPY and not flag_dst and len(ops) > 1:
             ops[-1] = (ops[-1][0], 'dst')
         for t, kind in ops:
-            hit = judge(t, kind, verb, cwd, root)
+            hit = judge(common.shell_path(t, tool), kind, verb, cwd, root)
             if hit:
                 return hit
     return None
@@ -208,7 +208,7 @@ def decide(p, root):
         parts = rel(path, root) if path else None
         return f if parts and parts[0].lower() not in ALLOW else None
     if tool in ('PowerShell', 'Bash'):
-        return check_shell(str(ti.get('command') or ''), p.get('cwd') or root, root)
+        return check_shell(str(ti.get('command') or ''), p.get('cwd') or root, root, tool)
     return None
 
 

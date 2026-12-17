@@ -71,9 +71,22 @@ def _cpu_times():
             return None
         val = [(t.dwHighDateTime << 32) | t.dwLowDateTime for t in (idle, kern, user)]
         return val[0], val[1] + val[2]                  # kernel time already includes idle
+    if sys.platform == 'darwin':
+        return _mac_cpu_times()
     with open('/proc/stat', encoding='utf-8') as f:
         nums = [int(x) for x in f.readline().split()[1:]]
     return nums[3] + (nums[4] if len(nums) > 4 else 0), sum(nums[:8])
+
+
+def _mac_cpu_times():
+    """host_statistics(HOST_CPU_LOAD_INFO): tick counts in the order user, system, idle, nice."""
+    import ctypes
+    lib = ctypes.CDLL(None)
+    lib.mach_host_self.restype = ctypes.c_uint
+    ticks, count = (ctypes.c_uint * 4)(), ctypes.c_uint(4)
+    if lib.host_statistics(ctypes.c_uint(lib.mach_host_self()), 3, ticks, ctypes.byref(count)) != 0:
+        return None
+    return ticks[2], sum(ticks)
 
 
 def cpu_percent(sample=CPU_SAMPLE_SECONDS):
@@ -101,6 +114,8 @@ def memory_free():
         if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)) or not st.ullTotalPhys:
             return None
         return st.ullAvailPhys, 100.0 * st.ullAvailPhys / st.ullTotalPhys
+    if sys.platform == 'darwin':
+        return vm_stat_free(_stdout(['vm_stat']), os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE'))
     info = {}
     with open('/proc/meminfo', encoding='utf-8') as f:
         for ln in f:
@@ -109,6 +124,33 @@ def memory_free():
     if not info.get('MemTotal') or 'MemAvailable' not in info:
         return None
     return info['MemAvailable'], 100.0 * info['MemAvailable'] / info['MemTotal']
+
+
+def _stdout(cmd):
+    r = subprocess.run(cmd, capture_output=True, timeout=2)
+    if r.returncode != 0:
+        raise OSError('%s exit code %s' % (cmd[0], r.returncode))
+    return r.stdout.decode('utf-8', 'replace')
+
+
+def vm_stat_free(text, total):
+    """(available bytes, available %) from macOS vm_stat: free, speculative and inactive pages; None when unreadable."""
+    size = re.search(r'page size of (\d+) bytes', text)
+    pages = dict(re.findall(r'(?m)^Pages (free|inactive|speculative):\s+(\d+)', text))
+    if not size or len(pages) != 3 or total <= 0:
+        return None
+    free = int(size.group(1)) * sum(int(x) for x in pages.values())
+    return free, 100.0 * free / total
+
+
+def ps_rows(text):
+    """[(pid, parent pid, lower-case exe name)] from 'ps -axo pid=,ppid=,comm='; comm may be a path with spaces."""
+    out = []
+    for ln in text.splitlines():
+        cols = ln.split(None, 2)
+        if len(cols) == 3 and cols[0].isdigit() and cols[1].isdigit():
+            out.append((int(cols[0]), int(cols[1]), cols[2].strip().rsplit('/', 1)[-1].lower()))
+    return out
 
 
 def _processes():
@@ -138,6 +180,8 @@ def _processes():
         finally:
             k.CloseHandle(ctypes.c_void_p(snap))
         return out
+    if sys.platform == 'darwin':
+        return ps_rows(_stdout(['ps', '-axo', 'pid=,ppid=,comm=']))
     out = []
     for d in os.listdir('/proc'):
         if not d.isdigit():
@@ -247,6 +291,12 @@ def on_battery(power, limits):
 
 def read_load():
     """{'cpu': %, 'mem': (bytes, %), 'sessions': n, 'power': {...}}; a key is None when that reading failed."""
+    if sys.platform == 'darwin':        # these two start a process each: run them during the CPU sample to stay under 200 ms
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(2) as ex:
+            mem, n = ex.submit(_safe, memory_free), ex.submit(_safe, claude_sessions)
+            cpu = _safe(cpu_percent)
+        return {'cpu': cpu, 'mem': mem.result(), 'sessions': n.result(), 'power': _safe(read_power)}
     return {'cpu': _safe(cpu_percent), 'mem': _safe(memory_free), 'sessions': _safe(claude_sessions),
             'power': _safe(read_power)}
 

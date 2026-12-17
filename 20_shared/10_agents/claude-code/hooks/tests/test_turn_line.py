@@ -195,6 +195,17 @@ def test_hook_line_shows_load(root):
     assert 'CPU ' in text and '記憶體可用 ' in text and 'claude ' in text and '\n' not in text
 
 
+def test_macos_readers_parse():
+    text = ('Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                    1000.\n'
+            'Pages active:                  9000.\nPages inactive:                2000.\nPages speculative:              500.\n')
+    assert m.vm_stat_free(text, 14000 * 16384) == (3500 * 16384, 25.0)
+    assert m.vm_stat_free('', 1) is None
+    rows = m.ps_rows('    1     0 /sbin/launchd\n  42     1 /Users/u/.local/bin/claude\n  43    42 claude\n'
+                     '  50     1 /Applications/A B.app/Contents/MacOS/A B\n\n')
+    assert rows == [(1, 0, 'launchd'), (42, 1, 'claude'), (43, 42, 'claude'), (50, 1, 'a b')]
+    assert m.claude_sessions(rows) == 1
+
+
 def test_claude_sessions_skips_child_helpers():
     procs = [(1, 0, 'explorer.exe'), (10, 1, 'claude.exe'), (11, 10, 'claude.exe'), (20, 5, 'claude'),
              (30, 10, 'node.exe'), (40, 1, 'claude-helper.exe')]
